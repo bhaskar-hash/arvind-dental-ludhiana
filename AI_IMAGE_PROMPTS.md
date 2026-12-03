@@ -2,7 +2,7 @@
 
 Generated from `apps/web/src/lib/illustration-prompts.ts` by `node scripts/ai-images.mjs`. Edit prompts there, not here.
 
-**52 of 52 images done.**
+**55 of 55 images done.**
 
 ## Task for the Antigravity agent
 
@@ -375,6 +375,36 @@ A clean medical anatomical illustration of an impacted lower wisdom tooth beside
 
 ```text
 An elegant aesthetic dental arrangement of ultra-thin ceramic veneers and dental shade guide beside delicate marigold petals, wedding invitation calligraphy, and a minimalist milestone timeline on warm silk fabric. Render it as a soft, matte 3D clay-style illustration: smooth rounded forms, gentle diffused studio light from the upper left, soft contact shadows, on a warm cream background (#FBF6F4). Teeth are natural ivory and gums a soft healthy pink. Use small accents only in deep red (#A61C2E), maroon (#2B0A0F) and muted gold (#D4AF37). Calm, premium and clinical, with generous empty space around the subject. The image contains no words, letters, numbers, logos, watermarks or signatures. Teeth look anatomically believable: the right number, evenly shaped, with natural gums. It is clearly an illustration, not a photograph of a real patient or a real clinic. Aspect ratio 16:9.
+```
+
+### [x] Guided dental implant surgery vs freehand
+
+- **Shows on:** Article cover: Guided Dental Implant Surgery vs. Freehand Placement
+- **Save as:** `apps/web/public/ai/articles/guided-dental-implant-surgery.jpg` — 1024×1024 (1:1)
+- **Alt text (already in the site):** Illustration demonstrating guided dental implant surgery with 3D digital planning and surgical guide
+
+```text
+A clinical comparison infographic showing 3D digital planning, custom clear surgical template guide, and precise prosthetically driven dental implant placement versus freehand placement. Render it as a soft, matte 3D clay-style illustration: smooth rounded forms, gentle diffused studio light from the upper left, soft contact shadows, on a warm cream background (#FBF6F4). Teeth are natural ivory and gums a soft healthy pink. Use small accents only in deep red (#A61C2E), maroon (#2B0A0F) and muted gold (#D4AF37). Calm, premium and clinical, with generous empty space around the subject. The image contains no words, letters, numbers, logos, watermarks or signatures. Teeth look anatomically believable: the right number, evenly shaped, with natural gums. It is clearly an illustration, not a photograph of a real patient or a real clinic. Aspect ratio 1:1.
+```
+
+### [x] Dental implants with bone loss
+
+- **Shows on:** Article cover: Can You Get Dental Implants With Bone Loss?
+- **Save as:** `apps/web/public/ai/articles/dental-implants-with-bone-loss.jpg` — 1600×900 (16:9)
+- **Alt text (already in the site):** Illustration comparing a thin jawbone ridge with a grafted ridge supporting a dental implant
+
+```text
+Two cross-section jawbone models side by side on a warm cream surface: on the left, an upper jaw section showing a thin bone ridge beneath the sinus floor; on the right, a restored bone ridge with a smooth bone graft contour supporting a titanium dental implant post. Render it as a soft, matte 3D clay-style illustration: smooth rounded forms, gentle diffused studio light from the upper left, soft contact shadows, on a warm cream background (#FBF6F4). Teeth are natural ivory and gums a soft healthy pink. Use small accents only in deep red (#A61C2E), maroon (#2B0A0F) and muted gold (#D4AF37). Calm, premium and clinical, with generous empty space around the subject. The image contains no words, letters, numbers, logos, watermarks or signatures. Teeth look anatomically believable: the right number, evenly shaped, with natural gums. It is clearly an illustration, not a photograph of a real patient or a real clinic. Aspect ratio 16:9.
+```
+
+### [x] Clear aligners vs. metal braces
+
+- **Shows on:** Article cover: Clear Aligners vs. Braces for Adults
+- **Save as:** `apps/web/public/ai/articles/clear-aligners-vs-braces.jpg` — 1600×900 (16:9)
+- **Alt text (already in the site):** Illustration comparing a clear aligner tray with fixed orthodontic brackets on dental arch models
+
+```text
+Two lower dental arch models side by side on a warm cream surface: on the left, a transparent removable aligner tray hovering slightly above aligned ivory teeth; on the right, delicate tooth-coloured and muted-gold brackets joined by a fine orthodontic wire along the teeth. Render it as a soft, matte 3D clay-style illustration: smooth rounded forms, gentle diffused studio light from the upper left, soft contact shadows, on a warm cream background (#FBF6F4). Teeth are natural ivory and gums a soft healthy pink. Use small accents only in deep red (#A61C2E), maroon (#2B0A0F) and muted gold (#D4AF37). Calm, premium and clinical, with generous empty space around the subject. The image contains no words, letters, numbers, logos, watermarks or signatures. Teeth look anatomically believable: the right number, evenly shaped, with natural gums. It is clearly an illustration, not a photograph of a real patient or a real clinic. Aspect ratio 16:9.
 ```
 
 ## Emergency first aid

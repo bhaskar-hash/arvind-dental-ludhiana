@@ -443,6 +443,28 @@ export const slots: ImageSlot[] = [
       "A clinical comparison infographic showing 3D digital planning, custom clear surgical template guide, and precise prosthetically driven dental implant placement versus freehand placement.",
     alt: "Illustration demonstrating guided dental implant surgery with 3D digital planning and surgical guide",
   },
+  {
+    id: "article-implants-bone-loss",
+    group: "articles",
+    title: "Dental implants with bone loss",
+    where: "Article cover: Can You Get Dental Implants With Bone Loss?",
+    file: "ai/articles/dental-implants-with-bone-loss",
+    width: 1600, height: 900, aspect: "16:9", style: "render",
+    scene:
+      "Two cross-section jawbone models side by side on a warm cream surface: on the left, an upper jaw section showing a thin bone ridge beneath the sinus floor; on the right, a restored bone ridge with a smooth bone graft contour supporting a titanium dental implant post.",
+    alt: "Illustration comparing a thin jawbone ridge with a grafted ridge supporting a dental implant",
+  },
+  {
+    id: "article-aligners-vs-braces",
+    group: "articles",
+    title: "Clear aligners vs. metal braces",
+    where: "Article cover: Clear Aligners vs. Braces for Adults",
+    file: "ai/articles/clear-aligners-vs-braces",
+    width: 1600, height: 900, aspect: "16:9", style: "render",
+    scene:
+      "Two lower dental arch models side by side on a warm cream surface: on the left, a transparent removable aligner tray hovering slightly above aligned ivory teeth; on the right, delicate tooth-coloured and muted-gold brackets joined by a fine orthodontic wire along the teeth.",
+    alt: "Illustration comparing a clear aligner tray with fixed orthodontic brackets on dental arch models",
+  },
 
   // ── Emergency first aid (Resources page cards) ──
   {
