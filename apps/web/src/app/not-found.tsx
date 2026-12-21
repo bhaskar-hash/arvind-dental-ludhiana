@@ -18,7 +18,7 @@ const LINKS = [
 
 export default function NotFound() {
   return (
-    <main className="bg-brand-warm py-24">
+    <main className="bg-brand-warm py-16 md:py-24">
       <div className={`${container} max-w-3xl`}>
         <p className={eyebrow}>Page not found</p>
         <h1 className="font-headline text-[clamp(2.2rem,4.5vw,3.25rem)] font-extrabold leading-[1.08] tracking-[-0.02em]">

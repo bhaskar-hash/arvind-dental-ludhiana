@@ -143,7 +143,7 @@ export default function DentalCampsPage() {
       </section>
 
       {/* Who it's for */}
-      <section className="py-24">
+      <section className="py-16 md:py-24">
         <div className={container}>
           <Reveal className="max-w-[720px]">
             <p className={eyebrow}>Who it&apos;s for</p>
@@ -169,7 +169,7 @@ export default function DentalCampsPage() {
       </section>
 
       {/* How it works */}
-      <section className="bg-brand-warm py-24">
+      <section className="bg-brand-warm py-16 md:py-24">
         <div className={container}>
           <Reveal className="max-w-[720px]">
             <p className={eyebrow}>How it works</p>
@@ -190,7 +190,7 @@ export default function DentalCampsPage() {
       </section>
 
       {/* What we need + honest promises */}
-      <section className="py-24">
+      <section className="py-16 md:py-24">
         <div className={`${container} grid gap-10 lg:grid-cols-2`}>
           <Reveal>
             <p className={eyebrow}>What we need from you</p>
@@ -247,7 +247,7 @@ export default function DentalCampsPage() {
       </section>
 
       {/* FAQs */}
-      <section className="bg-brand-warm py-24">
+      <section className="bg-brand-warm py-16 md:py-24">
         <div className="mx-auto max-w-3xl px-6">
           <Reveal>
             <p className={eyebrow}>Questions</p>
@@ -260,7 +260,7 @@ export default function DentalCampsPage() {
       </section>
 
       {/* Enquiry */}
-      <section id="plan" className="scroll-mt-24 py-24">
+      <section id="plan" className="scroll-mt-24 py-16 md:py-24">
         <div className={`${container} flex flex-wrap items-start gap-14`}>
           <Reveal className="min-w-0 flex-[1_1_380px]">
             <p className={eyebrow}>Plan a camp</p>

@@ -22,7 +22,7 @@ export default function AboutPage() {
       <JsonLd data={{ "@context": "https://schema.org", ...buildDentistSchema() }} />
 
       {/* Hero */}
-      <section className="overflow-hidden bg-brand-warm pb-24 pt-20">
+      <section className="overflow-hidden bg-brand-warm pb-16 md:pb-24 pt-20">
         <div className={`${container} flex flex-wrap items-center gap-16`}>
           <div className="flex min-w-0 flex-[1_1_340px] justify-center">
             <div className="relative w-full max-w-[400px]">
@@ -64,7 +64,7 @@ export default function AboutPage() {
       </section>
 
       {/* Education + expertise */}
-      <section id="training" className="scroll-mt-24 py-24">
+      <section id="training" className="scroll-mt-24 py-16 md:py-24">
         <div className={`${container} grid gap-14 lg:grid-cols-2`}>
           <Reveal>
             <p className={eyebrow}>Education &amp; training</p>
@@ -114,14 +114,14 @@ export default function AboutPage() {
       </section>
 
       {/* Digital work */}
-      <section className="bg-brand-warm py-24">
+      <section className="bg-brand-warm py-16 md:py-24">
         <div className={container}>
           <DigitalWorkflow />
         </div>
       </section>
 
       {/* Philosophy */}
-      <section className="py-24">
+      <section className="py-16 md:py-24">
         <Reveal className="mx-auto max-w-[900px] px-6 text-center">
           <p className={eyebrow}>His philosophy</p>
           <p className="font-headline text-[clamp(1.6rem,3vw,2.4rem)] font-bold leading-[1.3]">
@@ -132,7 +132,7 @@ export default function AboutPage() {
       </section>
 
       {/* Punjabi message */}
-      <section className="bg-brand-maroon py-24 text-white">
+      <section className="bg-brand-maroon py-16 md:py-24 text-white">
         <div className="mx-auto max-w-[900px] px-6">
           <p lang="pa" className="mb-5 font-gurmukhi text-[15px] font-semibold tracking-[0.04em] text-brand-gold">
             ਡਾ. ਸਾਹੂ ਦਾ ਸੁਨੇਹਾ
@@ -156,7 +156,7 @@ export default function AboutPage() {
       </section>
 
       {/* The clinic */}
-      <section className="py-24">
+      <section className="py-16 md:py-24">
         <div className={container}>
           <p className={eyebrow}>The clinic</p>
           <h2 className={h2}>Inside RedCity Dental Care</h2>
@@ -185,7 +185,7 @@ export default function AboutPage() {
       </section>
 
       {/* CTA */}
-      <section className="bg-brand-red py-20 text-white">
+      <section className="bg-brand-red py-14 md:py-20 text-white">
         <div className={`${container} flex flex-wrap items-center justify-between gap-8`}>
           <div className="min-w-0 flex-[1_1_480px]">
             <h2 className="font-headline text-[clamp(1.75rem,3.2vw,2.5rem)] font-extrabold leading-[1.15]">

@@ -147,7 +147,7 @@ export default function ResourcesPage() {
         </div>
       </section>
 
-      <section className="py-[88px]">
+      <section className="py-16 md:py-[88px]">
         <div className="mx-auto flex max-w-3xl flex-col gap-14 px-6">
           {FAQ_GROUPS.map((g) => (
             <div key={g.id} id={g.id} className="scroll-mt-24">
@@ -160,7 +160,7 @@ export default function ResourcesPage() {
         </div>
       </section>
 
-      <section id="articles" className="scroll-mt-20 bg-brand-warm py-24">
+      <section id="articles" className="scroll-mt-20 bg-brand-warm py-16 md:py-24">
         <div className={container}>
           <div className="flex flex-wrap items-end justify-between gap-5">
             <Reveal>
@@ -187,7 +187,7 @@ export default function ResourcesPage() {
         </div>
       </section>
 
-      <section id="emergency" className="scroll-mt-20 py-24">
+      <section id="emergency" className="scroll-mt-20 py-16 md:py-24">
         <div className={container}>
           <div className="rounded-[28px] border-2 border-brand-red p-[clamp(1.75rem,4vw,3rem)]">
             <div className="flex flex-wrap items-start justify-between gap-6">

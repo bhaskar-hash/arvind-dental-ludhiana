@@ -1,5 +1,6 @@
 import { languageAlternates } from "@/lib/i18n";
 import { LanguageLinks } from "@/components/LanguageLinks";
+import { OpenStatus } from "@/components/OpenStatus";
 import { ClinicPhoto } from "@/components/ClinicPhoto";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -53,7 +54,7 @@ export default function LocationPage() {
       </section>
 
       {/* Info cards */}
-      <section className="py-20">
+      <section className="py-14 md:py-20">
         <div className={`${container} grid gap-5 sm:grid-cols-2 lg:grid-cols-4`}>
           <div className="rounded-[22px] border border-brand-line p-7">
             <span className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-brand-blush text-brand-red">
@@ -61,11 +62,15 @@ export default function LocationPage() {
             </span>
             <h2 className="mb-2 mt-4 font-headline text-[21px] font-bold">Clinic hours</h2>
             {business.openingHours.length ? (
-              <ul className="font-body text-[15px] text-brand-muted">
-                {business.openingHours.map((h) => (
-                  <li key={h}>{h}</li>
-                ))}
-              </ul>
+              <>
+                <ul className="font-body text-[15px] text-brand-muted">
+                  {business.openingHours.map((h) => (
+                    <li key={h}>{h}</li>
+                  ))}
+                </ul>
+                <OpenStatus className="mt-3" />
+                <p className="mt-1 font-body text-sm text-brand-muted">On public holidays, please call before you visit.</p>
+              </>
             ) : (
               <p className="font-body text-[15px] text-brand-muted">
                 Call us for today&apos;s hours:{" "}
@@ -110,7 +115,7 @@ export default function LocationPage() {
       </section>
 
       {/* Map */}
-      <section className="pb-24">
+      <section className="pb-16 md:pb-24">
         <div className={container}>
           <div className="overflow-hidden rounded-3xl border border-brand-line">
             <iframe
@@ -133,7 +138,7 @@ export default function LocationPage() {
       </section>
 
       {/* Booking */}
-      <section id="book" className="scroll-mt-20 bg-brand-warm py-24">
+      <section id="book" className="scroll-mt-20 bg-brand-warm py-16 md:py-24">
         <div className={`${container} flex flex-wrap items-start gap-14`}>
           <div className="min-w-0 flex-[1_1_380px]">
             <p className={eyebrow}>Book a consultation</p>

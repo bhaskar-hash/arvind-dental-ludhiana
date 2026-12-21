@@ -50,6 +50,9 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
 
 const CHECK = <Icon name="check" size={24} strokeWidth={2.4} className="mt-0.5 shrink-0 text-brand-red" />;
 
+/** Jump-link targets clear the sticky header (and, on wide screens, the "On this page" bar). */
+const ANCHOR = "scroll-mt-20 md:scroll-mt-36";
+
 export default function ServicePage({ params }: { params: { slug: string } }) {
   const service = getServiceBySlug(params.slug);
   if (!service) notFound();
@@ -61,6 +64,18 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
   const related = (relatedServices[service.slug] ?? [])
     .map((slug) => getServiceBySlug(slug))
     .filter((s): s is NonNullable<typeof s> => Boolean(s));
+
+  // "What to expect" steps, for treatments without a step-by-step "parts" block.
+  const steps = service.parts ? [] : (service.whatToExpect ?? []);
+  const toc = [
+    service.forYou ? { id: "is-it-for-me", label: "Is it for me?" } : null,
+    service.reasons ? { id: "causes", label: "Causes of the pain" } : null,
+    service.parts ? { id: "how-it-works", label: isImplant ? "How it's built" : "Step by step" } : null,
+    steps.length ? { id: "what-to-expect", label: "What to expect" } : null,
+    service.options || service.comparisonTable ? { id: "options", label: "Your options" } : null,
+    service.costFactors ? { id: "cost", label: "Cost" } : null,
+    { id: "questions", label: "Questions" },
+  ].filter((t): t is { id: string; label: string } => t !== null);
 
   // Sections alternate white / warm in render order, starting after the warm
   // hero. Each section calls nextBg() once for its own className.
@@ -75,7 +90,7 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
       <JsonLd data={buildServiceSchemaGraph(service)} />
 
       {/* Hero */}
-      <section className="overflow-hidden bg-brand-warm pb-24">
+      <section className="overflow-hidden bg-brand-warm pb-16 md:pb-24">
         <Breadcrumbs
           width="max-w-6xl"
           items={[
@@ -84,7 +99,7 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
             { name: service.shortName, path: `/services/${service.slug}` },
           ]}
         />
-        <div className={`${container} mt-10 flex flex-wrap items-center gap-14`}>
+        <div className={`${container} mt-6 flex flex-wrap items-center gap-10 md:mt-10 md:gap-14`}>
           <div className="min-w-0 flex-[1_1_520px]">
             {service.eyebrow ? <p className={`hero-in hero-in-1 ${eyebrow}`}>{service.eyebrow}</p> : null}
             <h1 className="hero-in hero-in-2 font-headline text-[clamp(2.3rem,4.6vw,3.6rem)] font-extrabold leading-[1.06] tracking-[-0.02em]">
@@ -163,7 +178,7 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
           </div>
         </div>
         {/* At a glance: quotable facts for patients and answer engines */}
-        <div className={`${container} mt-14`}>
+        <div className={`${container} mt-10 md:mt-14`}>
           <h2 className="font-body text-xs font-bold uppercase tracking-[0.14em] text-brand-red">At a glance</h2>
           <dl className="mt-3 grid gap-px overflow-hidden rounded-2xl border border-brand-line bg-brand-line sm:grid-cols-2 lg:grid-cols-3">
             {serviceFacts(service.slug).map((f) => (
@@ -176,9 +191,27 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
         </div>
       </section>
 
+      {/* On this page: sticky under the header on wide screens */}
+      {toc.length > 2 ? (
+        <nav aria-label="On this page" className="border-b border-brand-line bg-white md:sticky md:top-[72px] md:z-30">
+          <div className={`${container} flex items-center gap-2 overflow-x-auto py-2.5 [scrollbar-width:none] [mask-image:linear-gradient(to_right,#000_85%,transparent)] md:[mask-image:none]`}>
+            <span className="mr-1 shrink-0 font-body text-xs font-bold uppercase tracking-[0.14em] text-brand-muted">On this page</span>
+            {toc.map((t) => (
+              <a
+                key={t.id}
+                href={`#${t.id}`}
+                className="inline-flex min-h-[38px] shrink-0 items-center rounded-full border border-brand-line px-3.5 font-body text-sm font-semibold text-brand-ink hover:border-brand-red hover:text-brand-red"
+              >
+                {t.label}
+              </a>
+            ))}
+          </div>
+        </nav>
+      ) : null}
+
       {/* Is this for me? */}
       {service.forYou ? (
-        <section className={`py-24 ${nextBg()}`}>
+        <section id="is-it-for-me" className={`${ANCHOR} py-16 md:py-24 ${nextBg()}`}>
           <div className={`${container} flex flex-wrap items-start gap-12`}>
             <Reveal className="min-w-0 flex-[1_1_380px]">
               <p className={eyebrow}>Is this for me?</p>
@@ -199,7 +232,7 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
 
       {/* Causes (root canal) */}
       {service.reasons ? (
-        <section className={`py-24 ${nextBg()}`}>
+        <section id="causes" className={`${ANCHOR} py-16 md:py-24 ${nextBg()}`}>
           <div className={container}>
             <Reveal className="max-w-[760px]">
               <p className={eyebrow}>The right diagnosis first</p>
@@ -224,7 +257,7 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
 
       {/* How it's built */}
       {service.parts ? (
-        <section className={`py-24 ${nextBg()}`}>
+        <section id="how-it-works" className={`${ANCHOR} py-16 md:py-24 ${nextBg()}`}>
           <div className={container}>
             <Reveal className="max-w-[720px]">
               <p className={eyebrow}>{isImplant ? "How an implant is built" : "Step by step"}</p>
@@ -245,9 +278,32 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
         </section>
       ) : null}
 
+      {/* What to expect */}
+      {steps.length ? (
+        <section id="what-to-expect" className={`${ANCHOR} py-16 md:py-24 ${nextBg()}`}>
+          <div className={container}>
+            <Reveal className="max-w-[720px]">
+              <p className={eyebrow}>What to expect</p>
+              <h2 className={h2}>Your treatment, step by step</h2>
+            </Reveal>
+            <ol className="mt-9 grid gap-4 md:mt-11 md:grid-cols-3 md:gap-5">
+              {steps.map((st, i) => (
+                <Reveal as="li" key={st.title} delay={i}>
+                  <div className="h-full rounded-[22px] border border-brand-line bg-white p-6 md:p-[30px]">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-red font-body text-lg font-bold text-white">{i + 1}</span>
+                    <h3 className="mt-4 font-headline text-[21px] font-bold md:text-[22px]">{st.title}</h3>
+                    <p className="mt-2 font-body text-base text-brand-muted">{st.body}</p>
+                  </div>
+                </Reveal>
+              ))}
+            </ol>
+          </div>
+        </section>
+      ) : null}
+
       {/* Dr. Sahu's digital workflow (implants) */}
       {isImplant ? (
-        <section className={`py-24 ${nextBg()}`}>
+        <section className={`py-16 md:py-24 ${nextBg()}`}>
           <div className={container}>
             <DigitalWorkflow heading="Planned digitally, made precisely" />
           </div>
@@ -256,7 +312,7 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
 
       {/* Options + comparison */}
       {service.options || service.comparisonTable ? (
-        <section className={`py-24 ${nextBg()}`}>
+        <section id="options" className={`${ANCHOR} py-16 md:py-24 ${nextBg()}`}>
           <div className={container}>
             {service.options ? (
               <>
@@ -318,7 +374,7 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
 
       {/* Benefits + trust (root canal) */}
       {service.benefits || service.trustPoints ? (
-        <section className={`py-24 ${nextBg()}`}>
+        <section className={`py-16 md:py-24 ${nextBg()}`}>
           <div className={`${container} grid gap-6 md:grid-cols-2`}>
             {service.benefits ? (
               <div className="rounded-[22px] border border-brand-line bg-white p-8">
@@ -346,7 +402,7 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
 
       {/* Cost factors */}
       {service.costFactors ? (
-        <section className={`py-24 ${nextBg()}`}>
+        <section id="cost" className={`${ANCHOR} py-16 md:py-24 ${nextBg()}`}>
           <div className={container}>
             <Reveal className="max-w-[760px]">
               <p className={eyebrow}>Cost</p>
@@ -372,7 +428,7 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
       ) : null}
 
       {/* FAQs */}
-      <section className={`py-24 ${nextBg()}`}>
+      <section id="questions" className={`${ANCHOR} py-16 md:py-24 ${nextBg()}`}>
         <div className="mx-auto max-w-3xl px-6">
           <p className={eyebrow}>Questions patients ask</p>
           <h2 className={h2}>{service.shortName} questions</h2>
@@ -383,7 +439,7 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
       </section>
 
       {/* Related */}
-      <section className={`py-[88px] ${nextBg()}`}>
+      <section className={`py-16 md:py-[88px] ${nextBg()}`}>
         <div className={container}>
           {relatedPosts.length ? (
             <div className="mb-14">

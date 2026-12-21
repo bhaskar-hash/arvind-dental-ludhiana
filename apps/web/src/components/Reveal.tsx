@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ElementType, type ReactNode } from "r
 
 type RevealProps = {
   children: ReactNode;
-  /** Stagger index — each step adds ~90ms of delay. */
+  /** Stagger index — each step adds ~70ms of delay. */
   delay?: number;
   className?: string;
   as?: ElementType;
@@ -28,11 +28,19 @@ export function Reveal({
     // If motion is reduced, never hide content — leave it fully visible.
     if (prefersReducedMotion()) return;
 
-    // Arm the hidden state only after mount, so SSR / no-JS keeps content shown.
-    setArmed(true);
-
     const node = ref.current;
     if (!node) return;
+
+    // Phones scroll in fast flings, where fading content in leaves blank or
+    // half-faded screens: there, everything simply stays visible.
+    if (window.matchMedia("(max-width: 767px)").matches) return;
+
+    // Content already on screen at load stays as it is: hiding it after the
+    // server-rendered page appears would make it flash.
+    if (node.getBoundingClientRect().top < window.innerHeight) return;
+
+    // Arm the hidden state only after mount, so SSR / no-JS keeps content shown.
+    setArmed(true);
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -43,7 +51,9 @@ export function Reveal({
           }
         });
       },
-      { threshold: 0.12, rootMargin: "0px 0px -8% 0px" },
+      // Start a little before the element scrolls into view, so a fast scroll
+      // on a phone never lands on an empty screen.
+      { threshold: 0, rootMargin: "0px 0px 20% 0px" },
     );
 
     observer.observe(node);
@@ -63,7 +73,7 @@ export function Reveal({
     <Tag
       ref={ref}
       className={classes}
-      style={armed && delay ? { transitionDelay: `${delay * 90}ms` } : undefined}
+      style={armed && delay ? { transitionDelay: `${delay * 70}ms` } : undefined}
     >
       {children}
     </Tag>

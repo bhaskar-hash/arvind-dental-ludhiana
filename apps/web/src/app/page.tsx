@@ -9,6 +9,7 @@ import { CallbackForm } from "@/components/RequestForms";
 import { Reveal } from "@/components/Reveal";
 import { ConcernGrid, PhotoReviewCta } from "@/components/Sections";
 import { ServiceIcon } from "@/components/ServiceIcon";
+import { OpenStatus } from "@/components/OpenStatus";
 import { business, photoReviewUrl } from "@/lib/business";
 import { doctor } from "@/lib/doctor";
 import { formatRupees, implantFromFee, payment, pricingApproved, routineFees } from "@/lib/pricing";
@@ -41,7 +42,7 @@ export default function Home() {
       <JsonLd data={buildSiteSchemaGraph()} />
 
       {/* Hero */}
-      <section className="overflow-hidden bg-brand-warm pb-24 pt-16 sm:pt-[72px]">
+      <section className="overflow-hidden bg-brand-warm pb-16 pt-10 sm:pt-[72px] md:pb-24">
         <div className={`${container} flex flex-wrap items-center gap-14`}>
           <div className="min-w-0 flex-[1_1_520px]">
             <p className="hero-in hero-in-1 inline-flex items-center gap-2.5 rounded-full border border-brand-line bg-white px-4 py-2 font-body text-sm font-semibold text-brand-muted">
@@ -126,7 +127,7 @@ export default function Home() {
       </section>
 
       {/* What brings you in */}
-      <section className="py-24">
+      <section className="py-16 md:py-24">
         <div className={container}>
           <Reveal className="max-w-[720px]">
             <p className={eyebrow}>Start with what&apos;s bothering you</p>
@@ -143,7 +144,7 @@ export default function Home() {
       </section>
 
       {/* Trust band */}
-      <section className="bg-brand-maroon py-[72px] text-white">
+      <section className="bg-brand-maroon py-14 text-white md:py-[72px]">
         <div className={container}>
           <div className="grid grid-cols-2 gap-8 lg:grid-cols-4">
             {[
@@ -174,7 +175,7 @@ export default function Home() {
       </section>
 
       {/* Why RedCity */}
-      <section className="py-[104px]">
+      <section className="py-16 md:py-[104px]">
         <div className={container}>
           <Reveal className="max-w-[760px]">
             <p className={eyebrow}>Why patients choose RedCity</p>
@@ -234,7 +235,7 @@ export default function Home() {
       </section>
 
       {/* Treatments */}
-      <section className="bg-brand-warm py-[104px]">
+      <section className="bg-brand-warm py-16 md:py-[104px]">
         <div className={container}>
           <div className="flex flex-wrap items-end justify-between gap-5">
             <Reveal className="max-w-[680px]">
@@ -245,11 +246,18 @@ export default function Home() {
               See all 20+ treatments
             </Link>
           </div>
-          <div className="mt-11 grid gap-[22px] sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-9 grid gap-3 sm:mt-11 sm:grid-cols-2 sm:gap-[22px] lg:grid-cols-3">
             {TREATMENTS.map((t, i) => (
               <Reveal key={t.name} delay={i % 3} className="h-full">
-                <Link href={t.href} className="group flex h-full flex-col rounded-[22px] border border-brand-line bg-white p-3.5 pb-6 hover-lift">
-                  <span className="relative flex h-[150px] items-center justify-center rounded-2xl bg-brand-blush">
+                <Link
+                  href={t.href}
+                  className="group flex h-full items-start gap-4 rounded-[18px] border border-brand-line bg-white p-4 hover-lift sm:flex-col sm:gap-0 sm:rounded-[22px] sm:p-3.5 sm:pb-6"
+                >
+                  {/* Phones: a small icon beside the text */}
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-red text-white sm:hidden">
+                    <ServiceIcon slug={t.slug} className="h-6 w-6" />
+                  </span>
+                  <span className="relative hidden h-[150px] w-full items-center justify-center rounded-2xl bg-brand-blush sm:flex">
                     <span className="badge-pop flex h-[78px] w-[78px] items-center justify-center rounded-full bg-brand-red text-white">
                       <ServiceIcon slug={t.slug} className="h-[38px] w-[38px]" />
                     </span>
@@ -259,9 +267,16 @@ export default function Home() {
                       </span>
                     ) : null}
                   </span>
-                  <span className="mt-5 px-3 font-headline text-[22px] font-bold">{t.name}</span>
-                  <span className="mt-2 px-3 font-body text-[15px] text-brand-muted">{t.body}</span>
-                  <span className="mt-4 px-3 font-body text-[15px] font-semibold text-brand-red">Learn more</span>
+                  <span className="flex min-w-0 flex-1 flex-col sm:contents">
+                    <span className="font-headline text-[19px] font-bold leading-tight sm:mt-5 sm:px-3 sm:text-[22px]">{t.name}</span>
+                    <span className="mt-1.5 font-body text-[15px] text-brand-muted sm:mt-2 sm:px-3">{t.body}</span>
+                    {t.badge ? (
+                      <span className="mt-2.5 self-start rounded-full bg-brand-maroon px-2.5 py-1 font-body text-xs font-bold text-brand-gold-light sm:hidden">
+                        {t.badge}
+                      </span>
+                    ) : null}
+                    <span className="mt-4 hidden px-3 font-body text-[15px] font-semibold text-brand-red sm:block">Learn more</span>
+                  </span>
                 </Link>
               </Reveal>
             ))}
@@ -279,7 +294,7 @@ export default function Home() {
       </section>
 
       {/* A note from Dr. Sahu */}
-      <section className="py-[104px]">
+      <section className="py-16 md:py-[104px]">
         <div className={`${container} flex flex-wrap items-center gap-14`}>
           <div className="flex min-w-0 flex-[1_1_420px] justify-center">
             {introVideoUrl ? (
@@ -341,7 +356,7 @@ export default function Home() {
       </section>
 
       {/* Cost */}
-      <section className="bg-brand-warm py-[104px]">
+      <section className="bg-brand-warm py-16 md:py-[104px]">
         <div className={container}>
           <Reveal className="max-w-[720px]">
             <p className={eyebrow}>Cost &amp; payment</p>
@@ -384,7 +399,7 @@ export default function Home() {
       </section>
 
       {/* Call back */}
-      <section className="py-[104px]">
+      <section className="py-16 md:py-[104px]">
         <div className={`${container} flex flex-wrap items-start gap-14`}>
           <Reveal className="min-w-0 flex-[1_1_400px]">
             <p className={eyebrow}>Have a question?</p>
@@ -405,7 +420,7 @@ export default function Home() {
       </section>
 
       {/* Visit */}
-      <section className="bg-brand-warm py-[104px]">
+      <section className="bg-brand-warm py-16 md:py-[104px]">
         <div className={`${container} flex flex-wrap items-center gap-14`}>
           <div className="relative min-w-0 flex-[1_1_480px]">
             <ClinicPhoto sizes="(min-width: 1024px) 560px, 100vw" className="block aspect-[4/3] w-full rounded-3xl object-cover" />
@@ -430,6 +445,7 @@ export default function Home() {
                   <span>
                     <strong className="block">{r.title}</strong>
                     <span className="text-brand-muted">{r.body}</span>
+                    {r.icon === "clock" ? <OpenStatus className="mt-1 flex" /> : null}
                   </span>
                 </div>
               ))}

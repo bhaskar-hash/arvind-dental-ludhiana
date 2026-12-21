@@ -99,6 +99,8 @@ export function buildFaqSchema(faqs: { question: string; answer: string }[]) {
 }
 
 export function buildServiceSchemaGraph(service: Service) {
+  // How the procedure is done, from the page's own steps (for answer engines).
+  const howSteps = service.whatToExpect?.length ? service.whatToExpect : (service.parts?.items ?? []);
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -109,7 +111,11 @@ export function buildServiceSchemaGraph(service: Service) {
         url: `${business.siteUrl}/services/${service.slug}`,
         name: service.metaTitle ?? service.name,
         description: service.metaDescription,
-        about: { "@type": "MedicalProcedure", name: service.shortName },
+        about: {
+          "@type": "MedicalProcedure",
+          name: service.shortName,
+          ...(howSteps.length ? { howPerformed: howSteps.map((st) => `${st.title}: ${st.body}`).join(" ") } : {}),
+        },
         // Links to the Person node inside the Dentist schema.
         reviewedBy: { "@id": `${business.siteUrl}/about#doctor` },
         lastReviewed: PAGES_UPDATED,

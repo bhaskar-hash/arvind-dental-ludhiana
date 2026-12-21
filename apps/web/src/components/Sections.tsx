@@ -8,46 +8,54 @@ import { digitalWorkflow } from "@/lib/site";
 import { concerns } from "@/lib/treatment-menu";
 import { btn } from "@/lib/styles";
 
-/** "What brings you in today?" — treatments reached by the patient's concern. */
+/**
+ * "What brings you in today?" — treatments reached by the patient's concern.
+ * Phones get compact rows (icon, text, arrow); wider screens get cards.
+ */
 export function ConcernGrid() {
   return (
-    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
       {concerns.map((c) =>
         c.urgent ? (
           <a
             key={c.id}
             href={`tel:${business.telephone}`}
-            className="group flex flex-col gap-3.5 rounded-[20px] bg-brand-red p-7 text-white hover-lift"
+            className="group flex items-start gap-4 rounded-[18px] bg-brand-red p-5 text-white hover-lift sm:flex-col sm:gap-3.5 sm:rounded-[20px] sm:p-7"
           >
-            <span className="flex h-[54px] w-[54px] items-center justify-center rounded-[14px] bg-[#8E1626]">
-              <Icon name="alert" size={28} strokeWidth={1.8} />
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-[#8E1626] sm:h-[54px] sm:w-[54px]">
+              <Icon name="alert" size={26} strokeWidth={1.8} />
             </span>
-            <span className="font-headline text-[22px] font-bold leading-tight">{c.title}</span>
-            <span className="font-body text-[15px] text-[#F7E3E1]">{c.body}</span>
-            <span className="mt-auto inline-flex items-center gap-2 font-body text-[15px] font-bold">
-              Call {business.telephoneShort}
-              <Icon name="arrow" size={16} strokeWidth={2.2} />
+            <span className="flex min-w-0 flex-1 flex-col gap-1.5 sm:gap-3.5">
+              <span className="font-headline text-[19px] font-bold leading-tight sm:text-[22px]">{c.title}</span>
+              <span className="font-body text-[15px] text-[#F7E3E1]">{c.body}</span>
+              <span className="mt-1.5 inline-flex items-center gap-2 font-body text-[15px] font-bold sm:mt-auto">
+                Call {business.telephoneShort}
+                <Icon name="arrow" size={16} strokeWidth={2.2} />
+              </span>
             </span>
           </a>
         ) : (
           <Link
             key={c.id}
             href={c.href}
-            className="group flex flex-col gap-3.5 rounded-[20px] border border-brand-line bg-white p-7 text-brand-ink hover-lift"
+            className="group flex items-start gap-4 rounded-[18px] border border-brand-line bg-white p-5 text-brand-ink hover-lift sm:flex-col sm:gap-3.5 sm:rounded-[20px] sm:p-7"
           >
-            <span className="flex h-[54px] w-[54px] items-center justify-center rounded-[14px] bg-brand-blush text-brand-red">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-brand-blush text-brand-red sm:h-[54px] sm:w-[54px]">
               {c.icon === "smile" ? (
-                <Icon name="smile" size={28} strokeWidth={1.7} />
+                <Icon name="smile" size={26} strokeWidth={1.7} />
               ) : (
                 <ServiceIcon slug={c.icon} className="h-7 w-7" />
               )}
             </span>
-            <span className="font-headline text-[22px] font-bold leading-tight">{c.title}</span>
-            <span className="font-body text-[15px] text-brand-muted">{c.body}</span>
-            <span className="mt-auto inline-flex items-center gap-2 font-body text-[15px] font-semibold text-brand-red">
-              See my options
-              <Icon name="arrow" size={16} strokeWidth={2.2} className="transition-transform group-hover:translate-x-1" />
+            <span className="flex min-w-0 flex-1 flex-col gap-1.5 sm:gap-3.5">
+              <span className="font-headline text-[19px] font-bold leading-tight sm:text-[22px]">{c.title}</span>
+              <span className="font-body text-[15px] text-brand-muted">{c.body}</span>
+              <span className="mt-auto hidden items-center gap-2 font-body text-[15px] font-semibold text-brand-red sm:inline-flex">
+                See my options
+                <Icon name="arrow" size={16} strokeWidth={2.2} className="transition-transform group-hover:translate-x-1" />
+              </span>
             </span>
+            <Icon name="arrow" size={20} strokeWidth={2.2} className="mt-3 shrink-0 text-brand-red sm:hidden" />
           </Link>
         ),
       )}
@@ -129,7 +137,7 @@ export function PhotoReviewCta({
   heading?: string;
 }) {
   return (
-    <section id="photo-review" className="scroll-mt-20 bg-brand-red px-6 py-20 text-white sm:py-24">
+    <section id="photo-review" className="scroll-mt-20 bg-brand-red px-6 py-14 md:py-20 text-white sm:py-24">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-12">
         <div className="min-w-0 flex-[1_1_480px]">
           <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 font-body text-xs font-bold uppercase tracking-wider text-white">

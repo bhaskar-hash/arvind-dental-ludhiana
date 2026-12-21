@@ -70,7 +70,7 @@ export default function ServicesIndexPage() {
       </section>
 
       {GROUPS.map((g, gi) => (
-        <section key={g.id} id={g.id} className={`scroll-mt-20 py-24 ${gi % 2 ? "bg-brand-warm" : ""}`}>
+        <section key={g.id} id={g.id} className={`scroll-mt-20 py-16 md:py-24 ${gi % 2 ? "bg-brand-warm" : ""}`}>
           <div className={container}>
             <Reveal>
               <h2 className={h2}>{g.title}</h2>

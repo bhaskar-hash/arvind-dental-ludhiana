@@ -284,7 +284,7 @@ export const services: Service[] = [
     whatToExpect: [
       {
         title: "Consultation and planning",
-        body: "Dr. Sahu reviews your teeth and goals to determine whether veneers, or another restoration, best fit your case.",
+        body: "Dr. Sahu reviews your teeth and goals to determine whether veneers, or another restoration, suit your case.",
       },
       {
         title: "Preparation and impressions",
