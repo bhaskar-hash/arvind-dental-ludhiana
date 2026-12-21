@@ -44,6 +44,7 @@ export const articlePublished: Record<string, string> = {
   "dental-implants-with-bone-loss": "2026-12-03",
   "clear-aligners-vs-braces": "2026-12-03",
   "sensitive-teeth-causes-and-relief": "2026-12-21",
+  "bleeding-gums-causes-and-treatment": "2026-12-21",
 };
 
 export function publishedDate(post: BlogPost) {
@@ -79,6 +80,8 @@ const SOURCES = {
   ccBridges: { title: "Dental bridges: types and who needs them", publisher: "Cleveland Clinic", url: "https://my.clevelandclinic.org/health/treatments/10921-dental-bridges" },
   ohfSensitive: { title: "Sensitive teeth", publisher: "Oral Health Foundation", url: "https://www.dentalhealth.org/sensitive-teeth" },
   adaSensitive: { title: "Sensitive teeth", publisher: "American Dental Association (MouthHealthy)", url: "https://www.mouthhealthy.org/all-topics-a-z/sensitive-teeth" },
+  ohfGum: { title: "Bleeding gums: recognise and treat gum disease", publisher: "Oral Health Foundation", url: "https://www.dentalhealth.org/gum-disease" },
+  adaGum: { title: "Gum disease", publisher: "American Dental Association (MouthHealthy)", url: "https://www.mouthhealthy.org/all-topics-a-z/gum-disease" },
   iadt: { title: "Dental trauma information", publisher: "International Association of Dental Traumatology", url: "https://iadt-dentaltrauma.org/" },
 } satisfies Record<string, Source>;
 
@@ -113,6 +116,7 @@ const articleSourceKeys: Record<string, SourceKey[]> = {
   "dental-implants-with-bone-loss": ["ccImplants", "adaImplants"],
   "clear-aligners-vs-braces": ["nhsBraces"],
   "sensitive-teeth-causes-and-relief": ["ohfSensitive", "adaSensitive", "nhsToothache", "nhsGum"],
+  "bleeding-gums-causes-and-treatment": ["nhsGum", "ohfGum", "whoOralHealth", "adaGum"],
 };
 
 export function articleSources(post: BlogPost): Source[] {

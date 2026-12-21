@@ -769,6 +769,38 @@ export const blogPosts: BlogPost[] = [
         "body": `If cold water or hot chai makes your teeth twinge, start with a toothpaste for sensitive teeth for a few weeks. If the pain lingers, centres on one tooth or comes with any of the warning signs above, have it checked.\n\nAt RedCity Dental Care & Implant Centre (${business.streetAddress}, ${business.addressLocality}, near South Model Town), ${doctor.name} (${doctor.credentials}, ${doctor.registration ?? ""}) examines the tooth, finds the cause and explains your options, and what each costs, before any treatment starts. A check-up with Dr. Sahu costs ${formatRupees(routineFees.checkup)}.\n\nCall ${business.telephoneDisplay} to book, or send 3 clear photos of your teeth (front smile, upper teeth, lower teeth) on WhatsApp — Dr. Sahu will personally review your photos and send you a voice message — this is not an automated diagnosis.`
       }
     ]
+  },
+  {
+    "slug": "bleeding-gums-causes-and-treatment",
+    "title": "Bleeding Gums When You Brush: Causes, Home Care and Treatment",
+    "metaDescription": "Gums that bleed when you brush are usually an early sign of gum disease, and the early stage can be reversed. What causes it, what helps at home and when to see a dentist in Ludhiana.",
+    "relatedService": "cost-and-payment",
+    "sections": [
+      {
+        "heading": "Why gums bleed when you brush",
+        "body": "Pink on the toothbrush or in the sink after brushing is easy to ignore, because it usually doesn't hurt. But gums that bleed when you brush, floss or bite into something hard, such as an apple, are usually an early warning sign of gum disease.\n\nWhat is happening:\n• **Plaque builds up along the gum line:** Plaque is a sticky layer of bacteria that forms on teeth every day.\n• **The gums get irritated:** If plaque isn't cleaned away, the gums become red, swollen and sore, and bleed easily.\n• **Plaque hardens into tartar:** Over time plaque hardens into tartar (calculus), which a toothbrush cannot remove.\n\nGum disease is very common and often doesn't hurt at first. That is exactly why bleeding is worth acting on: it is often the first sign you get."
+      },
+      {
+        "heading": "Gingivitis and periodontitis: the two stages",
+        "body": "Gum disease has two main stages, and the difference between them matters:\n• **Gingivitis (early stage):** Red or swollen gums, bleeding when brushing or eating, bad breath or a bad taste in the mouth. Gingivitis can be reversed with good daily cleaning and a professional clean.\n• **Periodontitis (later stage):** If gingivitis isn't treated, it can damage the bone and tissues that hold the teeth in place. The gums can pull away from the teeth, and teeth can become loose or fall out. Periodontitis cannot be reversed, but it can be controlled with the right care.\n\nThe World Health Organization estimates that severe gum disease affects more than 1 billion people worldwide, and names poor oral hygiene and tobacco use as its main risk factors. It also notes a two-way link between diabetes and gum disease."
+      },
+      {
+        "heading": "What helps at home",
+        "body": "Most early gum bleeding improves within a few weeks once plaque is cleaned away properly every day:\n• **Brush twice a day for 2 minutes:** Use a fluoride toothpaste, last thing at night and once more during the day. Angle the brush towards the gum line, where plaque collects.\n• **Keep brushing the gums that bleed:** It is tempting to avoid them, but gentle, thorough cleaning is what lets them heal.\n• **Clean between your teeth every day:** Use floss or interdental brushes. A toothbrush misses the gaps between teeth, which is where gum disease often starts.\n• **Spit, don't rinse:** After brushing, spit out the toothpaste but don't rinse with water, and don't use mouthwash straight after brushing.\n• **Stop smoking or chewing tobacco:** Tobacco is a main risk factor for gum disease. It can also hide the bleeding, so gums look healthier than they are.\n• **Keep diabetes under control:** If you have diabetes, regular dental check-ups matter even more."
+      },
+      {
+        "heading": "When to see a dentist",
+        "body": "See a dentist if your gums bleed when you brush or eat, if they are painful and swollen, or if you have bad breath that doesn't go away. Ask for an urgent appointment if you notice:\n• **Very sore and swollen gums.**\n• **Teeth becoming loose or falling out.**\n• **Ulcers or red patches in your mouth.**\n• **A lump in your mouth or on your lip.**\n\nAlso book a check if bleeding continues after 2 weeks of careful brushing and cleaning between your teeth. Gum disease can be present without obvious warning signs, which is why regular check-ups are recommended even when nothing hurts."
+      },
+      {
+        "heading": "How gum disease is treated",
+        "body": "Treatment depends on how far the gum disease has gone. The dentist examines your gums and checks the depth of the spaces between gums and teeth.\n• **Professional cleaning (scaling):** Removes plaque and hardened tartar that brushing can't, above and just below the gum line. Scaling does not damage enamel or loosen healthy teeth.\n• **Cleaning advice for your mouth:** You'll be shown how to clean your teeth and gums, and which interdental brush sizes suit the gaps between your teeth.\n• **Deep cleaning under the gums:** For gum disease that has gone further, cleaning below the gum line, sometimes over several appointments.\n• **Other treatment for serious cases:** Antibiotics, gum surgery or, when a tooth can't be saved, removing it. A missing tooth can later be replaced with a bridge, a denture or a dental implant.\n\nCaught at the gingivitis stage, a clean and better daily care are usually all that's needed."
+      },
+      {
+        "heading": "Getting bleeding gums checked in Ludhiana",
+        "body": `If your gums bleed, don't ignore it. Brush and clean between your teeth carefully for 2 weeks, and have your gums checked if the bleeding continues or comes with swelling, pain or loose teeth.\n\nAt RedCity Dental Care & Implant Centre (${business.streetAddress}, ${business.addressLocality}, near South Model Town), ${doctor.name} (${doctor.credentials}, ${doctor.registration ?? ""}) checks your gums and explains what they need, and what it costs, before any treatment starts. A check-up costs ${formatRupees(routineFees.checkup)} and a cleaning (scaling and polishing) costs ${formatRupees(routineFees.cleaning)}.\n\nCall ${business.telephoneDisplay} to book, or send 3 clear photos of your teeth and gums (front smile, upper teeth, lower teeth) on WhatsApp — Dr. Sahu will personally review your photos and send you a voice message — this is not an automated diagnosis.`
+      }
+    ]
   }
 ];
 

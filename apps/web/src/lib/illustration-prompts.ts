@@ -476,6 +476,17 @@ export const slots: ImageSlot[] = [
       "A large cross-section model of a molar on a warm cream surface, showing the white enamel, the yellowish dentine with fine tubules, and the pink pulp inside; beside it a glass of iced water and a small cup of hot tea with gentle steam, and a soft-bristled toothbrush.",
     alt: "Illustration of a tooth cross-section showing enamel, dentine and pulp, beside iced water and hot tea",
   },
+  {
+    id: "article-bleeding-gums",
+    group: "articles",
+    title: "Bleeding gums",
+    where: "Article cover: Bleeding Gums When You Brush",
+    file: "ai/articles/bleeding-gums-causes-and-treatment",
+    width: 1600, height: 900, aspect: "16:9", style: "render",
+    scene:
+      "Two close-up views of front teeth and gums on a warm cream surface: on the left, puffy deep-red gums along the gum line with a soft plaque film on the teeth; on the right, firm coral-pink healthy gums hugging clean ivory teeth; a soft toothbrush and an interdental brush lie in front.",
+    alt: "Illustration comparing red, swollen gums with plaque and healthy pink gums, with a toothbrush and an interdental brush",
+  },
 
   // ── Emergency first aid (Resources page cards) ──
   {
