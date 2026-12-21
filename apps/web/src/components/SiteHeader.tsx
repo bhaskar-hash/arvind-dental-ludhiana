@@ -198,7 +198,8 @@ export function SiteHeader() {
               </div>
               <p>
                 {business.streetAddress}, {business.addressLocality} · English ·{" "}
-                <span lang="pa" className="font-gurmukhi">ਪੰਜਾਬੀ</span> · <span lang="hi">हिंदी</span>
+                <Link href="/pa" hrefLang="pa-IN" lang="pa" className="font-gurmukhi underline underline-offset-2">ਪੰਜਾਬੀ</Link> ·{" "}
+                <Link href="/hi" hrefLang="hi-IN" lang="hi" className="underline underline-offset-2">हिंदी</Link>
               </p>
             </div>
           </nav>

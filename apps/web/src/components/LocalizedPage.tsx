@@ -1,0 +1,319 @@
+import Link from "next/link";
+import type { Metadata } from "next";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { FaqAccordion } from "@/components/FaqAccordion";
+import { Icon } from "@/components/Icon";
+import { JsonLd } from "@/components/JsonLd";
+import { business, whatsappLink } from "@/lib/business";
+import { doctor } from "@/lib/doctor";
+import {
+  LANG_INFO,
+  languageAlternates,
+  localizedPath,
+  localizedUrl,
+  type Lang,
+  type LocalizedPath,
+} from "@/lib/i18n";
+import { PAGES, UI } from "@/lib/i18n-content";
+import { formatRupees, implantFromFee, priceGuide, routineFees } from "@/lib/pricing";
+import { buildDentistSchema, buildFaqSchema, buildWebSiteSchema } from "@/lib/schema";
+import { ogImagesFor, pageTitle, PAGES_UPDATED } from "@/lib/seo";
+import { btn, container } from "@/lib/styles";
+
+/**
+ * One Punjabi or Hindi page (see lib/i18n.ts). Prices, the phone number and
+ * the doctor's details come from lib/; the translated hours and address live
+ * in lib/i18n-content.ts, so update them there when business.ts changes.
+ * Headings use the Gurmukhi font for Punjabi; Hindi uses the system's
+ * Devanagari font.
+ */
+
+export function localizedMetadata(lang: Lang, path: LocalizedPath): Metadata {
+  const page = PAGES[lang][path];
+  const url = localizedUrl(lang, path);
+  return {
+    title: pageTitle(page.title),
+    description: page.description,
+    alternates: { canonical: url, languages: languageAlternates(path) },
+    openGraph: {
+      title: page.title,
+      description: page.description,
+      url,
+      locale: LANG_INFO[lang].ogLocale,
+      type: "website",
+      images: ogImagesFor(),
+    },
+  };
+}
+
+const SWITCH: { lang: Lang | "en"; name: string; hreflang: string }[] = [
+  { lang: "en", name: "English", hreflang: "en-IN" },
+  { lang: "pa", name: LANG_INFO.pa.name, hreflang: LANG_INFO.pa.hreflang },
+  { lang: "hi", name: LANG_INFO.hi.name, hreflang: LANG_INFO.hi.hreflang },
+];
+
+export function LocalizedPage({ lang, path }: { lang: Lang; path: LocalizedPath }) {
+  const page = PAGES[lang][path];
+  const ui = UI[lang];
+  const url = localizedUrl(lang, path);
+  const head = lang === "pa" ? "font-gurmukhi" : "font-headline";
+  const regNo = doctor.registration?.match(/([0-9A-Z]+)$/)?.[1];
+
+  const facts = [
+    { label: ui.facts.treatedBy, value: `${doctor.name}, ${doctor.credentialsShort}${regNo ? ` · ${ui.registrationLabel} ${regNo}` : ""}` },
+    { label: ui.facts.cost, value: page.cost ?? ui.costDefault },
+    { label: ui.facts.firstStep, value: ui.firstStepValue },
+    { label: ui.facts.where, value: ui.whereValue },
+    { label: ui.facts.hours, value: ui.hoursValue },
+    { label: ui.facts.languages, value: ui.languagesValue },
+  ];
+
+  const crownPrice = (item: string) => priceGuide.find((p) => p.item === item)?.price ?? 0;
+  const feeRows =
+    path === "/cost-and-payment"
+      ? [
+          { label: ui.fees.checkup, value: formatRupees(routineFees.checkup) },
+          { label: ui.fees.cleaning, value: formatRupees(routineFees.cleaning) },
+          { label: ui.fees.zirconia, value: `${formatRupees(crownPrice("Zirconia crown"))} ${ui.fees.from}, ${ui.fees.perTooth}` },
+          { label: ui.fees.pfm, value: `${formatRupees(crownPrice("PFM crown"))} ${ui.fees.from}, ${ui.fees.perTooth}` },
+          { label: ui.fees.implants, value: `${formatRupees(implantFromFee)} ${ui.fees.from}, ${ui.fees.perImplant}` },
+          { label: ui.fees.others, value: ui.fees.afterExam },
+        ]
+      : [];
+
+  const schema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      buildDentistSchema(),
+      buildWebSiteSchema(),
+      {
+        "@type": "MedicalWebPage",
+        "@id": url,
+        url,
+        name: page.title,
+        description: page.description,
+        inLanguage: LANG_INFO[lang].hreflang,
+        isPartOf: { "@id": `${business.siteUrl}/#website` },
+        publisher: { "@id": `${business.siteUrl}/#dentist` },
+        reviewedBy: { "@id": `${business.siteUrl}/about#doctor` },
+        lastReviewed: PAGES_UPDATED,
+        translationOfWork: { "@id": localizedUrl("en", path) },
+        ...(page.procedure ? { about: { "@type": "MedicalProcedure", name: page.procedure } } : {}),
+      },
+      ...(page.faqs?.length ? [buildFaqSchema(page.faqs)] : []),
+    ],
+  };
+
+  const crumbs =
+    path === "/"
+      ? [
+          { name: "English", path: "/" },
+          { name: page.crumb, path: localizedPath(lang, "/") },
+        ]
+      : [
+          { name: LANG_INFO[lang].name, path: localizedPath(lang, "/") },
+          { name: page.crumb, path: localizedPath(lang, path) },
+        ];
+
+  return (
+    <main lang={LANG_INFO[lang].hreflang} className={lang === "pa" ? "font-gurmukhi" : undefined}>
+      <JsonLd data={schema} />
+      <Breadcrumbs width="max-w-6xl" items={crumbs} />
+
+      {/* Hero */}
+      <section className="bg-brand-warm pb-14 pt-6">
+        <div className={container}>
+          <nav aria-label="Language" className="flex flex-wrap gap-2 font-body text-sm">
+            {SWITCH.map((s) => (
+              <Link
+                key={s.lang}
+                href={localizedPath(s.lang, path)}
+                hrefLang={s.hreflang}
+                lang={s.hreflang}
+                aria-current={s.lang === lang ? "page" : undefined}
+                className="inline-flex min-h-[36px] items-center rounded-full border border-brand-line bg-white px-3.5 font-semibold text-brand-ink hover:border-brand-red aria-[current=page]:border-brand-red aria-[current=page]:text-brand-red"
+              >
+                {s.name}
+              </Link>
+            ))}
+          </nav>
+          <p className="mt-6 inline-flex items-center gap-1.5 rounded-full border border-brand-line bg-white px-3.5 py-1.5 text-[13px] font-semibold text-brand-ink">
+            <Icon name="pin" size={15} className="text-brand-red" />
+            {ui.locationChip}
+          </p>
+          <h1 className={`${head} mt-4 max-w-3xl text-[clamp(2rem,5.5vw,3.2rem)] font-bold leading-[1.2] text-brand-ink`}>{page.h1}</h1>
+          <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-brand-muted sm:text-lg">{page.intro}</p>
+          {page.priceLine ? (
+            <p className="mt-5 inline-block rounded-full border border-brand-line bg-white px-4 py-2 text-sm font-semibold text-brand-ink">{page.priceLine}</p>
+          ) : null}
+          <div className="mt-7 flex flex-wrap gap-3">
+            <a href={whatsappLink(page.whatsapp)} target="_blank" rel="noopener noreferrer" className={btn.wa}>
+              <Icon name="chat" size={18} />
+              {ui.whatsapp}
+            </a>
+            <a href={`tel:${business.telephone}`} className={btn.outline}>
+              <Icon name="phone" size={18} />
+              {ui.call} {business.telephoneShort}
+            </a>
+            {path === "/location" ? (
+              <a href={business.googleBusinessUrl} target="_blank" rel="noopener noreferrer" className={btn.outline}>
+                <Icon name="navigate" size={18} />
+                {ui.directions}
+              </a>
+            ) : null}
+          </div>
+        </div>
+      </section>
+
+      {/* At a glance */}
+      <section className="py-12">
+        <div className={container}>
+          <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-brand-red">{ui.atAGlance}</h2>
+          <dl className="mt-3 grid gap-px overflow-hidden rounded-2xl border border-brand-line bg-brand-line sm:grid-cols-2 lg:grid-cols-3">
+            {facts.map((f) => (
+              <div key={f.label} className="bg-white px-5 py-4">
+                <dt className="text-xs font-semibold text-brand-muted">{f.label}</dt>
+                <dd className="mt-1 text-[15px] font-medium leading-snug text-brand-ink">{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      {/* Fees (prices page) */}
+      {feeRows.length ? (
+        <section className="pb-12">
+          <div className={`${container} max-w-3xl`}>
+            <table className="w-full border-collapse overflow-hidden rounded-2xl border border-brand-line text-left text-[15px]">
+              <thead className="bg-brand-warm">
+                <tr>
+                  <th scope="col" className="px-4 py-3 font-semibold">{ui.fees.item}</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">{ui.fees.price}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {feeRows.map((r) => (
+                  <tr key={r.label} className="border-t border-brand-line">
+                    <th scope="row" className="px-4 py-3 font-medium">{r.label}</th>
+                    <td className="px-4 py-3">{r.value}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ) : null}
+
+      {/* Sections */}
+      {page.sections?.length ? (
+        <div className={`${container} flex max-w-3xl flex-col gap-12 pb-12`}>
+          {page.sections.map((s) => (
+            <section key={s.heading}>
+              <h2 className={`${head} text-2xl font-bold leading-snug text-brand-ink`}>{s.heading}</h2>
+              {s.text ? <p className="mt-3 text-[17px] leading-relaxed text-brand-muted">{s.text}</p> : null}
+              {s.bullets ? (
+                <ul className="mt-4 flex flex-col gap-3 text-[17px]">
+                  {s.bullets.map((b) => (
+                    <li key={b} className="flex items-start gap-3">
+                      <Icon name="check" size={22} strokeWidth={2.4} className="mt-0.5 shrink-0 text-brand-red" />
+                      {b}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {s.steps ? (
+                <ol className="mt-4 flex flex-col gap-3">
+                  {s.steps.map((st, i) => (
+                    <li key={st.title} className="flex gap-4 rounded-2xl bg-brand-warm px-4 py-4">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-red font-body text-sm font-bold text-white">{i + 1}</span>
+                      <span className="text-[16px] leading-relaxed">
+                        <strong className="block text-brand-ink">{st.title}</strong>
+                        <span className="text-brand-muted">{st.body}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              ) : null}
+              {s.note ? <p className="mt-4 text-[15px] text-brand-muted">{s.note}</p> : null}
+            </section>
+          ))}
+        </div>
+      ) : null}
+
+      {/* Hub: links to the other pages in this language */}
+      {page.cards?.length ? (
+        <section className="pb-12">
+          <div className={container}>
+            <h2 className={`${head} text-2xl font-bold text-brand-ink`}>{ui.otherPages}</h2>
+            <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {page.cards.map((c) => (
+                <li key={c.path}>
+                  <Link
+                    href={localizedPath(lang, c.path)}
+                    className="group flex h-full flex-col gap-1.5 rounded-2xl border border-brand-line bg-white p-5 hover:border-brand-red/50"
+                  >
+                    <span className={`${head} text-lg font-bold text-brand-ink group-hover:text-brand-red`}>{c.title}</span>
+                    <span className="text-[15px] leading-snug text-brand-muted">{c.body}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : null}
+
+      {/* Dr. Sahu's message in his own Punjabi words (Punjabi home only) */}
+      {lang === "pa" && path === "/" ? (
+        <section className="bg-brand-warm py-12">
+          <blockquote className={`${container} max-w-3xl`}>
+            <p className="text-[clamp(1.3rem,2.4vw,1.6rem)] font-semibold leading-[1.75]">“{doctor.punjabi.quote}”</p>
+            {doctor.punjabi.paragraphs.slice(0, 2).map((para) => (
+              <p key={para} className="mt-3 text-[17px] leading-[1.9] text-brand-muted">{para}</p>
+            ))}
+            <footer className="mt-4 font-body text-sm font-semibold text-brand-ink">— {doctor.name}</footer>
+          </blockquote>
+        </section>
+      ) : null}
+
+      {/* FAQs */}
+      {page.faqs?.length ? (
+        <section className="pb-12 pt-4">
+          <div className={`${container} max-w-3xl`}>
+            <h2 className={`${head} text-2xl font-bold text-brand-ink`}>{ui.questions}</h2>
+            <div className="mt-4">
+              <FaqAccordion faqs={page.faqs} />
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {/* Photo review */}
+      <section className="bg-brand-red px-6 py-12 text-white">
+        <div className="mx-auto max-w-3xl">
+          <h2 className={`${head} text-2xl font-bold`}>{ui.photoHeading}</h2>
+          <p className="mt-3 text-[17px] text-[#F7E3E1]">{ui.photoText}</p>
+          <a href={whatsappLink(ui.photoMessage)} target="_blank" rel="noopener noreferrer" className={`${btn.white} mt-6`}>
+            {ui.photoButton}
+          </a>
+        </div>
+      </section>
+
+      {/* Doctor, disclaimer, English version */}
+      <section className="py-12">
+        <div className={`${container} max-w-3xl`}>
+          <p className="font-body text-lg font-bold text-brand-ink">{doctor.name}</p>
+          <p className="font-body text-[15px] text-brand-muted">
+            {doctor.credentials} · {ui.doctorRole}
+            {regNo ? ` · ${ui.registrationLabel} ${regNo}` : ""}
+          </p>
+          <p className="mt-6 text-sm leading-relaxed text-brand-muted">{ui.disclaimer}</p>
+          <p className="mt-4 font-body text-sm">
+            <Link href={localizedPath("en", path)} hrefLang="en-IN" lang="en" className="font-semibold text-brand-red underline underline-offset-2">
+              {ui.readInEnglish}
+            </Link>
+          </p>
+        </div>
+      </section>
+    </main>
+  );
+}

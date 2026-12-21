@@ -13,13 +13,14 @@ import { business, photoReviewUrl } from "@/lib/business";
 import { doctor } from "@/lib/doctor";
 import { formatRupees, implantFromFee, payment, pricingApproved, routineFees } from "@/lib/pricing";
 import { buildSiteSchemaGraph } from "@/lib/schema";
+import { languageAlternates } from "@/lib/i18n";
 import { introVideoUrl } from "@/lib/site";
 import { btn, container, eyebrow, h2, lead } from "@/lib/styles";
 import { illustration } from "@/lib/illustrations";
 import { AiImage } from "@/components/AiImage";
 
 export const metadata: Metadata = {
-  alternates: { canonical: `${business.siteUrl}/` },
+  alternates: { canonical: `${business.siteUrl}/`, languages: languageAlternates("/") },
 };
 
 const TREATMENTS = [
@@ -102,7 +103,8 @@ export default function Home() {
                 </span>
                 <span className="flex flex-col font-body leading-snug">
                   <strong className="text-[15px]">
-                    English · <span lang="pa" className="font-gurmukhi">ਪੰਜਾਬੀ</span> · <span lang="hi">हिंदी</span>
+                    English · <Link href="/pa" hrefLang="pa-IN" lang="pa" className="font-gurmukhi underline-offset-2 hover:text-brand-red hover:underline">ਪੰਜਾਬੀ</Link> ·{" "}
+                    <Link href="/hi" hrefLang="hi-IN" lang="hi" className="underline-offset-2 hover:text-brand-red hover:underline">हिंदी</Link>
                   </strong>
                   <span className="text-[13px] text-brand-muted">Talk to us in your language</span>
                 </span>

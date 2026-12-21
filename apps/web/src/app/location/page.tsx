@@ -1,3 +1,5 @@
+import { languageAlternates } from "@/lib/i18n";
+import { LanguageLinks } from "@/components/LanguageLinks";
 import { ClinicPhoto } from "@/components/ClinicPhoto";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -11,7 +13,7 @@ import { btn, container, eyebrow, h2 } from "@/lib/styles";
 export const metadata: Metadata = {
   title: `Visit Us in ${business.addressLocality}: Address & Directions`,
   description: `${business.name}, ${business.streetAddress}, ${business.addressLocality}. Directions, how to find the clinic, and booking a consultation.`,
-  alternates: { canonical: `${business.siteUrl}/location` },
+  alternates: { canonical: `${business.siteUrl}/location`, languages: languageAlternates("/location") },
 };
 
 const MAP_QUERY = `${business.googleListedName}, ${business.streetAddress}, ${business.addressLocality}, ${business.addressRegion} ${business.postalCode}`;
@@ -33,6 +35,7 @@ export default function LocationPage() {
             <p className="hero-in hero-in-3 mt-5 font-body text-[19px] text-brand-muted">
               {business.streetAddress}, {business.addressLocality}, {business.addressRegion} {business.postalCode}
             </p>
+            <LanguageLinks path="/location" className="hero-in hero-in-3 mt-2" />
             <div className="hero-in hero-in-4 mt-8 flex flex-wrap gap-3">
               <a href={business.googleBusinessUrl} target="_blank" rel="noopener noreferrer" className={btn.primary}>
                 <Icon name="navigate" size={18} />

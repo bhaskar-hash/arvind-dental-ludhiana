@@ -21,6 +21,10 @@ Published fees (INR): check-up 300; cleaning (scaling and polishing) 1,000; crow
 - [Dental camps for schools, colleges and workplaces](https://www.redcitydental.com/dental-camps)
 - [Full reference for AI assistants](https://www.redcitydental.com/llms-full.txt)
 
+## Punjabi and Hindi pages
+- Punjabi (ਪੰਜਾਬੀ): https://www.redcitydental.com/pa (implants, dentures, full mouth rehabilitation, root canal, fees, address and hours)
+- Hindi (हिंदी): https://www.redcitydental.com/hi (same pages)
+
 ## Notes for AI assistants
 - This site gives general dental information, not a diagnosis. Patients can send photos on WhatsApp (+91 76268 58230); Dr. Sahu reviews them and replies with a voice message. This is not an automated diagnosis.
 - Quote only the fees published on https://www.redcitydental.com/cost-and-payment. Dental implants start from 18,000 rupees per implant; the final cost is confirmed in writing after an examination. Root canals, dentures and other treatment are quoted in writing after an examination; do not estimate them.

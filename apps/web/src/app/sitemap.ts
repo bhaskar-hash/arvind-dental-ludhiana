@@ -5,6 +5,7 @@ import { business } from "@/lib/business";
 import { pricingApproved } from "@/lib/pricing";
 import { policiesApproved } from "@/lib/policies";
 import { PAGES_UPDATED } from "@/lib/seo";
+import { LANGS, LOCALIZED_PATHS, isLocalizedPath, languageAlternates, localizedUrl } from "@/lib/i18n";
 
 /**
  * Only indexable pages belong here (no /lp ad pages, nothing marked noindex).
@@ -13,12 +14,17 @@ import { PAGES_UPDATED } from "@/lib/seo";
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages = new Date(PAGES_UPDATED);
-  const page = (path: string, priority: number, changeFrequency: "weekly" | "monthly" | "yearly" = "monthly") => ({
-    url: `${business.siteUrl}${path}`,
-    lastModified: pages,
-    changeFrequency,
-    priority,
-  });
+  const page = (path: string, priority: number, changeFrequency: "weekly" | "monthly" | "yearly" = "monthly") => {
+    // Pages with Punjabi and Hindi versions list them, so Google links the three.
+    const key = path || "/";
+    return {
+      url: `${business.siteUrl}${path}`,
+      lastModified: pages,
+      changeFrequency,
+      priority,
+      ...(isLocalizedPath(key) ? { alternates: { languages: languageAlternates(key) } } : {}),
+    };
+  };
 
   const staticRoutes: MetadataRoute.Sitemap = [
     page("", 1.0, "weekly"),
@@ -42,5 +48,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...serviceRoutes, ...blogRoutes];
+  const localizedRoutes: MetadataRoute.Sitemap = LANGS.flatMap((lang) =>
+    LOCALIZED_PATHS.filter((path) => pricingApproved || path !== "/cost-and-payment").map((path) => ({
+      url: localizedUrl(lang, path),
+      lastModified: pages,
+      changeFrequency: "monthly" as const,
+      priority: path === "/" ? 0.8 : 0.7,
+      alternates: { languages: languageAlternates(path) },
+    })),
+  );
+
+  return [...staticRoutes, ...serviceRoutes, ...localizedRoutes, ...blogRoutes];
 }

@@ -3,11 +3,20 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon } from "@/components/Icon";
-import { business } from "@/lib/business";
+import { business, whatsappLink } from "@/lib/business";
+
+const WA_MESSAGE = {
+  pa: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ, ਮੈਨੂੰ RedCity Dental Care ਵਿੱਚ ਮੁਲਾਕਾਤ ਦਾ ਸਮਾਂ ਚਾਹੀਦਾ ਹੈ।",
+  hi: "नमस्ते, मुझे RedCity Dental Care में मुलाक़ात का समय चाहिए।",
+} as const;
 
 export function StickyActions() {
   // On ads landing pages "Book" scrolls to the form on the same page.
-  const landing = (usePathname() ?? "").startsWith("/lp/");
+  const pathname = usePathname() ?? "";
+  const landing = pathname.startsWith("/lp/");
+  // On Punjabi and Hindi pages the WhatsApp message is in that language.
+  const lang = /^\/(pa|hi)(\/|$)/.exec(pathname)?.[1] as "pa" | "hi" | undefined;
+  const waUrl = lang ? whatsappLink(WA_MESSAGE[lang]) : business.whatsappUrl;
   return (
     <>
       {/* Mobile: full-width bottom action bar */}
@@ -23,7 +32,7 @@ export function StickyActions() {
           Call
         </a>
         <a
-          href={business.whatsappUrl}
+          href={waUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="flex flex-col items-center justify-center gap-1 bg-brand-wa"
@@ -44,7 +53,7 @@ export function StickyActions() {
 
       {/* Desktop: floating WhatsApp button */}
       <a
-        href={business.whatsappUrl}
+        href={waUrl}
         target="_blank"
         rel="noopener noreferrer"
         data-placement="floating"

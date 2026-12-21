@@ -15,6 +15,8 @@ import { blogPosts } from "@/lib/blog";
 import { business, photoReviewUrl } from "@/lib/business";
 import { doctor } from "@/lib/doctor";
 import { serviceFacts } from "@/lib/service-facts";
+import { isLocalizedPath, languageAlternates } from "@/lib/i18n";
+import { LanguageLinks } from "@/components/LanguageLinks";
 import { pricingApproved } from "@/lib/pricing";
 import { buildServiceSchemaGraph } from "@/lib/schema";
 import { getServiceBySlug, relatedServices, services } from "@/lib/services";
@@ -28,10 +30,14 @@ export function generateStaticParams() {
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
   const service = getServiceBySlug(params.slug);
   if (!service) return {};
+  const svcPath = `/services/${service.slug}`;
   return {
     title: pageTitle(service.metaTitle ?? service.name),
     description: service.metaDescription,
-    alternates: { canonical: `${business.siteUrl}/services/${service.slug}` },
+    alternates: {
+      canonical: `${business.siteUrl}/services/${service.slug}`,
+      ...(isLocalizedPath(svcPath) ? { languages: languageAlternates(svcPath) } : {}),
+    },
     openGraph: {
       title: service.metaTitle ?? service.name,
       description: service.metaDescription,
@@ -49,6 +55,7 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
   if (!service) notFound();
 
   const isImplant = service.slug === "dental-implants";
+  const svcPath = `/services/${service.slug}`;
   const relatedPosts = blogPosts.filter((p) => p.relatedService === service.slug);
   const heroImage = treatmentHero(service.slug);
   const related = (relatedServices[service.slug] ?? [])
@@ -92,6 +99,7 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
               , {doctor.credentials}
               {doctor.registration ? ` · ${doctor.registration}` : ""}
             </p>
+            {isLocalizedPath(svcPath) ? <LanguageLinks path={svcPath} className="hero-in hero-in-3 mt-2" /> : null}
             {service.priceLine ? (
               <p className="hero-in hero-in-3 mt-4 inline-block rounded-full border border-brand-line bg-white px-4 py-2 font-body text-sm font-semibold text-brand-ink">
                 {service.priceLine}

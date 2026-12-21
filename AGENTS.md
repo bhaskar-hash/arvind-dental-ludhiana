@@ -26,6 +26,7 @@ Dr. Arvind Sahu's dental registration depends on these rules. They come from the
 
 - `apps/web/src/lib/article-meta.ts` holds each article's first-published date, its "Further reading" sources (checked links only) and the /blog topic groups. Add an entry there for every new article.
 - After adding or changing pages, run `node scripts/indexnow.mjs` from the repo root.
+- Punjabi and Hindi pages: `apps/web/src/lib/i18n.ts` (which pages) and `lib/i18n-content.ts` (text). When an English page's facts change, change its translations too. Same rules apply in every language: no praise words, offers or X-ray charges.
 
 ## Before you push or deploy
 

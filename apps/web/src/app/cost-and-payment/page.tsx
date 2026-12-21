@@ -1,3 +1,5 @@
+import { languageAlternates } from "@/lib/i18n";
+import { LanguageLinks } from "@/components/LanguageLinks";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CtaBand, buttonVariants } from "@redcity/ui";
@@ -15,7 +17,7 @@ import { buildFaqSchema } from "@/lib/schema";
 export const metadata: Metadata = {
   title: "Dental Prices & Membership Plans",
   description: `Clear dental prices in ${business.addressLocality}: a price guide, membership plans for 3, 6 or 12 months, and a calculator to see if a membership saves you money.`,
-  alternates: { canonical: `${business.siteUrl}/cost-and-payment` },
+  alternates: { canonical: `${business.siteUrl}/cost-and-payment`, languages: languageAlternates("/cost-and-payment") },
   robots: pricingApproved ? undefined : { index: false, follow: false },
 };
 
@@ -96,6 +98,7 @@ export default function CostAndPaymentPage() {
             Know what your treatment costs, see whether a membership would save you money, and
             choose how to pay, all before anything starts.
           </p>
+          <LanguageLinks path="/cost-and-payment" className="mt-3" />
           <ul className="mt-8 grid gap-3 sm:grid-cols-3 max-w-4xl">
             {PROMISES.map((p) => (
               <li
