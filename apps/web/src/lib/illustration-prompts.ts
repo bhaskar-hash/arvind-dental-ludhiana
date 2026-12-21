@@ -465,6 +465,17 @@ export const slots: ImageSlot[] = [
       "Two lower dental arch models side by side on a warm cream surface: on the left, a transparent removable aligner tray hovering slightly above aligned ivory teeth; on the right, delicate tooth-coloured and muted-gold brackets joined by a fine orthodontic wire along the teeth.",
     alt: "Illustration comparing a clear aligner tray with fixed orthodontic brackets on dental arch models",
   },
+  {
+    id: "article-sensitive-teeth",
+    group: "articles",
+    title: "Sensitive teeth",
+    where: "Article cover: Sensitive Teeth: Causes, Home Care and When to See a Dentist",
+    file: "ai/articles/sensitive-teeth-causes-and-relief",
+    width: 1600, height: 900, aspect: "16:9", style: "render",
+    scene:
+      "A large cross-section model of a molar on a warm cream surface, showing the white enamel, the yellowish dentine with fine tubules, and the pink pulp inside; beside it a glass of iced water and a small cup of hot tea with gentle steam, and a soft-bristled toothbrush.",
+    alt: "Illustration of a tooth cross-section showing enamel, dentine and pulp, beside iced water and hot tea",
+  },
 
   // ── Emergency first aid (Resources page cards) ──
   {

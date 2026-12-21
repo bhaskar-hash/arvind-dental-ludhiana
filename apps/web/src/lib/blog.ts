@@ -1,3 +1,7 @@
+import { business } from "./business";
+import { doctor } from "./doctor";
+import { formatRupees, routineFees } from "./pricing";
+
 export interface BlogSection {
   heading: string;
   body: string;
@@ -731,6 +735,38 @@ export const blogPosts: BlogPost[] = [
       {
         "heading": "Honest evaluation in South Model Gram, Ludhiana",
         "body": "Determining whether mild front spacing can be improved conservatively with tooth-coloured composite bonding or veneers—or whether formal orthodontic treatment (aligners or braces) is safer first—requires checking tooth alignment, gum health, and your bite in person.\n\nAt RedCity Dental Care & Implant Centre (47 A/1 South Model Gram, Ludhiana, near South Model Town), Dr. Arvind Sahu (BDS, MDS Prosthodontics & Crown and Bridge, Registration No. 20407A) focuses on restorative, implant, and prosthodontic care (cleanings ₹1,000, PFM crowns from ₹2,000, Zirconia crowns from ₹4,000, composite bonding and veneers quoted after examination). During a ₹300 consultation, Dr. Sahu examines your bite honestly—advising if conservative restorative shaping suits your smile or whether orthodontic alignment should be coordinated first.\n\nCall +91 76268 58230 to schedule your visit, or send 3 clear photos of your smile (front smile, upper teeth, lower teeth) via WhatsApp — Dr. Sahu will personally review your photos and send you a voice message — this is not an automated diagnosis."
+      }
+    ]
+  },
+  {
+    "slug": "sensitive-teeth-causes-and-relief",
+    "title": "Sensitive Teeth: Causes, Home Care and When to See a Dentist",
+    "metaDescription": "Why teeth twinge with cold water, hot chai or sweets, what helps at home, and the signs that need a dentist's check — a guide from Dr. Arvind Sahu in Ludhiana.",
+    "relatedService": "root-canal-treatment",
+    "sections": [
+      {
+        "heading": "What tooth sensitivity is",
+        "body": "Tooth sensitivity is a short, sharp pain when something cold, hot, sweet or acidic touches a tooth: a sip of chilled water in a Ludhiana summer, hot chai in winter, or ice cream. It is common, and it usually means that dentine, the softer layer under the enamel, has been exposed.\n\nHow it happens:\n• **Enamel and gums protect the tooth:** Enamel covers the part of the tooth you can see, and the gum covers the root.\n• **Dentine has tiny channels:** Under the enamel, dentine is full of microscopic tubes that lead towards the nerve inside the tooth.\n• **Exposed dentine lets sensations through:** When enamel wears away or gums shrink back, heat, cold and sweetness travel along those channels to the nerve and cause a quick jolt of pain."
+      },
+      {
+        "heading": "Common causes of sensitive teeth",
+        "body": "Most sensitivity comes from everyday habits that wear enamel or expose the root surface:\n• **Brushing too hard:** Scrubbing with force, or with a hard-bristled brush, wears enamel and pushes gums back.\n• **Acid wear:** Fizzy drinks, fruit juices, citrus fruits such as lemon and orange, and stomach acid from reflux soften enamel over time.\n• **Brushing straight after acidic food or drink:** Enamel softened by acid wears faster if you brush it right away.\n• **Receding gums:** Gums shrink back naturally with age and with gum disease, leaving the root surface uncovered.\n• **Tooth whitening:** Whitening often causes sensitivity, which usually settles once treatment ends.\n\nSensitivity can also be a sign of tooth decay, a cracked tooth, gum problems or infection. That is why sensitivity that does not settle should be checked rather than ignored."
+      },
+      {
+        "heading": "What you can do at home",
+        "body": "Mild sensitivity often improves with a few changes, kept up for several weeks:\n• **Use a toothpaste for sensitive teeth:** Look for potassium nitrate, potassium citrate or stannous fluoride on the label. These ingredients block the tiny channels in dentine, so the effect builds up with regular use and wears off if you stop.\n• **Spit, don't rinse:** After brushing, spit out the toothpaste but don't rinse with water, so the active ingredient stays on your teeth.\n• **Dab a little on at night:** Rubbing a small amount of sensitive toothpaste onto the sore area before bed, and leaving it there, can help.\n• **Brush gently:** Use a soft brush and small circular movements instead of hard scrubbing.\n• **Wait an hour after acidic food or drink:** Give enamel at least 1 hour to recover before you brush.\n• **Cut down on acidic drinks:** Fewer fizzy drinks, juices and citrus means less acid wearing at your enamel."
+      },
+      {
+        "heading": "When sensitivity is a sign of something else",
+        "body": "Sensitivity from exposed dentine is a brief twinge that fades within seconds. See a dentist instead of waiting if you notice:\n• **Pain that lingers:** An ache that continues after the cold or hot drink is gone can mean the nerve inside the tooth is affected.\n• **Pain when you bite:** This can point to a cracked tooth, decay or a problem around the root.\n• **Sensitivity in one particular tooth:** It can come from decay or a crack, which need treating rather than masking with toothpaste.\n• **Toothache lasting more than 2 days, or not eased by painkillers:** The NHS advises seeing a dentist in either case.\n• **Swelling, red gums, a bad taste or a high temperature:** These can be signs of infection and need prompt attention.\n• **No change after a few weeks of sensitive toothpaste:** The cause may need treatment rather than home care."
+      },
+      {
+        "heading": "How a dentist treats sensitive teeth",
+        "body": "Treatment depends on the cause, so the first step is finding it, with an examination and an X-ray if needed. Depending on what is found, a dentist may suggest:\n• **A desensitising treatment:** A desensitising product or fluoride gel applied to the tooth in the clinic, which strengthens enamel and reduces sensation.\n• **Covering worn or damaged areas:** A filling or bonding over worn spots near the gum line, or a crown or inlay where decay or a flaw in the tooth is causing the pain.\n• **Protecting an exposed root:** Where gum has been lost from the root, a gum graft can cover the root and reduce sensitivity.\n• **Root canal treatment, only when needed:** If sensitivity is severe and persistent and other treatments have not helped, root canal treatment may be recommended.\n\nMost sensitive teeth never need a root canal. Root canal treatment is needed only when the nerve is irreversibly inflamed or infected, which is why the right diagnosis comes first."
+      },
+      {
+        "heading": "Getting sensitive teeth checked in Ludhiana",
+        "body": `If cold water or hot chai makes your teeth twinge, start with a toothpaste for sensitive teeth for a few weeks. If the pain lingers, centres on one tooth or comes with any of the warning signs above, have it checked.\n\nAt RedCity Dental Care & Implant Centre (${business.streetAddress}, ${business.addressLocality}, near South Model Town), ${doctor.name} (${doctor.credentials}, ${doctor.registration ?? ""}) examines the tooth, finds the cause and explains your options, and what each costs, before any treatment starts. A check-up with Dr. Sahu costs ${formatRupees(routineFees.checkup)}.\n\nCall ${business.telephoneDisplay} to book, or send 3 clear photos of your teeth (front smile, upper teeth, lower teeth) on WhatsApp — Dr. Sahu will personally review your photos and send you a voice message — this is not an automated diagnosis.`
       }
     ]
   }

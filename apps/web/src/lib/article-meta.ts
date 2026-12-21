@@ -43,6 +43,7 @@ export const articlePublished: Record<string, string> = {
   "guided-dental-implant-surgery": "2026-11-24",
   "dental-implants-with-bone-loss": "2026-12-03",
   "clear-aligners-vs-braces": "2026-12-03",
+  "sensitive-teeth-causes-and-relief": "2026-12-21",
 };
 
 export function publishedDate(post: BlogPost) {
@@ -76,6 +77,8 @@ const SOURCES = {
   ccImplants: { title: "Dental implants: types, purpose and benefits", publisher: "Cleveland Clinic", url: "https://my.clevelandclinic.org/health/treatments/10903-dental-implants" },
   ccCrowns: { title: "Dental crowns: types, procedure and care", publisher: "Cleveland Clinic", url: "https://my.clevelandclinic.org/health/treatments/10923-dental-crowns" },
   ccBridges: { title: "Dental bridges: types and who needs them", publisher: "Cleveland Clinic", url: "https://my.clevelandclinic.org/health/treatments/10921-dental-bridges" },
+  ohfSensitive: { title: "Sensitive teeth", publisher: "Oral Health Foundation", url: "https://www.dentalhealth.org/sensitive-teeth" },
+  adaSensitive: { title: "Sensitive teeth", publisher: "American Dental Association (MouthHealthy)", url: "https://www.mouthhealthy.org/all-topics-a-z/sensitive-teeth" },
   iadt: { title: "Dental trauma information", publisher: "International Association of Dental Traumatology", url: "https://iadt-dentaltrauma.org/" },
 } satisfies Record<string, Source>;
 
@@ -109,6 +112,7 @@ const articleSourceKeys: Record<string, SourceKey[]> = {
   "guided-dental-implant-surgery": ["ccImplants", "ohfImplants"],
   "dental-implants-with-bone-loss": ["ccImplants", "adaImplants"],
   "clear-aligners-vs-braces": ["nhsBraces"],
+  "sensitive-teeth-causes-and-relief": ["ohfSensitive", "adaSensitive", "nhsToothache", "nhsGum"],
 };
 
 export function articleSources(post: BlogPost): Source[] {
