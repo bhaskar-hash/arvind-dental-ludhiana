@@ -12,7 +12,7 @@ import { ServiceIcon } from "@/components/ServiceIcon";
 import { business, photoReviewUrl } from "@/lib/business";
 import { doctor } from "@/lib/doctor";
 import { formatRupees, implantFromFee, payment, pricingApproved, routineFees } from "@/lib/pricing";
-import { buildDentistSchema } from "@/lib/schema";
+import { buildSiteSchemaGraph } from "@/lib/schema";
 import { introVideoUrl } from "@/lib/site";
 import { btn, container, eyebrow, h2, lead } from "@/lib/styles";
 import { illustration } from "@/lib/illustrations";
@@ -37,7 +37,7 @@ export default function Home() {
 
   return (
     <main>
-      <JsonLd data={{ "@context": "https://schema.org", ...buildDentistSchema() }} />
+      <JsonLd data={buildSiteSchemaGraph()} />
 
       {/* Hero */}
       <section className="overflow-hidden bg-brand-warm pb-24 pt-16 sm:pt-[72px]">

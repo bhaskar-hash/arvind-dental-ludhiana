@@ -4,7 +4,7 @@ export interface BlogSection {
 }
 
 /** When the articles were last checked and updated (shown on each article). */
-export const ARTICLES_UPDATED = "2026-12-03";
+export const ARTICLES_UPDATED = "2026-12-21";
 
 export interface BlogPost {
   slug: string;
@@ -670,7 +670,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         "heading": "Local anaesthesia and what the procedure feels like",
-        "body": "Dental implant placement is performed comfortably under local anaesthesia. The surgical site, surrounding gum tissue, and underlying nerve pathways are numbed completely using standard dental local anaesthetics.\n\nWhat patients experience during the visit:\n• **During Surgery:** You remain awake and comfortable. You will feel light vibration and gentle water irrigation from the dental handpiece, along with firm tactile pressure, but no sharp discomfort.\n• **After the Anaesthesia Wears Off:** Mild post-operative tenderness or a dull ache in the gum tissue is normal for 48 to 72 hours. This is manageable with standard oral pain relievers and salt-water rinses.\n• **Healing Timetable:** The titanium implant requires 3 to 4 months of undisturbed healing to fuse solidly with your bone (osseointegration) before the final permanent ceramic crown is attached."
+        "body": "Dental implant placement is carried out under local anaesthesia. The surgical site, surrounding gum tissue, and underlying nerve pathways are numbed completely using standard dental local anaesthetics.\n\nWhat patients experience during the visit:\n• **During Surgery:** You remain awake. You will feel vibration, water spray and firm pressure; if anything feels sharp, tell the dentist and more anaesthetic can be given.\n• **After the Anaesthesia Wears Off:** Mild post-operative tenderness or a dull ache in the gum tissue is normal for 48 to 72 hours. This is manageable with standard oral pain relievers and salt-water rinses.\n• **Healing Timetable:** The titanium implant requires 3 to 4 months of undisturbed healing to fuse solidly with your bone (osseointegration) before the final permanent ceramic crown is attached."
       },
       {
         "heading": "When is guided implant surgery particularly indicated?",
@@ -678,7 +678,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         "heading": "In-house prosthodontic planning with Dr. Arvind Sahu in Ludhiana",
-        "body": "The clinical outcome of dental implant therapy depends on restorative planning—ensuring the titanium fixture supports a durable, natural-looking crown that balances your bite. Because Dr. Arvind Sahu holds an MDS in Prosthodontics & Crown and Bridge, every implant case at RedCity Dental is planned prosthetically from crown to root.\n\nRedCity Dental Care & Implant Centre is located at 47 A/1 South Model Gram, Ludhiana (near South Model Town), easily accessible from Model Town Gol Market, Pakhowal Road, Sarabha Nagar, Dugri, and Ferozepur Road.\n\nTransparent pricing policy:\n• **Dental Implants:** From ₹18,000 per implant, based on bone anatomy and selected fixture specifications.\n• **Comprehensive Consultation:** ₹300 clinical examination.\n• **Written Itemized Estimates:** You receive an itemized breakdown outlining each stage before treatment begins.\n\nTo discuss whether guided implant placement is suitable for your missing teeth, send 3 clear photos of your smile via WhatsApp to +91 76268 58230. Dr. Sahu will personally review your photos and send you a voice message — this is not an automated diagnosis."
+        "body": "The clinical outcome of dental implant therapy depends on restorative planning—ensuring the titanium fixture supports a durable, natural-looking crown that balances your bite. Because Dr. Arvind Sahu holds an MDS in Prosthodontics & Crown and Bridge, every implant case at RedCity Dental is planned prosthetically from crown to root.\n\nRedCity Dental Care & Implant Centre is located at 47 A/1 South Model Gram, Ludhiana (near South Model Town), easily accessible from Model Town Gol Market, Pakhowal Road, Sarabha Nagar, Dugri, and Ferozepur Road.\n\nTransparent pricing policy:\n• **Dental Implants:** From ₹18,000 per implant, based on bone anatomy and selected fixture specifications.\n• **Comprehensive Consultation:** ₹300 clinical examination.\n• **Written Itemized Estimates:** You receive an itemized breakdown outlining each stage before treatment begins.\n\nWhether a surgical guide is used depends on your case, and Dr. Sahu explains how your implant will be planned at the consultation. To discuss your missing teeth, send 3 clear photos of your smile via WhatsApp to +91 76268 58230. Dr. Sahu will personally review your photos and send you a voice message — this is not an automated diagnosis."
       }
     ]
   },

@@ -2,6 +2,8 @@ import { business } from "./business";
 import { doctor, clinicPhoto } from "./doctor";
 import { services, type Service } from "./services";
 import { ARTICLES_UPDATED, type BlogPost } from "./blog";
+import { publishedDate, type Source } from "./article-meta";
+import { PAGES_UPDATED } from "./seo";
 
 export function buildDentistSchema() {
   return {
@@ -35,6 +37,7 @@ export function buildDentistSchema() {
     // No price list here: fees live on /cost-and-payment, and Dr. Sahu asked
     // that X-ray charges not be advertised.
     sameAs: [business.googleBusinessUrl],
+    hasMap: business.googleBusinessUrl,
     areaServed: {
       "@type": "City",
       name: business.addressLocality,
@@ -109,51 +112,88 @@ export function buildServiceSchemaGraph(service: Service) {
         about: { "@type": "MedicalProcedure", name: service.shortName },
         // Links to the Person node inside the Dentist schema.
         reviewedBy: { "@id": `${business.siteUrl}/about#doctor` },
+        lastReviewed: PAGES_UPDATED,
         publisher: { "@id": `${business.siteUrl}/#dentist` },
+        isPartOf: { "@id": `${business.siteUrl}/#website` },
         inLanguage: "en-IN",
       },
+      buildWebSiteSchema(),
       buildFaqSchema(service.faqs),
     ],
   };
 }
 
-export function buildArticleSchema(post: BlogPost) {
+/** The site as a whole; every page's graph points at it. */
+export function buildWebSiteSchema() {
   return {
-    "@type": "BlogPosting",
-    headline: post.title,
-    description: post.metaDescription,
-    url: `${business.siteUrl}/blog/${post.slug}`,
-    datePublished: ARTICLES_UPDATED,
-    dateModified: ARTICLES_UPDATED,
-    mainEntityOfPage: {
-      "@type": "WebPage",
-      "@id": `${business.siteUrl}/blog/${post.slug}`,
-    },
-    author: {
-      "@type": "Person",
-      "@id": `${business.siteUrl}/about#doctor`,
-      name: business.doctorName,
-      jobTitle: business.doctorCredentials,
-      url: `${business.siteUrl}/about`,
-    },
-    publisher: {
-      "@type": "Organization",
-      name: business.name,
-      url: business.siteUrl,
-      logo: {
-        "@type": "ImageObject",
-        url: `${business.siteUrl}/redcity-logo.png`,
-      },
-    },
+    "@type": "WebSite",
+    "@id": `${business.siteUrl}/#website`,
+    url: business.siteUrl,
+    name: business.name,
+    inLanguage: "en-IN",
+    publisher: { "@id": `${business.siteUrl}/#dentist` },
   };
 }
 
-export function buildBlogPostSchemaGraph(post: BlogPost) {
+export function buildArticleSchema(post: BlogPost, extra: { image?: string; sources?: Source[] } = {}) {
+  const url = `${business.siteUrl}/blog/${post.slug}`;
+  const service = post.relatedService ? services.find((s) => s.slug === post.relatedService) : undefined;
+  return {
+    "@type": "BlogPosting",
+    "@id": `${url}#article`,
+    headline: post.title,
+    description: post.metaDescription,
+    url,
+    inLanguage: "en-IN",
+    datePublished: publishedDate(post),
+    dateModified: ARTICLES_UPDATED,
+    ...(extra.image ? { image: `${business.siteUrl}${extra.image}` } : {}),
+    // The page is a medical page reviewed by Dr. Sahu (E-E-A-T for health topics).
+    mainEntityOfPage: {
+      "@type": "MedicalWebPage",
+      "@id": url,
+      lastReviewed: ARTICLES_UPDATED,
+      reviewedBy: { "@id": `${business.siteUrl}/about#doctor` },
+    },
+    ...(service
+      ? { about: { "@type": "MedicalProcedure", name: service.shortName, url: `${business.siteUrl}/services/${service.slug}` } }
+      : {}),
+    author: {
+      "@type": "Person",
+      "@id": `${business.siteUrl}/about#doctor`,
+      name: doctor.name,
+      jobTitle: doctor.role,
+      url: `${business.siteUrl}/about`,
+    },
+    publisher: { "@id": `${business.siteUrl}/#dentist` },
+    isPartOf: { "@id": `${business.siteUrl}/#website` },
+    ...(extra.sources?.length
+      ? {
+          citation: extra.sources.map((s) => ({
+            "@type": "WebPage",
+            name: s.title,
+            url: s.url,
+            publisher: { "@type": "Organization", name: s.publisher },
+          })),
+        }
+      : {}),
+  };
+}
+
+export function buildBlogPostSchemaGraph(post: BlogPost, extra: { image?: string; sources?: Source[] } = {}) {
   // No FAQPage markup here: the articles are not written as visible Q&A, and
   // markup that doesn't match visible content can be treated as misleading.
   return {
     "@context": "https://schema.org",
-    "@graph": [buildDentistSchema(), buildArticleSchema(post)],
+    "@graph": [buildDentistSchema(), buildWebSiteSchema(), buildArticleSchema(post, extra)],
+  };
+}
+
+/** For pages that carry the clinic and the site, such as the home page. */
+export function buildSiteSchemaGraph() {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [buildDentistSchema(), buildWebSiteSchema()],
   };
 }
 

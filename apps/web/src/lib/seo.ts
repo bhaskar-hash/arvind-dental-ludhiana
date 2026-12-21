@@ -30,3 +30,10 @@ const BRAND_SUFFIX = " | RedCity Dental Care";
 export function pageTitle(title: string) {
   return title.length + BRAND_SUFFIX.length > 60 ? { absolute: title } : title;
 }
+
+/**
+ * When the site's main pages last changed in substance. Used as lastModified in
+ * the sitemap and lastReviewed in structured data. Bump it only when page
+ * content really changes: search engines learn to ignore dates that always move.
+ */
+export const PAGES_UPDATED = "2026-12-21";

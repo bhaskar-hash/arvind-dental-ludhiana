@@ -14,6 +14,8 @@ import { business } from "@/lib/business";
 import { routineFees } from "@/lib/pricing";
 import { doctor } from "@/lib/doctor";
 import { ogImagesFor, pageTitle } from "@/lib/seo";
+import { articleSources, publishedDate, readingMinutes, relatedArticles } from "@/lib/article-meta";
+import { slugify } from "@/lib/treatment-menu";
 
 export function generateStaticParams() {
   return blogPosts.map((p) => ({ slug: p.slug }));
@@ -35,7 +37,11 @@ export function generateMetadata({
       description: post.metaDescription,
       url: `${business.siteUrl}/blog/${post.slug}`,
       type: "article",
-      images: ogImagesFor(),
+      publishedTime: publishedDate(post),
+      modifiedTime: ARTICLES_UPDATED,
+      authors: [`${business.siteUrl}/about`],
+      // The article's own cover, so a link shared on WhatsApp shows its picture.
+      images: ogImagesFor(articleCover(post.slug)),
     },
   };
 }
@@ -173,6 +179,9 @@ function renderFormattedBody(body: string) {
   );
 }
 
+const longDate = (d: string) =>
+  new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+
 export default function BlogPostPage({
   params,
 }: {
@@ -185,10 +194,23 @@ export default function BlogPostPage({
     ? getServiceBySlug(post.relatedService)
     : undefined;
   const cover = articleCover(post.slug);
+  const sources = articleSources(post);
+  const related = relatedArticles(post, blogPosts);
+  const url = `${business.siteUrl}/blog/${post.slug}`;
+  const published = publishedDate(post);
+
+  // Stable anchor ids for the contents list ("In this article").
+  const seen = new Set<string>();
+  const sectionIds = post.sections.map((sec, i) => {
+    let id = slugify(sec.heading) || `section-${i + 1}`;
+    if (seen.has(id)) id = `${id}-${i + 1}`;
+    seen.add(id);
+    return id;
+  });
 
   return (
     <main>
-      <JsonLd data={buildBlogPostSchemaGraph(post)} />
+      <JsonLd data={buildBlogPostSchemaGraph(post, { image: cover?.src, sources })} />
       <Breadcrumbs
         items={[
           { name: "Home", path: "/" },
@@ -218,13 +240,42 @@ export default function BlogPostPage({
         <h1 className="font-headline text-[clamp(2rem,4vw,2.75rem)] font-extrabold leading-[1.1] tracking-[-0.01em]">
           {post.title}
         </h1>
-        <p className="font-body text-sm text-brand-muted mt-4">
-          By {doctor.name}, {doctor.credentials}{doctor.registration ? ` · ${doctor.registration}` : ""} • {business.addressLocality}, Punjab
+        <p className="mt-4 font-body text-sm leading-relaxed text-brand-muted">
+          By{" "}
+          <Link href="/about" className="font-semibold text-brand-ink underline-offset-2 hover:underline">
+            {doctor.name}
+          </Link>
+          , {doctor.credentials}
+          {doctor.registration ? ` · ${doctor.registration}` : ""}
+          <br />
+          Updated <time dateTime={ARTICLES_UPDATED}>{longDate(ARTICLES_UPDATED)}</time>
+          {published !== ARTICLES_UPDATED ? (
+            <>
+              {" "}
+              · first published <time dateTime={published}>{longDate(published)}</time>
+            </>
+          ) : null}{" "}
+          · {readingMinutes(post)} min read
         </p>
 
-        <div className="mt-8 flex flex-col gap-10">
-          {post.sections.map((section) => (
-            <section key={section.heading}>
+        {post.sections.length >= 3 ? (
+          <nav aria-label="In this article" className="mt-8 rounded-2xl border border-brand-line bg-brand-warm/40 px-5 py-4">
+            <p className="font-body text-xs font-bold uppercase tracking-[0.12em] text-brand-red">In this article</p>
+            <ol className="mt-2 flex list-decimal flex-col gap-1.5 pl-5 font-body text-[15px] marker:text-brand-muted">
+              {post.sections.map((sec, i) => (
+                <li key={sectionIds[i]}>
+                  <a href={`#${sectionIds[i]}`} className="text-brand-ink underline-offset-2 hover:text-brand-red hover:underline">
+                    {sec.heading}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        ) : null}
+
+        <div className="mt-10 flex flex-col gap-10">
+          {post.sections.map((section, i) => (
+            <section key={sectionIds[i]} id={sectionIds[i]} className="scroll-mt-24">
               <h2 className="font-headline text-2xl font-bold">
                 {section.heading}
               </h2>
@@ -233,13 +284,44 @@ export default function BlogPostPage({
           ))}
         </div>
 
-        <aside className="mt-12 rounded-2xl border border-brand-line bg-brand-warm/30 p-6 sm:p-7" aria-label="About this article">
+        {sources.length ? (
+          <section aria-labelledby="further-reading" className="mt-12">
+            <h2 id="further-reading" className="font-headline text-xl font-bold">
+              Further reading from health authorities
+            </h2>
+            <ul className="mt-3 flex flex-col gap-2 font-body text-[15px]">
+              {sources.map((src) => (
+                <li key={src.url}>
+                  <a href={src.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-red underline underline-offset-2">
+                    {src.title}
+                  </a>
+                  <span className="text-brand-muted"> · {src.publisher}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        <div className="mt-10 flex flex-wrap items-center gap-3">
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(`${post.title} ${url}`)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-share="whatsapp"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-brand-wa px-4 font-body text-sm font-semibold text-white hover:brightness-110"
+          >
+            Share on WhatsApp
+          </a>
+          <span className="font-body text-sm text-brand-muted">Useful for someone you know? Send it to them.</span>
+        </div>
+
+        <aside className="mt-10 rounded-2xl border border-brand-line bg-brand-warm/30 p-6 sm:p-7" aria-label="About this article">
           <p className="font-headline text-lg font-bold text-brand-ink">About this article</p>
           <p className="mt-2 font-body text-[15px] leading-relaxed text-brand-muted">
             Written for patients, as general information. It is not a diagnosis or a treatment plan, and your own
             dentist will advise on your teeth after an examination. Author: {doctor.name}, {doctor.credentials}
             {doctor.registration ? ` · ${doctor.registration}` : ""}. Last updated{" "}
-            <time dateTime={ARTICLES_UPDATED}>{new Date(ARTICLES_UPDATED).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</time>.
+            <time dateTime={ARTICLES_UPDATED}>{longDate(ARTICLES_UPDATED)}</time>.
           </p>
           <p className="mt-3 font-body text-[15px] leading-relaxed text-brand-muted">
             {business.name}, {business.streetAddress}, {business.addressLocality}. Check-up fee ₹{routineFees.checkup}.{" "}
@@ -251,7 +333,7 @@ export default function BlogPostPage({
 
         {relatedService ? (
           <p className="font-body text-base mt-6 rounded-2xl bg-brand-warm px-6 py-5">
-            Related:{" "}
+            Related treatment:{" "}
             <Link
               href={`/services/${relatedService.slug}`}
               className="font-semibold text-brand-red underline underline-offset-2"
@@ -259,6 +341,29 @@ export default function BlogPostPage({
               {relatedService.name}
             </Link>
           </p>
+        ) : null}
+
+        {related.length ? (
+          <section aria-labelledby="related-articles" className="mt-12">
+            <h2 id="related-articles" className="font-headline text-xl font-bold">
+              Related articles
+            </h2>
+            <ul className="mt-4 grid gap-3">
+              {related.map((r) => (
+                <li key={r.slug}>
+                  <Link
+                    href={`/blog/${r.slug}`}
+                    className="group flex flex-col gap-1 rounded-2xl border border-brand-line bg-white px-5 py-4 hover:border-brand-red/50"
+                  >
+                    <span className="font-headline text-[17px] font-bold leading-snug text-brand-ink group-hover:text-brand-red">
+                      {r.title}
+                    </span>
+                    <span className="font-body text-xs text-brand-muted">{readingMinutes(r)} min read</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
         ) : null}
       </article>
 

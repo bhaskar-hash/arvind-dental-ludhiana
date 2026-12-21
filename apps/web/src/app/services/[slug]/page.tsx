@@ -14,6 +14,7 @@ import { ServiceIcon } from "@/components/ServiceIcon";
 import { blogPosts } from "@/lib/blog";
 import { business, photoReviewUrl } from "@/lib/business";
 import { doctor } from "@/lib/doctor";
+import { serviceFacts } from "@/lib/service-facts";
 import { pricingApproved } from "@/lib/pricing";
 import { buildServiceSchemaGraph } from "@/lib/schema";
 import { getServiceBySlug, relatedServices, services } from "@/lib/services";
@@ -152,6 +153,18 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
               </div>
             )}
           </div>
+        </div>
+        {/* At a glance: quotable facts for patients and answer engines */}
+        <div className={`${container} mt-14`}>
+          <h2 className="font-body text-xs font-bold uppercase tracking-[0.14em] text-brand-red">At a glance</h2>
+          <dl className="mt-3 grid gap-px overflow-hidden rounded-2xl border border-brand-line bg-brand-line sm:grid-cols-2 lg:grid-cols-3">
+            {serviceFacts(service.slug).map((f) => (
+              <div key={f.label} className="bg-white px-5 py-4">
+                <dt className="font-body text-xs font-semibold uppercase tracking-wide text-brand-muted">{f.label}</dt>
+                <dd className="mt-1 font-body text-[15px] font-medium leading-snug text-brand-ink">{f.value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 

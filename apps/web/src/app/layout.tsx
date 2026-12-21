@@ -26,6 +26,9 @@ const gurmukhiFont = Noto_Sans_Gurmukhi({
   subsets: ["gurmukhi", "latin"],
   weight: ["400", "500", "600"],
   variable: "--font-gurmukhi",
+  // Used in a few places only, so it isn't preloaded on every page (it was the
+  // largest font file and competed with the first paint on mobile).
+  preload: false,
 });
 
 export const metadata: Metadata = {

@@ -7,6 +7,7 @@ Dr. Arvind Sahu's dental registration depends on these rules. They come from the
 - Praise words: best, No. 1, top, leading, advanced, world-class, affordable, cheapest, painless, guaranteed, 100%, zero, forever, instant.
 - Free, discounts, offers, "limited time".
 - Reviews, ratings, testimonials, patient stories, before/after photos.
+- Anything that asks patients for reviews: no review pages, review QR codes or standees, "rate us" links, and never ready-made review text for patients to post. It breaks the NMC rules and Google's review policies. A review feature was removed on 21 Dec 2026 for this reason.
 - Dr. Sahu's photo anywhere except /about and the home page's "A note from Dr. Sahu" section. Never on the ads landing pages (/lp) or in ads.
 - Comparisons with other clinics or dentists ("other clinics", "corporate", "cut-price", "weekend courses"), or statistics about them.
 - X-ray charges. Dr. Sahu asked on 14 Nov 2026 that they not be mentioned.
@@ -20,6 +21,11 @@ Dr. Arvind Sahu's dental registration depends on these rules. They come from the
 - Quote prices only from `pricing.ts`. Dental implants: show only "from ₹18,000 per implant" (`implantFromFee`), always as "from". Never add other implant prices, ranges or packages (an earlier agent invented ₹25,000–45,000).
 - Show the doctor's name, qualifications and "Registration No. 20407A" together.
 - Keep the four menu items: Treatments, Prices & plans, About, Visit us.
+
+## SEO data that lives outside blog.ts
+
+- `apps/web/src/lib/article-meta.ts` holds each article's first-published date, its "Further reading" sources (checked links only) and the /blog topic groups. Add an entry there for every new article.
+- After adding or changing pages, run `node scripts/indexnow.mjs` from the repo root.
 
 ## Before you push or deploy
 

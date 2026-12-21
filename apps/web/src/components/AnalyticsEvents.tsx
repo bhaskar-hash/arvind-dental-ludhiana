@@ -37,6 +37,11 @@ export function AnalyticsEvents() {
       const a = (e.target as Element | null)?.closest?.("a");
       if (!a) return;
       const href = a.getAttribute("href") ?? "";
+      // "Share this article" links are not enquiries: no reference code, no lead.
+      if (a.dataset.share) {
+        gtagEvent({ action: "share", params: { method: a.dataset.share, page_path: window.location.pathname } });
+        return;
+      }
       const params = { placement: placementOf(a), page_path: window.location.pathname };
       if (href.startsWith("tel:")) {
         gtagEvent({ action: "call_click", params });
