@@ -36,4 +36,4 @@ export function pageTitle(title: string) {
  * the sitemap and lastReviewed in structured data. Bump it only when page
  * content really changes: search engines learn to ignore dates that always move.
  */
-export const PAGES_UPDATED = "2026-12-21";
+export const PAGES_UPDATED = "2026-12-27";

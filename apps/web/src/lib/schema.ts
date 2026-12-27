@@ -4,6 +4,7 @@ import { services, type Service } from "./services";
 import { ARTICLES_UPDATED, type BlogPost } from "./blog";
 import { publishedDate, type Source } from "./article-meta";
 import { PAGES_UPDATED } from "./seo";
+import { areas } from "./areas";
 
 export function buildDentistSchema() {
   return {
@@ -12,7 +13,7 @@ export function buildDentistSchema() {
     name: business.name,
     // Clinic photo only: the doctor's portrait is not used to promote the practice (NMC).
     image: [`${business.siteUrl}${clinicPhoto.fallback}`],
-    logo: `${business.siteUrl}/redcity-logo.png`,
+    logo: `${business.siteUrl}/redcity-logo-mark.png`,
     url: business.siteUrl,
     telephone: business.telephone,
     address: {
@@ -38,10 +39,8 @@ export function buildDentistSchema() {
     // that X-ray charges not be advertised.
     sameAs: [business.googleBusinessUrl],
     hasMap: business.googleBusinessUrl,
-    areaServed: {
-      "@type": "City",
-      name: business.addressLocality,
-    },
+    // The one clinic is in Ludhiana; these are the towns with an /areas page.
+    areaServed: areas.map((a) => ({ "@type": "City", name: a.name })),
     founder: {
       "@type": "Person",
       "@id": `${business.siteUrl}/about#doctor`,

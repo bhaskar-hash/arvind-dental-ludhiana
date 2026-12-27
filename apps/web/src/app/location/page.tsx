@@ -9,6 +9,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { BookingForm } from "@/components/RequestForms";
 import { buildDentistSchema } from "@/lib/schema";
 import { business } from "@/lib/business";
+import { areas } from "@/lib/areas";
 import { btn, container, eyebrow, h2 } from "@/lib/styles";
 
 export const metadata: Metadata = {
@@ -97,6 +98,20 @@ export default function LocationPage() {
             <h2 className="mb-2 mt-4 font-headline text-[21px] font-bold">Finding us</h2>
             <p className="font-body text-[15px] text-brand-muted">
               A red three-storey building with the RedCity signboard. {business.landmark}.
+            </p>
+            <p className="mt-3 font-body text-sm text-brand-muted">
+              Coming from{" "}
+              {areas
+                .filter((a) => !a.local)
+                .map((a, i, list) => (
+                  <span key={a.slug}>
+                    <Link href={`/areas/${a.slug}`} className="font-semibold text-brand-red hover:underline">
+                      {a.name}
+                    </Link>
+                    {i < list.length - 2 ? ", " : i === list.length - 2 ? " or " : ""}
+                  </span>
+                ))}
+              ? See the route and a visit plan.
             </p>
           </div>
           <div className="rounded-[22px] bg-brand-red p-7 text-white">

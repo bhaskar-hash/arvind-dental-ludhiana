@@ -10,6 +10,7 @@ import { Reveal } from "@/components/Reveal";
 import { ConcernGrid, PhotoReviewCta } from "@/components/Sections";
 import { ServiceIcon } from "@/components/ServiceIcon";
 import { OpenStatus } from "@/components/OpenStatus";
+import { areas } from "@/lib/areas";
 import { business, photoReviewUrl } from "@/lib/business";
 import { doctor } from "@/lib/doctor";
 import { formatRupees, implantFromFee, payment, pricingApproved, routineFees } from "@/lib/pricing";
@@ -178,18 +179,19 @@ export default function Home() {
       <section className="py-16 md:py-[104px]">
         <div className={container}>
           <Reveal className="max-w-[760px]">
-            <p className={eyebrow}>Why patients choose RedCity</p>
-            <h2 className={h2}>Specialist skill. Honest advice. Clear costs.</h2>
+            <p className={eyebrow}>How we work</p>
+            <h2 className={h2}>Clear prices. A qualified specialist. Checks you can ask about.</h2>
           </Reveal>
           <div className="mt-12 grid gap-7 md:grid-cols-3">
             <Reveal as="article" className="flex flex-col gap-3.5">
               {specialistImage ? (
                 <AiImage image={specialistImage} className="aspect-[4/3] w-full rounded-[20px] object-cover" />
               ) : null}
-              <h3 className="mt-2 font-headline text-[23px] font-bold leading-tight">A specialist for complex cases</h3>
+              <h3 className="mt-2 font-headline text-[23px] font-bold leading-tight">A registered specialist</h3>
               <p className="font-body text-base text-brand-muted">
-                Prosthodontics is the specialty of restoring and replacing teeth. Dr. Sahu plans
-                implants, full-mouth rehabilitation and dentures himself.
+                {doctor.name}, {doctor.credentialsShort}
+                {doctor.registration ? `, ${doctor.registration}` : ""}. Prosthodontics is the specialty of
+                restoring and replacing teeth, and Dr. Sahu plans implants, full-mouth treatment and dentures himself.
               </p>
               <Link href="/about" className="inline-flex items-center gap-2 font-body font-semibold text-brand-red">
                 Meet Dr. Sahu <Icon name="arrow" size={16} strokeWidth={2.2} />
@@ -204,21 +206,21 @@ export default function Home() {
                   <span className="font-body text-sm font-semibold text-brand-muted">The real cause, found first</span>
                 </div>
               )}
-              <h3 className="mt-2 font-headline text-[23px] font-bold leading-tight">The right diagnosis comes first</h3>
+              <h3 className="mt-2 font-headline text-[23px] font-bold leading-tight">Checks before treatment</h3>
               <p className="font-body text-base text-brand-muted">
-                Not every toothache needs a root canal. You&apos;ll see what we see, understand
-                why, and decide together.
+                An examination before any advice, X-rays only when needed to diagnose, and the
+                infection-control checklist every patient can expect at a dental clinic.
               </p>
-              <Link href="/blog/signs-you-might-need-a-root-canal" className="inline-flex items-center gap-2 font-body font-semibold text-brand-red">
-                Signs you might need a root canal <Icon name="arrow" size={16} strokeWidth={2.2} />
+              <Link href="/quality-and-safety" className="inline-flex items-center gap-2 font-body font-semibold text-brand-red">
+                Quality &amp; safety <Icon name="arrow" size={16} strokeWidth={2.2} />
               </Link>
             </Reveal>
             <Reveal as="article" delay={2} className="flex flex-col gap-3.5">
               <ClinicPhoto sizes="(min-width: 1024px) 380px, 100vw" className="aspect-[4/3] w-full rounded-[20px] object-cover" />
-              <h3 className="mt-2 font-headline text-[23px] font-bold leading-tight">Know the cost before you begin</h3>
+              <h3 className="mt-2 font-headline text-[23px] font-bold leading-tight">Prices before treatment</h3>
               <p className="font-body text-base text-brand-muted">
-                Dr. Sahu explains each option and what it costs before treatment starts, so there
-                are no surprises later.
+                Fees are published online: check-up {formatRupees(routineFees.checkup)}, implants from{" "}
+                {formatRupees(implantFromFee)}. Every treatment comes with a written estimate before it starts.
               </p>
               {pricingApproved ? (
                 <Link href="/cost-and-payment" className="inline-flex items-center gap-2 font-body font-semibold text-brand-red">
@@ -459,6 +461,21 @@ export default function Home() {
                 Plan your visit
               </Link>
             </div>
+            <nav aria-label="Visit plans by town" className="mt-7">
+              <p className="font-body text-sm font-semibold text-brand-muted">Directions and visit plans from</p>
+              <ul className="mt-2.5 flex flex-wrap gap-2">
+                {areas.map((a) => (
+                  <li key={a.slug}>
+                    <Link
+                      href={`/areas/${a.slug}`}
+                      className="inline-flex min-h-[38px] items-center rounded-full border border-brand-line bg-white px-3.5 font-body text-sm font-medium text-brand-ink hover:border-brand-red hover:text-brand-red"
+                    >
+                      {a.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           </Reveal>
         </div>
       </section>

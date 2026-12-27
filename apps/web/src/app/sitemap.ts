@@ -5,6 +5,7 @@ import { business } from "@/lib/business";
 import { pricingApproved } from "@/lib/pricing";
 import { policiesApproved } from "@/lib/policies";
 import { PAGES_UPDATED } from "@/lib/seo";
+import { areas } from "@/lib/areas";
 import { LANGS, LOCALIZED_PATHS, isLocalizedPath, languageAlternates, localizedUrl } from "@/lib/i18n";
 
 /**
@@ -33,6 +34,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/about", 0.8),
     ...(pricingApproved ? [page("/cost-and-payment", 0.8)] : []),
     ...(policiesApproved ? [page("/policies", 0.6)] : []),
+    page("/quality-and-safety", 0.8),
+    page("/areas", 0.7),
+    ...areas.map((a) => page(`/areas/${a.slug}`, 0.8)),
     page("/resources", 0.7),
     page("/dental-camps", 0.6),
     { ...page("/blog", 0.8, "weekly"), lastModified: new Date(ARTICLES_UPDATED) },
