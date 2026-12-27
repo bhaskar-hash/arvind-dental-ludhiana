@@ -14,6 +14,7 @@ import { doctor } from "@/lib/doctor";
 import { implantWarranties, warrantyCheckupMonths } from "@/lib/policies";
 import { formatRupees, implantFromFee, priceGuide, routineFees } from "@/lib/pricing";
 import { buildDentistSchema, buildFaqSchema } from "@/lib/schema";
+import { areaAlternates } from "@/lib/i18n-areas";
 import { PAGES_UPDATED, pageTitle } from "@/lib/seo";
 import { btn, container, eyebrow, h2 } from "@/lib/styles";
 
@@ -41,7 +42,7 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   return {
     title: pageTitle(titleFor(area)),
     description: descriptionFor(area),
-    alternates: { canonical: `${business.siteUrl}/areas/${area.slug}` },
+    alternates: { canonical: `${business.siteUrl}/areas/${area.slug}`, languages: areaAlternates(area.slug) },
   };
 }
 
@@ -183,6 +184,11 @@ export default function AreaPage({ params }: { params: { slug: string } }) {
               {area.local ? "A dentist in Ludhiana who shows the price first" : `Dental treatment for ${area.name} patients, with the price shown first`}
             </h1>
             <p className="hero-in hero-in-3 mt-5 max-w-2xl font-body text-lg text-brand-muted">{area.intro}</p>
+            <p className="mt-3">
+              <Link href={`/pa/areas/${area.slug}`} hrefLang="pa-IN" lang="pa-IN" className="font-gurmukhi text-sm font-semibold text-brand-red underline underline-offset-2">
+                ਪੰਜਾਬੀ ਵਿੱਚ ਪੜ੍ਹੋ
+              </Link>
+            </p>
             <div className="hero-in hero-in-4 mt-7 flex flex-wrap gap-3">
               <a href={waUrl} className={btn.wa}>
                 <Icon name="chat" />

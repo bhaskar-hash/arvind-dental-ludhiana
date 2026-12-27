@@ -6,6 +6,7 @@ import { pricingApproved } from "@/lib/pricing";
 import { policiesApproved } from "@/lib/policies";
 import { PAGES_UPDATED } from "@/lib/seo";
 import { areas } from "@/lib/areas";
+import { areaAlternates } from "@/lib/i18n-areas";
 import { LANGS, LOCALIZED_PATHS, isLocalizedPath, languageAlternates, localizedUrl } from "@/lib/i18n";
 
 /**
@@ -35,8 +36,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...(pricingApproved ? [page("/cost-and-payment", 0.8)] : []),
     ...(policiesApproved ? [page("/policies", 0.6)] : []),
     page("/quality-and-safety", 0.8),
-    page("/areas", 0.7),
-    ...areas.map((a) => page(`/areas/${a.slug}`, 0.8)),
+    { ...page("/areas", 0.7), alternates: { languages: areaAlternates(null) } },
+    ...areas.map((a) => ({ ...page(`/areas/${a.slug}`, 0.8), alternates: { languages: areaAlternates(a.slug) } })),
+    { ...page("/pa/areas", 0.6), alternates: { languages: areaAlternates(null) } },
+    ...areas.map((a) => ({ ...page(`/pa/areas/${a.slug}`, 0.7), alternates: { languages: areaAlternates(a.slug) } })),
     page("/resources", 0.7),
     page("/dental-camps", 0.6),
     { ...page("/blog", 0.8, "weekly"), lastModified: new Date(ARTICLES_UPDATED) },

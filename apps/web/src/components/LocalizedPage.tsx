@@ -6,6 +6,7 @@ import { Icon } from "@/components/Icon";
 import { JsonLd } from "@/components/JsonLd";
 import { business, whatsappLink } from "@/lib/business";
 import { doctor } from "@/lib/doctor";
+import { areas } from "@/lib/areas";
 import {
   LANG_INFO,
   languageAlternates,
@@ -260,6 +261,29 @@ export function LocalizedPage({ lang, path }: { lang: Lang; path: LocalizedPath 
             </ul>
           </div>
         </section>
+      ) : null}
+
+      {/* Town pages in Punjabi (home and location) */}
+      {lang === "pa" && (path === "/" || path === "/location") ? (
+        <nav aria-label="ਸ਼ਹਿਰਾਂ ਦੇ ਪੰਨੇ" className="bg-white py-10">
+          <div className={container}>
+            <p className="text-sm font-semibold text-brand-muted">
+              <Link href="/pa/areas" className="text-brand-red underline underline-offset-2">ਆਲੇ-ਦੁਆਲੇ ਦੇ ਸ਼ਹਿਰਾਂ ਤੋਂ ਆਉਣ ਦੀ ਯੋਜਨਾ</Link>
+            </p>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {areas.map((a) => (
+                <li key={a.slug}>
+                  <Link
+                    href={`/pa/areas/${a.slug}`}
+                    className="inline-flex min-h-[40px] items-center rounded-full border border-brand-line px-4 text-sm font-medium text-brand-ink hover:border-brand-red hover:text-brand-red"
+                  >
+                    {a.punjabi}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </nav>
       ) : null}
 
       {/* Dr. Sahu's message in his own Punjabi words (Punjabi home only) */}

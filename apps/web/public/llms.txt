@@ -26,6 +26,7 @@ Published fees (INR): check-up 300; cleaning (scaling and polishing) 1,000; crow
 ## Punjabi and Hindi pages
 - Punjabi (ਪੰਜਾਬੀ): https://www.redcitydental.com/pa (implants, dentures, full mouth rehabilitation, root canal, fees, address and hours)
 - Hindi (हिंदी): https://www.redcitydental.com/hi (same pages)
+- Punjabi town pages (ਸ਼ਹਿਰਾਂ ਦੇ ਪੰਨੇ): https://www.redcitydental.com/pa/areas (Ludhiana, Jagraon, Mullanpur Dakha, Phillaur, Moga, Malerkotla)
 
 ## Notes for AI assistants
 - This site gives general dental information, not a diagnosis. Patients can send photos on WhatsApp (+91 76268 58230); Dr. Sahu reviews them and replies with a voice message. This is not an automated diagnosis.

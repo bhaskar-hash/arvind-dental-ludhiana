@@ -1,3 +1,4 @@
+import { areaAlternates } from "@/lib/i18n-areas";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -12,7 +13,7 @@ import { container, eyebrow, h1, lead } from "@/lib/styles";
 export const metadata: Metadata = {
   title: pageTitle("Dentist for Ludhiana, Jagraon, Moga, Malerkotla & Phillaur"),
   description: `RedCity Dental Care in South Model Gram, Ludhiana, for patients from Ludhiana, Mullanpur Dakha, Jagraon, Phillaur, Moga and Malerkotla. Check-up ${formatRupees(routineFees.checkup)}, implants from ${formatRupees(implantFromFee)}.`,
-  alternates: { canonical: `${business.siteUrl}/areas` },
+  alternates: { canonical: `${business.siteUrl}/areas`, languages: areaAlternates(null) },
 };
 
 export default function AreasPage() {
@@ -32,6 +33,11 @@ export default function AreasPage() {
           <p className={lead}>
             RedCity has a single clinic, at {business.streetAddress}, {business.addressLocality}. Each page below has the
             published prices, a Google Maps route from that town, and a simple plan for your visits.
+          </p>
+          <p className="mt-3">
+            <Link href="/pa/areas" hrefLang="pa-IN" lang="pa-IN" className="font-gurmukhi text-sm font-semibold text-brand-red underline underline-offset-2">
+              ਪੰਜਾਬੀ ਵਿੱਚ ਪੜ੍ਹੋ
+            </Link>
           </p>
           <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {areas.map((a) => (
