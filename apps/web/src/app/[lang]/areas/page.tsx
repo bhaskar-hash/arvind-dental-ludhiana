@@ -5,43 +5,49 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Icon } from "@/components/Icon";
 import { areas } from "@/lib/areas";
 import { business } from "@/lib/business";
-import { PA_AREAS_UI as t, areaAlternates, paArea } from "@/lib/i18n-areas";
+import { AREAS_UI, areaAlternates, localArea, townName } from "@/lib/i18n-areas";
+import { LANG_INFO, LANGS, type Lang } from "@/lib/i18n";
 import { pageTitle } from "@/lib/seo";
 import { container } from "@/lib/styles";
 
-/** Punjabi hub: /pa/areas. */
+/** Punjabi and Hindi hubs: /pa/areas, /hi/areas. */
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return [{ lang: "pa" }];
+  return LANGS.map((lang) => ({ lang }));
 }
 
 export function generateMetadata({ params }: { params: { lang: string } }): Metadata {
-  if (params.lang !== "pa") return {};
-  const url = `${business.siteUrl}/pa/areas`;
+  const lang = params.lang as Lang;
+  if (!LANGS.includes(lang)) return {};
+  const t = AREAS_UI[lang];
+  const url = `${business.siteUrl}/${lang}/areas`;
   return {
     title: pageTitle(t.hubTitle),
     description: t.hubDescription,
     alternates: { canonical: url, languages: areaAlternates(null) },
-    openGraph: { title: t.hubTitle, description: t.hubDescription, url, locale: "pa_IN", type: "website" },
+    openGraph: { title: t.hubTitle, description: t.hubDescription, url, locale: LANG_INFO[lang].ogLocale, type: "website" },
   };
 }
 
-export default function PaAreasHub({ params }: { params: { lang: string } }) {
-  if (params.lang !== "pa") notFound();
+export default function LocalAreasHub({ params }: { params: { lang: string } }) {
+  const lang = params.lang as Lang;
+  if (!LANGS.includes(lang)) notFound();
+  const t = AREAS_UI[lang];
+  const font = lang === "pa" ? "font-gurmukhi" : "font-body";
   return (
-    <main lang="pa-IN" className="font-gurmukhi">
+    <main lang={LANG_INFO[lang].hreflang} className={font}>
       <section className="bg-brand-warm pb-16 md:pb-24">
         <Breadcrumbs
           width="max-w-6xl"
           items={[
-            { name: t.home, path: "/pa" },
-            { name: t.areas, path: "/pa/areas" },
+            { name: t.home, path: `/${lang}` },
+            { name: t.areas, path: `/${lang}/areas` },
           ]}
         />
         <div className={`${container} mt-6 md:mt-10`}>
           <p className="text-sm font-bold text-brand-red">{t.areas}</p>
-          <h1 className="mt-3 max-w-3xl font-gurmukhi text-[clamp(2rem,4vw,3rem)] font-bold leading-[1.25] text-brand-ink">{t.hubH1}</h1>
+          <h1 className={`mt-3 max-w-3xl ${font} text-[clamp(2rem,4vw,3rem)] font-bold leading-[1.25] text-brand-ink`}>{t.hubH1}</h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-brand-muted">{t.hubLead}</p>
           <p className="mt-4 font-body text-sm">
             <Link href="/areas" hrefLang="en-IN" lang="en" className="font-semibold text-brand-red underline underline-offset-2">
@@ -50,15 +56,15 @@ export default function PaAreasHub({ params }: { params: { lang: string } }) {
           </p>
           <ul className="mt-10 grid gap-3 sm:grid-cols-2">
             {areas.map((a) => {
-              const p = paArea(a.slug);
+              const p = localArea(lang, a.slug);
               return (
                 <li key={a.slug}>
                   <Link
-                    href={`/pa/areas/${a.slug}`}
+                    href={`/${lang}/areas/${a.slug}`}
                     className="group flex items-center justify-between gap-4 rounded-[20px] border border-brand-line bg-white p-5 transition-colors hover:border-brand-red/40"
                   >
                     <span>
-                      <span className="block text-xl font-bold text-brand-ink">{a.punjabi}</span>
+                      <span className="block text-xl font-bold text-brand-ink">{townName(lang, a)}</span>
                       <span className="mt-1 block text-sm text-brand-muted">
                         {p?.district} · <span className="font-body">{a.name}</span>
                       </span>

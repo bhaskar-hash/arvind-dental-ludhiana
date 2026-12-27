@@ -188,6 +188,10 @@ export default function AreaPage({ params }: { params: { slug: string } }) {
               <Link href={`/pa/areas/${area.slug}`} hrefLang="pa-IN" lang="pa-IN" className="font-gurmukhi text-sm font-semibold text-brand-red underline underline-offset-2">
                 ਪੰਜਾਬੀ ਵਿੱਚ ਪੜ੍ਹੋ
               </Link>
+              <span className="mx-2 text-brand-line">|</span>
+              <Link href={`/hi/areas/${area.slug}`} hrefLang="hi-IN" lang="hi-IN" className="font-body text-sm font-semibold text-brand-red underline underline-offset-2">
+                हिंदी में पढ़ें
+              </Link>
             </p>
             <div className="hero-in hero-in-4 mt-7 flex flex-wrap gap-3">
               <a href={waUrl} className={btn.wa}>

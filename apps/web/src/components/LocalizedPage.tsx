@@ -263,21 +263,23 @@ export function LocalizedPage({ lang, path }: { lang: Lang; path: LocalizedPath 
         </section>
       ) : null}
 
-      {/* Town pages in Punjabi (home and location) */}
-      {lang === "pa" && (path === "/" || path === "/location") ? (
-        <nav aria-label="ਸ਼ਹਿਰਾਂ ਦੇ ਪੰਨੇ" className="bg-white py-10">
+      {/* Town pages in Punjabi or Hindi (home and location) */}
+      {path === "/" || path === "/location" ? (
+        <nav aria-label={lang === "pa" ? "ਸ਼ਹਿਰਾਂ ਦੇ ਪੰਨੇ" : "शहरों के पेज"} className="bg-white py-10">
           <div className={container}>
             <p className="text-sm font-semibold text-brand-muted">
-              <Link href="/pa/areas" className="text-brand-red underline underline-offset-2">ਆਲੇ-ਦੁਆਲੇ ਦੇ ਸ਼ਹਿਰਾਂ ਤੋਂ ਆਉਣ ਦੀ ਯੋਜਨਾ</Link>
+              <Link href={`/${lang}/areas`} className="text-brand-red underline underline-offset-2">
+                {lang === "pa" ? "ਆਲੇ-ਦੁਆਲੇ ਦੇ ਸ਼ਹਿਰਾਂ ਤੋਂ ਆਉਣ ਦੀ ਯੋਜਨਾ" : "आस-पास के शहरों से आने की योजना"}
+              </Link>
             </p>
             <ul className="mt-3 flex flex-wrap gap-2">
               {areas.map((a) => (
                 <li key={a.slug}>
                   <Link
-                    href={`/pa/areas/${a.slug}`}
+                    href={`/${lang}/areas/${a.slug}`}
                     className="inline-flex min-h-[40px] items-center rounded-full border border-brand-line px-4 text-sm font-medium text-brand-ink hover:border-brand-red hover:text-brand-red"
                   >
-                    {a.punjabi}
+                    {lang === "pa" ? a.punjabi : a.hindi}
                   </Link>
                 </li>
               ))}

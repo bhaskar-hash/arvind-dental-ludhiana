@@ -38,6 +38,10 @@ export default function AreasPage() {
             <Link href="/pa/areas" hrefLang="pa-IN" lang="pa-IN" className="font-gurmukhi text-sm font-semibold text-brand-red underline underline-offset-2">
               ਪੰਜਾਬੀ ਵਿੱਚ ਪੜ੍ਹੋ
             </Link>
+            <span className="mx-2 text-brand-line">|</span>
+            <Link href="/hi/areas" hrefLang="hi-IN" lang="hi-IN" className="font-body text-sm font-semibold text-brand-red underline underline-offset-2">
+              हिंदी में पढ़ें
+            </Link>
           </p>
           <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {areas.map((a) => (

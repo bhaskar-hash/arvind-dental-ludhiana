@@ -9,44 +9,49 @@ import { OpenStatus } from "@/components/OpenStatus";
 import { areas, directionsUrl } from "@/lib/areas";
 import { business, whatsappLink } from "@/lib/business";
 import { doctor } from "@/lib/doctor";
-import { PA_AREAS_UI as t, PA_FEES, PA_TREATMENTS, areaAlternates, paArea } from "@/lib/i18n-areas";
+import { AREAS_UI, AREA_FEES, AREA_TREATMENTS, areaAlternates, localArea, townName } from "@/lib/i18n-areas";
+import { LANG_INFO, LANGS, type Lang } from "@/lib/i18n";
 import { formatRupees, implantFromFee, routineFees } from "@/lib/pricing";
 import { buildDentistSchema, buildFaqSchema } from "@/lib/schema";
 import { PAGES_UPDATED, pageTitle } from "@/lib/seo";
 import { btn, container } from "@/lib/styles";
 
-/** Punjabi town pages: /pa/areas/<town>. Text in lib/i18n-areas.ts. */
+/** Punjabi and Hindi town pages: /pa/areas/<town>, /hi/areas/<town>. Text in lib/i18n-areas.ts. */
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return areas.map((a) => ({ lang: "pa", slug: a.slug }));
+  return LANGS.flatMap((lang) => areas.map((a) => ({ lang, slug: a.slug })));
 }
 
 export function generateMetadata({ params }: { params: { lang: string; slug: string } }): Metadata {
-  const p = params.lang === "pa" ? paArea(params.slug) : undefined;
+  const lang = params.lang as Lang;
+  const p = LANGS.includes(lang) ? localArea(lang, params.slug) : undefined;
   if (!p) return {};
-  const url = `${business.siteUrl}/pa/areas/${p.area.slug}`;
+  const url = `${business.siteUrl}/${lang}/areas/${p.area.slug}`;
   return {
     title: pageTitle(p.title),
     description: p.description,
     alternates: { canonical: url, languages: areaAlternates(p.area.slug) },
-    openGraph: { title: p.title, description: p.description, url, locale: "pa_IN", type: "website" },
+    openGraph: { title: p.title, description: p.description, url, locale: LANG_INFO[lang].ogLocale, type: "website" },
   };
 }
 
-const h2 = "font-gurmukhi text-[clamp(1.6rem,3vw,2.3rem)] font-bold leading-[1.3] text-brand-ink";
 
-export default function PaAreaPage({ params }: { params: { lang: string; slug: string } }) {
-  const p = params.lang === "pa" ? paArea(params.slug) : undefined;
+export default function LocalAreaPage({ params }: { params: { lang: string; slug: string } }) {
+  const lang = params.lang as Lang;
+  const p = LANGS.includes(lang) ? localArea(lang, params.slug) : undefined;
   if (!p) notFound();
   const { area } = p;
-  const url = `${business.siteUrl}/pa/areas/${area.slug}`;
+  const t = AREAS_UI[lang];
+  const font = lang === "pa" ? "font-gurmukhi" : "font-body";
+  const h2 = `${font} text-[clamp(1.6rem,3vw,2.3rem)] font-bold leading-[1.3] text-brand-ink`;
+  const url = `${business.siteUrl}/${lang}/areas/${area.slug}`;
   const waUrl = whatsappLink(p.whatsappMessage);
   const regNo = doctor.registration?.match(/([0-9A-Z]+)$/)?.[1];
   const others = areas.filter((a) => a.slug !== area.slug);
 
   return (
-    <main lang="pa-IN" className="font-gurmukhi">
+    <main lang={LANG_INFO[lang].hreflang} className={font}>
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -58,7 +63,7 @@ export default function PaAreaPage({ params }: { params: { lang: string; slug: s
               url,
               name: p.title,
               description: p.description,
-              inLanguage: "pa-IN",
+              inLanguage: LANG_INFO[lang].hreflang,
               about: { "@id": `${business.siteUrl}/#dentist` },
               dateModified: PAGES_UPDATED,
               spatialCoverage: { "@type": "City", name: area.name, containedInPlace: { "@type": "State", name: "Punjab" } },
@@ -71,26 +76,26 @@ export default function PaAreaPage({ params }: { params: { lang: string; slug: s
         <Breadcrumbs
           width="max-w-6xl"
           items={[
-            { name: t.home, path: "/pa" },
-            { name: t.areas, path: "/pa/areas" },
-            { name: p.name, path: `/pa/areas/${area.slug}` },
+            { name: t.home, path: `/${lang}` },
+            { name: t.areas, path: `/${lang}/areas` },
+            { name: p.name, path: `/${lang}/areas/${area.slug}` },
           ]}
         />
         <div className={`${container} mt-6 grid gap-10 md:mt-10 md:grid-cols-[1.25fr_1fr] md:items-start md:gap-14`}>
           <div>
-            <p className="hero-in hero-in-1 font-gurmukhi text-sm font-bold text-brand-red">
+            <p className={`hero-in hero-in-1 ${font} text-sm font-bold text-brand-red`}>
               {p.eyebrow} · {p.district}
             </p>
-            <h1 className="hero-in hero-in-2 mt-3 font-gurmukhi text-[clamp(2rem,4vw,3rem)] font-bold leading-[1.25] text-brand-ink">
+            <h1 className={`hero-in hero-in-2 mt-3 ${font} text-[clamp(2rem,4vw,3rem)] font-bold leading-[1.25] text-brand-ink`}>
               {p.h1}
             </h1>
             <p className="hero-in hero-in-3 mt-5 max-w-2xl text-lg leading-relaxed text-brand-muted">{p.intro}</p>
             <div className="hero-in hero-in-4 mt-7 flex flex-wrap gap-3">
-              <a href={waUrl} className={`${btn.wa} font-gurmukhi`}>
+              <a href={waUrl} className={`${btn.wa} ${font}`}>
                 <Icon name="chat" />
                 {t.sendPhotos}
               </a>
-              <a href={directionsUrl(area)} className={`${btn.outline} font-gurmukhi`} target="_blank" rel="noopener noreferrer">
+              <a href={directionsUrl(area)} className={`${btn.outline} ${font}`} target="_blank" rel="noopener noreferrer">
                 <Icon name="navigate" />
                 {p.directions}
               </a>
@@ -121,7 +126,7 @@ export default function PaAreaPage({ params }: { params: { lang: string; slug: s
               {doctor.name}, {doctor.credentials}
               {regNo ? ` · ${t.registrationLabel} ${regNo}` : ""}
             </p>
-            <a href={`tel:${business.telephone}`} className={`${btn.primary} mt-5 w-full font-gurmukhi`}>
+            <a href={`tel:${business.telephone}`} className={`${btn.primary} mt-5 w-full ${font}`}>
               <Icon name="phone" />
               {t.call}
             </a>
@@ -135,12 +140,12 @@ export default function PaAreaPage({ params }: { params: { lang: string; slug: s
             <p className="text-sm font-bold text-brand-red">{t.pricesEyebrow}</p>
             <h2 className={`${h2} mt-2`}>{p.pricesHeading}</h2>
             <p className="mt-4 text-lg leading-relaxed text-brand-muted">{t.pricesText}</p>
-            <Link href="/pa/cost-and-payment" className="mt-6 inline-flex items-center gap-1.5 font-semibold text-brand-red">
+            <Link href={`/${lang}/cost-and-payment`} className="mt-6 inline-flex items-center gap-1.5 font-semibold text-brand-red">
               {t.fullPriceList} <Icon name="arrow" size={16} />
             </Link>
           </div>
           <ul className="divide-y divide-brand-line overflow-hidden rounded-[20px] border border-brand-line bg-white">
-            {PA_FEES.map((f) => (
+            {AREA_FEES[lang].map((f) => (
               <li key={f.item} className="flex items-center justify-between gap-4 px-5 py-4">
                 <span className="text-[15px] font-semibold text-brand-ink">{f.item}</span>
                 <span className="shrink-0 text-right">
@@ -187,7 +192,7 @@ export default function PaAreaPage({ params }: { params: { lang: string; slug: s
           <p className="text-sm font-bold text-brand-red">{t.treatmentsEyebrow}</p>
           <h2 className={`${h2} mt-2 max-w-3xl`}>{t.treatmentsHeading}</h2>
           <div className="mt-9 grid gap-3 sm:grid-cols-2 md:mt-12 lg:grid-cols-3">
-            {PA_TREATMENTS.map((tr) => (
+            {AREA_TREATMENTS[lang].map((tr) => (
               <Link
                 key={tr.href}
                 href={tr.href}
@@ -220,9 +225,9 @@ export default function PaAreaPage({ params }: { params: { lang: string; slug: s
 
       <section className="bg-brand-maroon py-14 text-white md:py-20">
         <div className={`${container} max-w-3xl text-center`}>
-          <h2 className="font-gurmukhi text-[clamp(1.5rem,3vw,2.1rem)] font-bold leading-[1.3]">{p.photoHeading}</h2>
+          <h2 className={`${font} text-[clamp(1.5rem,3vw,2.1rem)] font-bold leading-[1.3]`}>{p.photoHeading}</h2>
           <p className="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-[#E9DAD7]">{t.photoText}</p>
-          <a href={waUrl} className={`${btn.wa} mt-7 font-gurmukhi`}>
+          <a href={waUrl} className={`${btn.wa} mt-7 ${font}`}>
             <Icon name="chat" />
             {t.photoButton}
           </a>
@@ -236,10 +241,10 @@ export default function PaAreaPage({ params }: { params: { lang: string; slug: s
             {others.map((a) => (
               <li key={a.slug}>
                 <Link
-                  href={`/pa/areas/${a.slug}`}
+                  href={`/${lang}/areas/${a.slug}`}
                   className="inline-flex min-h-[40px] items-center rounded-full border border-brand-line px-4 text-sm font-medium text-brand-ink hover:border-brand-red hover:text-brand-red"
                 >
-                  {a.punjabi}
+                  {townName(lang, a)}
                 </Link>
               </li>
             ))}
