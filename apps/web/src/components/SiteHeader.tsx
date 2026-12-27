@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Icon } from "@/components/Icon";
 import { business } from "@/lib/business";
 import { pricingApproved } from "@/lib/pricing";
+import { Logo } from "@/components/Logo";
 
 /**
  * Single-row editorial header, after the Shree Anand Fabrics shell: logo,
@@ -107,12 +108,9 @@ export function SiteHeader() {
           <Link
             href="/"
             aria-label={`${business.name}, home`}
-            className={`shrink-0 rounded-xl transition-colors ${open ? "bg-white px-2.5 py-1.5" : ""}`}
+            className="shrink-0 rounded-xl"
           >
-            <picture>
-              <source srcSet="/redcity-logo.webp" type="image/webp" />
-              <img src="/redcity-logo.png" width={560} height={169} alt={business.name} className="h-9 w-auto sm:h-10" />
-            </picture>
+            <Logo tone={open ? "dark" : "light"} />
           </Link>
 
           <nav aria-label="Main" className={landing ? "hidden" : "hidden items-center gap-6 lg:flex xl:gap-8"}>

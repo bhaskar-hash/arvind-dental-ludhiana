@@ -4,6 +4,8 @@ import { business } from "@/lib/business";
 import { doctor } from "@/lib/doctor";
 import { pricingApproved } from "@/lib/pricing";
 import { policiesApproved } from "@/lib/policies";
+import { Logo } from "@/components/Logo";
+import { areas } from "@/lib/areas";
 
 const COL_HEAD = "font-body text-xs font-bold uppercase tracking-[0.14em] text-brand-gold mb-1";
 const LINK = "font-body text-[15px] text-[#E9DAD7] hover:text-white";
@@ -12,6 +14,7 @@ export function SiteFooter() {
   const forPatients = [
     { label: "Why RedCity", href: "/about" },
     { label: "Meet Dr. Sahu", href: "/about" },
+    { label: "Quality & safety", href: "/quality-and-safety" },
     ...(pricingApproved ? [{ label: "Cost & payment", href: "/cost-and-payment" }] : []),
     ...(policiesApproved ? [{ label: "Patient policies", href: "/policies" }] : []),
   ];
@@ -22,11 +25,8 @@ export function SiteFooter() {
       <div className="mx-auto max-w-6xl px-6 pb-7 pt-16">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div className="flex flex-col gap-4">
-            <span className="self-start rounded-xl bg-white px-3.5 py-2">
-              <picture>
-                <source srcSet="/redcity-logo.webp" type="image/webp" />
-                <img src="/redcity-logo.png" width={560} height={169} alt={business.name} className="h-9 w-auto" />
-              </picture>
+            <span className="self-start" role="img" aria-label={business.name}>
+              <Logo tone="dark" />
             </span>
             <p className="font-body text-[15px] text-[#E9DAD7]">
               Honest, specialist dental care for every family in Ludhiana, planned around you.
@@ -86,7 +86,18 @@ export function SiteFooter() {
           </nav>
         </div>
 
-        <p className="mt-12 rounded-2xl border border-[#3A2A2C] px-5 py-4 font-body text-[13px] text-[#B7A5A2]">
+        <nav aria-label="Areas we serve" className="mt-12 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[#3A2A2C] pt-6 font-body text-sm">
+          <Link href="/areas" className={`${COL_HEAD} mb-0`}>
+            Areas we serve
+          </Link>
+          {areas.map((a) => (
+            <Link key={a.slug} href={`/areas/${a.slug}`} className="text-[#E9DAD7] hover:text-white">
+              {a.name}
+            </Link>
+          ))}
+        </nav>
+
+        <p className="mt-8 rounded-2xl border border-[#3A2A2C] px-5 py-4 font-body text-[13px] text-[#B7A5A2]">
           Information on this website is general and is not a diagnosis. Dr. Sahu will personally
           review your photos and send you a voice message — this is not an automated diagnosis.
           Treatment is advised only after an examination.

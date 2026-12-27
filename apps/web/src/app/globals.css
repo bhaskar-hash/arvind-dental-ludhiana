@@ -34,9 +34,11 @@
   }
 
   /* Hero entrance: staggered fade-up on load */
+  /* Slide only, never fade: if the animation doesn't run (background tab,
+     slow device) the hero must still be readable, and the H1 is the page's
+     largest paint. */
   .hero-in {
-    opacity: 0;
-    animation: heroFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation: heroFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
   .hero-in-1 {
     animation-delay: 0.05s;
@@ -56,11 +58,9 @@
 
   @keyframes heroFadeUp {
     from {
-      opacity: 0;
-      transform: translateY(20px);
+      transform: translateY(14px);
     }
     to {
-      opacity: 1;
       transform: none;
     }
   }
