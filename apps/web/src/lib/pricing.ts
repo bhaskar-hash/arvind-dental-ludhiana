@@ -155,13 +155,7 @@ export const priceGuide: PriceGuideItem[] = [
     includes: "Examination and advice on what, if anything, needs doing",
     varies: "—",
   },
-  {
-    item: "Digital X-ray",
-    price: routineFees.xray,
-    unit: "per X-ray",
-    includes: "Taken only when needed to diagnose",
-    varies: "How many views are needed",
-  },
+  // No X-ray row: Dr. Sahu asked on 14 Nov 2026 that X-ray charges not be shown.
   {
     item: "Cleaning (scaling and polishing)",
     price: routineFees.cleaning,
