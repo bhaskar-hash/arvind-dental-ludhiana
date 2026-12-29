@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { FaqAccordion } from "@/components/FaqAccordion";
 import { Icon } from "@/components/Icon";
+import { JsonLd } from "@/components/JsonLd";
 import { areas } from "@/lib/areas";
 import { business } from "@/lib/business";
 import { AREAS_UI, areaAlternates, localArea, townName } from "@/lib/i18n-areas";
 import { LANG_INFO, LANGS, type Lang } from "@/lib/i18n";
-import { pageTitle } from "@/lib/seo";
+import { buildDentistSchema, buildFaqSchema } from "@/lib/schema";
+import { ogCard, pageTitle } from "@/lib/seo";
 import { container } from "@/lib/styles";
 
 /** Punjabi and Hindi hubs: /pa/areas, /hi/areas. */
@@ -26,7 +29,14 @@ export function generateMetadata({ params }: { params: { lang: string } }): Meta
     title: pageTitle(t.hubTitle),
     description: t.hubDescription,
     alternates: { canonical: url, languages: areaAlternates(null) },
-    openGraph: { title: t.hubTitle, description: t.hubDescription, url, locale: LANG_INFO[lang].ogLocale, type: "website" },
+    openGraph: {
+      title: t.hubTitle,
+      description: t.hubDescription,
+      url,
+      locale: LANG_INFO[lang].ogLocale,
+      type: "website",
+      images: ogCard(`${lang}-areas`),
+    },
   };
 }
 
@@ -37,6 +47,7 @@ export default function LocalAreasHub({ params }: { params: { lang: string } }) 
   const font = lang === "pa" ? "font-gurmukhi" : "font-body";
   return (
     <main lang={LANG_INFO[lang].hreflang} className={font}>
+      <JsonLd data={{ "@context": "https://schema.org", "@graph": [buildDentistSchema(), buildFaqSchema(t.hubFaqs)] }} />
       <section className="bg-brand-warm pb-16 md:pb-24">
         <Breadcrumbs
           width="max-w-6xl"
@@ -65,9 +76,10 @@ export default function LocalAreasHub({ params }: { params: { lang: string } }) 
                   >
                     <span>
                       <span className="block text-xl font-bold text-brand-ink">{townName(lang, a)}</span>
-                      <span className="mt-1 block text-sm text-brand-muted">
+                      <span className="mt-0.5 block text-sm text-brand-muted">
                         {p?.district} · <span className="font-body">{a.name}</span>
                       </span>
+                      <span className="mt-2 block text-[15px] leading-relaxed text-brand-ink">{p?.plan.summary}</span>
                     </span>
                     <Icon name="arrow" size={18} className="shrink-0 text-brand-red transition-transform group-hover:translate-x-1" />
                   </Link>
@@ -75,6 +87,14 @@ export default function LocalAreasHub({ params }: { params: { lang: string } }) 
               );
             })}
           </ul>
+        </div>
+      </section>
+      <section className="bg-white py-16 md:py-24">
+        <div className={`${container} max-w-3xl`}>
+          <h2 className={`${font} text-[clamp(1.6rem,3vw,2.3rem)] font-bold leading-[1.3] text-brand-ink`}>{t.hubFaqHeading}</h2>
+          <div className="mt-8">
+            <FaqAccordion faqs={t.hubFaqs} font={font} />
+          </div>
         </div>
       </section>
     </main>

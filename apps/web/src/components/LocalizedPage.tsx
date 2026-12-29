@@ -2,9 +2,12 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { FaqAccordion } from "@/components/FaqAccordion";
+import { HoursTable } from "@/components/HoursTable";
 import { Icon } from "@/components/Icon";
 import { JsonLd } from "@/components/JsonLd";
+import { OpenStatus } from "@/components/OpenStatus";
 import { business, whatsappLink } from "@/lib/business";
+import { HOURS_TEXT } from "@/lib/hours";
 import { doctor } from "@/lib/doctor";
 import { areas } from "@/lib/areas";
 import {
@@ -187,6 +190,17 @@ export function LocalizedPage({ lang, path }: { lang: Lang; path: LocalizedPath 
           </dl>
         </div>
       </section>
+
+      {/* Opening hours (location page) */}
+      {path === "/location" ? (
+        <section className="pb-12">
+          <div className={`${container} max-w-3xl`}>
+            <h2 className={`${head} text-2xl font-bold leading-snug text-brand-ink`}>{HOURS_TEXT[lang].caption}</h2>
+            <HoursTable lang={lang} className="mt-4 border-t border-brand-line" />
+            <OpenStatus lang={lang} className={`mt-3 ${lang === "pa" ? "font-gurmukhi" : "font-body"}`} />
+          </div>
+        </section>
+      ) : null}
 
       {/* Fees (prices page) */}
       {feeRows.length ? (

@@ -1,6 +1,6 @@
 import type { PlanTableData } from "@/components/PlanTable";
 import { business } from "./business";
-import type { SiteLang } from "./hours";
+import { hoursOn, type SiteLang } from "./hours";
 import { formatRupees, implantFromFee, priceGuide, routineFees } from "./pricing";
 
 /**
@@ -34,6 +34,9 @@ const implant = formatRupees(implantFromFee);
 const crown = (item: string) => formatRupees(priceGuide.find((p) => p.item === item)?.price ?? 0);
 const pfm = crown("PFM crown");
 const zirconia = crown("Zirconia crown");
+/** Opening hours in words, from lib/hours.ts. */
+const sunday = (lang: SiteLang) => hoursOn(0, lang);
+const weekday = (lang: SiteLang) => hoursOn(1, lang);
 
 /* ---------------------------------------------------------------- English */
 
@@ -59,7 +62,7 @@ const EN: Record<string, AreaPlan> = {
     faqs: [
       {
         question: "Is there a dentist open on Sunday in Ludhiana?",
-        answer: `RedCity Dental Care in South Model Gram is open on Sundays from 10 am to 2 pm, and Monday to Saturday from 10 am to 8 pm. Call ${phone} before you set out, especially on a public holiday.`,
+        answer: `RedCity Dental Care in South Model Gram is open on Sundays from ${sunday("en")}, and Monday to Saturday from ${weekday("en")}. Call ${phone} before you set out, especially on a public holiday.`,
       },
       {
         question: "What should I do if a tooth breaks at night?",
@@ -136,7 +139,7 @@ const EN: Record<string, AreaPlan> = {
       },
       {
         question: "How do I book several people together?",
-        answer: `Call ${phone}, say how many people are coming and their ages, and ask for back-to-back slots. The clinic is also open on Sundays from 10 am to 2 pm, when school and most offices are closed.`,
+        answer: `Call ${phone}, say how many people are coming and their ages, and ask for back-to-back slots. The clinic is also open on Sundays from ${sunday("en")}, when school and most offices are closed.`,
       },
     ],
   },
@@ -275,7 +278,7 @@ const PA: Record<string, AreaPlan> = {
     faqs: [
       {
         question: "ਕੀ ਲੁਧਿਆਣਾ ਵਿੱਚ ਐਤਵਾਰ ਨੂੰ ਦੰਦਾਂ ਦਾ ਡਾਕਟਰ ਮਿਲਦਾ ਹੈ?",
-        answer: `ਸਾਊਥ ਮਾਡਲ ਗ੍ਰਾਮ ਵਾਲਾ RedCity Dental Care ਐਤਵਾਰ ਸਵੇਰੇ 10 ਵਜੇ ਤੋਂ ਦੁਪਹਿਰ 2 ਵਜੇ ਤੱਕ, ਅਤੇ ਸੋਮਵਾਰ ਤੋਂ ਸ਼ਨੀਵਾਰ ਸਵੇਰੇ 10 ਵਜੇ ਤੋਂ ਰਾਤ 8 ਵਜੇ ਤੱਕ ਖੁੱਲ੍ਹਾ ਰਹਿੰਦਾ ਹੈ। ਆਉਣ ਤੋਂ ਪਹਿਲਾਂ ${phone} ਉੱਤੇ ਕਾਲ ਕਰੋ, ਖ਼ਾਸ ਕਰਕੇ ਸਰਕਾਰੀ ਛੁੱਟੀ ਵਾਲੇ ਦਿਨ।`,
+        answer: `ਸਾਊਥ ਮਾਡਲ ਗ੍ਰਾਮ ਵਾਲਾ RedCity Dental Care ਐਤਵਾਰ ${sunday("pa")} ਤੱਕ, ਅਤੇ ਸੋਮਵਾਰ ਤੋਂ ਸ਼ਨੀਵਾਰ ${weekday("pa")} ਤੱਕ ਖੁੱਲ੍ਹਾ ਰਹਿੰਦਾ ਹੈ। ਆਉਣ ਤੋਂ ਪਹਿਲਾਂ ${phone} ਉੱਤੇ ਕਾਲ ਕਰੋ, ਖ਼ਾਸ ਕਰਕੇ ਸਰਕਾਰੀ ਛੁੱਟੀ ਵਾਲੇ ਦਿਨ।`,
       },
       {
         question: "ਜੇ ਰਾਤ ਨੂੰ ਦੰਦ ਟੁੱਟ ਜਾਵੇ ਤਾਂ ਕੀ ਕਰੀਏ?",
@@ -352,7 +355,7 @@ const PA: Record<string, AreaPlan> = {
       },
       {
         question: "ਕਈ ਜੀਆਂ ਦਾ ਸਮਾਂ ਇਕੱਠਾ ਕਿਵੇਂ ਬੁੱਕ ਕਰੀਏ?",
-        answer: `${phone} ਉੱਤੇ ਕਾਲ ਕਰੋ, ਦੱਸੋ ਕਿ ਕਿੰਨੇ ਜੀਅ ਆ ਰਹੇ ਹਨ ਅਤੇ ਉਹਨਾਂ ਦੀ ਉਮਰ ਕੀ ਹੈ, ਅਤੇ ਇੱਕ ਤੋਂ ਬਾਅਦ ਇੱਕ ਸਮਾਂ ਮੰਗੋ। ਕਲੀਨਿਕ ਐਤਵਾਰ ਨੂੰ ਵੀ ਸਵੇਰੇ 10 ਵਜੇ ਤੋਂ ਦੁਪਹਿਰ 2 ਵਜੇ ਤੱਕ ਖੁੱਲ੍ਹਾ ਹੈ, ਜਦੋਂ ਸਕੂਲ ਅਤੇ ਜ਼ਿਆਦਾਤਰ ਦਫ਼ਤਰ ਬੰਦ ਹੁੰਦੇ ਹਨ।`,
+        answer: `${phone} ਉੱਤੇ ਕਾਲ ਕਰੋ, ਦੱਸੋ ਕਿ ਕਿੰਨੇ ਜੀਅ ਆ ਰਹੇ ਹਨ ਅਤੇ ਉਹਨਾਂ ਦੀ ਉਮਰ ਕੀ ਹੈ, ਅਤੇ ਇੱਕ ਤੋਂ ਬਾਅਦ ਇੱਕ ਸਮਾਂ ਮੰਗੋ। ਕਲੀਨਿਕ ਐਤਵਾਰ ਨੂੰ ਵੀ ${sunday("pa")} ਤੱਕ ਖੁੱਲ੍ਹਾ ਹੈ, ਜਦੋਂ ਸਕੂਲ ਅਤੇ ਜ਼ਿਆਦਾਤਰ ਦਫ਼ਤਰ ਬੰਦ ਹੁੰਦੇ ਹਨ।`,
       },
     ],
   },
@@ -491,7 +494,7 @@ const HI: Record<string, AreaPlan> = {
     faqs: [
       {
         question: "क्या लुधियाना में रविवार को दाँतों के डॉक्टर मिलते हैं?",
-        answer: `साउथ मॉडल ग्राम का RedCity Dental Care रविवार सुबह 10 बजे से दोपहर 2 बजे तक, और सोमवार से शनिवार सुबह 10 बजे से रात 8 बजे तक खुला रहता है। आने से पहले ${phone} पर कॉल करें, ख़ासकर सरकारी छुट्टी के दिन।`,
+        answer: `साउथ मॉडल ग्राम का RedCity Dental Care रविवार ${sunday("hi")} तक, और सोमवार से शनिवार ${weekday("hi")} तक खुला रहता है। आने से पहले ${phone} पर कॉल करें, ख़ासकर सरकारी छुट्टी के दिन।`,
       },
       {
         question: "रात में दाँत टूट जाए तो क्या करें?",
@@ -568,7 +571,7 @@ const HI: Record<string, AreaPlan> = {
       },
       {
         question: "कई लोगों का समय एक साथ कैसे बुक करें?",
-        answer: `${phone} पर कॉल करें, बताएँ कि कितने लोग आ रहे हैं और उनकी उम्र क्या है, और एक के बाद एक समय माँगें। क्लिनिक रविवार को भी सुबह 10 बजे से दोपहर 2 बजे तक खुला है, जब स्कूल और ज़्यादातर दफ़्तर बंद होते हैं।`,
+        answer: `${phone} पर कॉल करें, बताएँ कि कितने लोग आ रहे हैं और उनकी उम्र क्या है, और एक के बाद एक समय माँगें। क्लिनिक रविवार को भी ${sunday("hi")} तक खुला है, जब स्कूल और ज़्यादातर दफ़्तर बंद होते हैं।`,
       },
     ],
   },

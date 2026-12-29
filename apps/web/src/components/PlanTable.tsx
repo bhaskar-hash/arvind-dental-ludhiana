@@ -21,16 +21,15 @@ export function PlanTable({
   table,
   className = "",
   headingFont = "font-headline",
-  strongLast = false,
+  strong,
 }: {
   table: PlanTableData;
   className?: string;
   /** Font class for row headings (Gurmukhi and Devanagari pages pass their own). */
   headingFont?: string;
-  /** Make the last column stand out, for tables that end in a price. */
-  strongLast?: boolean;
+  /** Index of a column to make stand out, such as the price. */
+  strong?: number;
 }) {
-  const last = table.columns.length - 1;
   return (
     <div className={className}>
       <div className="md:overflow-hidden md:rounded-[20px] md:border md:border-brand-line md:bg-white">
@@ -64,8 +63,8 @@ export function PlanTable({
                     key={i}
                     role="cell"
                     data-label={table.columns[i + 1]}
-                    className={`align-top max-md:mt-3 max-md:block md:px-5 md:py-4 ${label} ${
-                      strongLast && i + 1 === last ? "font-semibold text-brand-ink" : "text-brand-ink md:text-brand-muted"
+                    className={`align-top max-md:mt-3 md:px-5 md:py-4 ${cell === "—" ? "max-md:hidden" : "max-md:block"} ${label} ${
+                      strong === i + 1 ? "font-bold text-brand-ink" : "text-brand-ink md:text-brand-muted"
                     }`}
                   >
                     {cell}

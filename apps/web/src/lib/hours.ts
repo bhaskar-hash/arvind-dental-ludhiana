@@ -118,6 +118,13 @@ export function hoursRows(lang: SiteLang = "en"): { days: string; hours: string 
   }));
 }
 
+/** One day's hours in words ("10 am to 2 pm"); Sunday = 0. */
+export function hoursOn(day: number, lang: SiteLang = "en") {
+  const t = HOURS_TEXT[lang];
+  const h = weekHours()[day];
+  return h ? t.range(t.clock(h[0]), t.clock(h[1])) : t.closed;
+}
+
 /** The status line for a weekday and time, or null if no hours are known. */
 export function statusAt(day: number, mins: number, lang: SiteLang = "en") {
   const t = HOURS_TEXT[lang];

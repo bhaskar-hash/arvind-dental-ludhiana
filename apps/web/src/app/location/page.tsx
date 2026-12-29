@@ -1,22 +1,71 @@
-import { languageAlternates } from "@/lib/i18n";
-import { LanguageLinks } from "@/components/LanguageLinks";
-import { OpenStatus } from "@/components/OpenStatus";
-import { ClinicPhoto } from "@/components/ClinicPhoto";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { ClinicPhoto } from "@/components/ClinicPhoto";
+import { FaqAccordion } from "@/components/FaqAccordion";
+import { HoursTable } from "@/components/HoursTable";
 import { Icon } from "@/components/Icon";
 import { JsonLd } from "@/components/JsonLd";
+import { LanguageLinks } from "@/components/LanguageLinks";
+import { OpenStatus } from "@/components/OpenStatus";
 import { BookingForm } from "@/components/RequestForms";
-import { buildDentistSchema } from "@/lib/schema";
-import { business } from "@/lib/business";
 import { areas } from "@/lib/areas";
-import { btn, container, eyebrow, h2 } from "@/lib/styles";
+import { business } from "@/lib/business";
+import { hoursOn, hoursRows } from "@/lib/hours";
+import { languageAlternates } from "@/lib/i18n";
+import { formatRupees, routineFees } from "@/lib/pricing";
+import { buildDentistSchema, buildFaqSchema } from "@/lib/schema";
+import { ogCard, pageTitle } from "@/lib/seo";
+import { btn, container, eyebrow, h1, h2 } from "@/lib/styles";
+
+const TITLE = "Dentist in South Model Gram, Ludhiana · Open on Sundays";
+const DESCRIPTION = `RedCity Dental Care, ${business.streetAddress}, near South Model Town, Ludhiana. ${business.openingHours.join(", ")}. Directions, booking and what to bring.`;
 
 export const metadata: Metadata = {
-  title: `Visit Us in ${business.addressLocality}: Address & Directions`,
-  description: `${business.name}, ${business.streetAddress}, ${business.addressLocality}. Directions, how to find the clinic, and booking a consultation.`,
+  title: pageTitle(TITLE),
+  description: DESCRIPTION,
   alternates: { canonical: `${business.siteUrl}/location`, languages: languageAlternates("/location") },
+  openGraph: {
+    title: TITLE,
+    description: DESCRIPTION,
+    url: `${business.siteUrl}/location`,
+    type: "website",
+    locale: "en_IN",
+    images: ogCard("location"),
+  },
 };
+
+const FAQS = [
+  {
+    question: "Is RedCity Dental Care open on Sundays?",
+    answer: `Yes, on Sundays from ${hoursOn(0)}. ${hoursRows()
+      .filter((r) => r.days !== "Sunday")
+      .map((r) => `${r.days}, ${r.hours}`)
+      .join("; ")}.`,
+  },
+  {
+    question: "Is the clinic open on public holidays?",
+    answer: `Hours can change on public holidays, so call ${business.telephoneShort} before you set out.`,
+  },
+  {
+    question: "Do I need an appointment?",
+    answer: `Please book first, so that a time is kept for you. Call ${business.telephoneShort}, message on WhatsApp, or use the form on this page, and the clinic confirms the time with you. If you are in pain, call and say so.`,
+  },
+  {
+    question: "How do I find the clinic?",
+    answer: `Search for “${business.googleListedName}” on Google Maps, or open the directions link on this page. Look for a red three-storey building with the RedCity signboard. South Model Gram and South Model Town are next to each other and easy to mix up, so follow the pin rather than the street name.`,
+  },
+  {
+    question: "What should I bring to the first visit?",
+    answer:
+      "Any past dental X-rays or reports, a list of the medicines you take, and your denture if you wear one. Tell Dr. Sahu about any medical condition or allergy before treatment.",
+  },
+  {
+    question: "What does the first visit cost?",
+    answer: `A check-up with Dr. Sahu is ${formatRupees(routineFees.checkup)}. If you need treatment, you get your options and their cost in writing, and nothing starts without your agreement.`,
+  },
+  { question: "Which languages can I speak at the clinic?", answer: "English, Punjabi or Hindi." },
+];
 
 const MAP_QUERY = `${business.googleListedName}, ${business.streetAddress}, ${business.addressLocality}, ${business.addressRegion} ${business.postalCode}`;
 
@@ -24,18 +73,27 @@ export default function LocationPage() {
   const tel = `tel:${business.telephone}`;
   return (
     <main>
-      <JsonLd data={{ "@context": "https://schema.org", ...buildDentistSchema() }} />
+      <JsonLd data={{ "@context": "https://schema.org", "@graph": [buildDentistSchema(), buildFaqSchema(FAQS)] }} />
 
       {/* Hero */}
-      <section className="bg-brand-warm pb-[88px] pt-20">
-        <div className={`${container} flex flex-wrap items-center gap-14`}>
+      <section className="bg-brand-warm pb-14 md:pb-20">
+        <Breadcrumbs
+          width="max-w-6xl"
+          items={[
+            { name: "Home", path: "/" },
+            { name: "Visit us", path: "/location" },
+          ]}
+        />
+        <div className={`${container} mt-6 flex flex-wrap items-center gap-10 md:mt-10 md:gap-14`}>
           <div className="min-w-0 flex-[1_1_420px]">
             <p className={`hero-in hero-in-1 ${eyebrow}`}>Visit us</p>
-            <h1 className="hero-in hero-in-2 font-headline text-[clamp(2.5rem,5vw,3.75rem)] font-extrabold leading-[1.05] tracking-[-0.02em]">
-              Look for the red building on South Model Gram.
-            </h1>
-            <p className="hero-in hero-in-3 mt-5 font-body text-[19px] text-brand-muted">
+            <h1 className={`hero-in hero-in-2 ${h1}`}>Your dentist in South Model Gram, Ludhiana</h1>
+            <p className="hero-in hero-in-3 mt-5 font-body text-[19px] font-semibold text-brand-ink">
               {business.streetAddress}, {business.addressLocality}, {business.addressRegion} {business.postalCode}
+            </p>
+            <p className="hero-in hero-in-3 mt-2 font-body text-lg text-brand-muted">
+              Look for the red three-storey building with the RedCity signboard, near South Model Town. The clinic is open
+              seven days a week, Sundays included.
             </p>
             <LanguageLinks path="/location" className="hero-in hero-in-3 mt-2" />
             <div className="hero-in hero-in-4 mt-8 flex flex-wrap gap-3">
@@ -62,24 +120,9 @@ export default function LocationPage() {
               <Icon name="clock" size={22} />
             </span>
             <h2 className="mb-2 mt-4 font-headline text-[21px] font-bold">Clinic hours</h2>
-            {business.openingHours.length ? (
-              <>
-                <ul className="font-body text-[15px] text-brand-muted">
-                  {business.openingHours.map((h) => (
-                    <li key={h}>{h}</li>
-                  ))}
-                </ul>
-                <OpenStatus className="mt-3" />
-                <p className="mt-1 font-body text-sm text-brand-muted">On public holidays, please call before you visit.</p>
-              </>
-            ) : (
-              <p className="font-body text-[15px] text-brand-muted">
-                Call us for today&apos;s hours:{" "}
-                <a href={tel} className="font-semibold text-brand-red">
-                  {business.telephoneShort}
-                </a>
-              </p>
-            )}
+            <HoursTable note={false} className="font-body" />
+            <OpenStatus className="mt-3 font-body" />
+            <p className="mt-1 font-body text-sm text-brand-muted">On public holidays, please call before you visit.</p>
           </div>
           <div className="rounded-[22px] border border-brand-line p-7">
             <span className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-brand-blush text-brand-red">
@@ -97,7 +140,7 @@ export default function LocationPage() {
             </span>
             <h2 className="mb-2 mt-4 font-headline text-[21px] font-bold">Finding us</h2>
             <p className="font-body text-[15px] text-brand-muted">
-              A red three-storey building with the RedCity signboard. {business.landmark}.
+              On Google Maps the clinic is listed as “{business.googleListedName}”.
             </p>
             <p className="mt-3 font-body text-sm text-brand-muted">
               Coming from{" "}
@@ -172,6 +215,17 @@ export default function LocationPage() {
           </div>
           <div className="min-w-0 flex-[1_1_480px]">
             <BookingForm />
+          </div>
+        </div>
+      </section>
+
+      {/* Questions before a visit */}
+      <section className="bg-white py-16 md:py-24">
+        <div className={`${container} max-w-3xl`}>
+          <p className={eyebrow}>Before you come</p>
+          <h2 className={h2}>Questions about your visit</h2>
+          <div className="mt-8">
+            <FaqAccordion faqs={FAQS} />
           </div>
         </div>
       </section>
