@@ -1,9 +1,12 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { AiImage } from "@/components/AiImage";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { ClinicPhoto } from "@/components/ClinicPhoto";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { HoursTable } from "@/components/HoursTable";
 import { Icon } from "@/components/Icon";
+import { PlanTable } from "@/components/PlanTable";
 import { JsonLd } from "@/components/JsonLd";
 import { OpenStatus } from "@/components/OpenStatus";
 import { business, whatsappLink } from "@/lib/business";
@@ -19,7 +22,8 @@ import {
   type LocalizedPath,
 } from "@/lib/i18n";
 import { PAGES, UI } from "@/lib/i18n-content";
-import { formatRupees, implantFromFee, priceGuide, routineFees } from "@/lib/pricing";
+import { illustration, treatmentHero } from "@/lib/illustrations";
+import { crownFromFee, formatRupees, implantFromFee, routineFees } from "@/lib/pricing";
 import { buildDentistSchema, buildFaqSchema, buildWebSiteSchema } from "@/lib/schema";
 import { reviewSchema } from "@/lib/doctor-review";
 import { ogCard, pageTitle, pageUpdated } from "@/lib/seo";
@@ -79,15 +83,21 @@ export function LocalizedPage({ lang, path }: { lang: Lang; path: LocalizedPath 
     { label: ui.facts.languages, value: ui.languagesValue },
   ];
 
-  const crownPrice = (item: string) => priceGuide.find((p) => p.item === item)?.price ?? 0;
-  const feeRows =
+  const slug = path.startsWith("/services/") ? path.slice("/services/".length) : null;
+  const picture = slug
+    ? slug === "dental-implants"
+      ? illustration("home-implant")
+      : (treatmentHero(slug) ?? illustration("cat-full-mouth"))
+    : null;
+
+  const feeRows: { label: string; value: string; unit?: string }[] =
     path === "/cost-and-payment"
       ? [
           { label: ui.fees.checkup, value: formatRupees(routineFees.checkup) },
           { label: ui.fees.cleaning, value: formatRupees(routineFees.cleaning) },
-          { label: ui.fees.zirconia, value: `${formatRupees(crownPrice("Zirconia crown"))} ${ui.fees.from}, ${ui.fees.perTooth}` },
-          { label: ui.fees.pfm, value: `${formatRupees(crownPrice("PFM crown"))} ${ui.fees.from}, ${ui.fees.perTooth}` },
-          { label: ui.fees.implants, value: `${formatRupees(implantFromFee)} ${ui.fees.from}, ${ui.fees.perImplant}` },
+          { label: ui.fees.pfm, value: `${formatRupees(crownFromFee.pfm)} ${ui.fees.from}`, unit: ui.fees.perTooth },
+          { label: ui.fees.zirconia, value: `${formatRupees(crownFromFee.zirconia)} ${ui.fees.from}`, unit: ui.fees.perTooth },
+          { label: ui.fees.implants, value: `${formatRupees(implantFromFee)} ${ui.fees.from}`, unit: ui.fees.perImplant },
           { label: ui.fees.others, value: ui.fees.afterExam },
         ]
       : [];
@@ -129,49 +139,83 @@ export function LocalizedPage({ lang, path }: { lang: Lang; path: LocalizedPath 
   return (
     <main lang={LANG_INFO[lang].hreflang} className={lang === "pa" ? "font-gurmukhi" : undefined}>
       <JsonLd data={schema} />
-      <Breadcrumbs width="max-w-6xl" items={crumbs} />
 
       {/* Hero */}
-      <section className="bg-brand-warm pb-14 pt-6">
-        <div className={container}>
-          <nav aria-label="Language" className="flex flex-wrap gap-2 font-body text-sm">
-            {SWITCH.map((s) => (
-              <Link
-                key={s.lang}
-                href={localizedPath(s.lang, path)}
-                hrefLang={s.hreflang}
-                lang={s.hreflang}
-                aria-current={s.lang === lang ? "page" : undefined}
-                className="inline-flex min-h-[36px] items-center rounded-full border border-brand-line bg-white px-3.5 font-semibold text-brand-ink hover:border-brand-red aria-[current=page]:border-brand-red aria-[current=page]:text-brand-red"
-              >
-                {s.name}
-              </Link>
-            ))}
-          </nav>
-          <p className="mt-6 inline-flex items-center gap-1.5 rounded-full border border-brand-line bg-white px-3.5 py-1.5 text-[13px] font-semibold text-brand-ink">
-            <Icon name="pin" size={15} className="text-brand-red" />
-            {ui.locationChip}
-          </p>
-          <h1 className={`${head} mt-4 max-w-3xl text-[clamp(2rem,5.5vw,3.2rem)] font-bold leading-[1.2] text-brand-ink`}>{page.h1}</h1>
-          <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-brand-muted sm:text-lg">{page.intro}</p>
-          {page.priceLine ? (
-            <p className="mt-5 inline-block rounded-full border border-brand-line bg-white px-4 py-2 text-sm font-semibold text-brand-ink">{page.priceLine}</p>
-          ) : null}
-          <div className="mt-7 flex flex-wrap gap-3">
-            <a href={whatsappLink(page.whatsapp)} target="_blank" rel="noopener noreferrer" className={btn.wa}>
-              <Icon name="chat" size={18} />
-              {ui.whatsapp}
-            </a>
-            <a href={`tel:${business.telephone}`} className={btn.outline}>
-              <Icon name="phone" size={18} />
-              {ui.call} {business.telephoneShort}
-            </a>
-            {path === "/location" ? (
-              <a href={business.googleBusinessUrl} target="_blank" rel="noopener noreferrer" className={btn.outline}>
-                <Icon name="navigate" size={18} />
-                {ui.directions}
-              </a>
+      <section className="overflow-hidden bg-brand-warm pb-14 md:pb-20">
+        <Breadcrumbs width="max-w-6xl" items={crumbs} />
+        <div className={`${container} mt-4 flex flex-wrap items-center gap-10 md:mt-8 md:gap-14`}>
+          <div className="min-w-0 flex-[1_1_520px]">
+            <nav aria-label="Language" className="flex flex-wrap gap-2 font-body text-sm">
+              {SWITCH.map((s) => (
+                <Link
+                  key={s.lang}
+                  href={localizedPath(s.lang, path)}
+                  hrefLang={s.hreflang}
+                  lang={s.hreflang}
+                  aria-current={s.lang === lang ? "page" : undefined}
+                  className="inline-flex min-h-[36px] items-center rounded-full border border-brand-line bg-white px-3.5 font-semibold text-brand-ink hover:border-brand-red aria-[current=page]:border-brand-red aria-[current=page]:text-brand-red"
+                >
+                  {s.name}
+                </Link>
+              ))}
+            </nav>
+            <p className="mt-6 inline-flex items-center gap-1.5 rounded-full border border-brand-line bg-white px-3.5 py-1.5 text-[13px] font-semibold text-brand-ink">
+              <Icon name="pin" size={15} className="text-brand-red" />
+              {ui.locationChip}
+            </p>
+            <h1 className={`${head} mt-4 max-w-3xl text-[clamp(2rem,5.5vw,3.2rem)] font-bold leading-[1.2] text-brand-ink`}>{page.h1}</h1>
+            <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-brand-muted sm:text-lg">{page.intro}</p>
+            {page.priceLine ? (
+              <p className="mt-5 inline-block rounded-full border border-brand-line bg-white px-4 py-2 text-sm font-semibold text-brand-ink">{page.priceLine}</p>
             ) : null}
+            <div className="mt-7 flex flex-wrap gap-3">
+              <a href={whatsappLink(page.whatsapp)} target="_blank" rel="noopener noreferrer" className={btn.wa}>
+                <Icon name="chat" size={18} />
+                {ui.whatsapp}
+              </a>
+              <a href={`tel:${business.telephone}`} className={btn.outline}>
+                <Icon name="phone" size={18} />
+                {ui.call} {business.telephoneShort}
+              </a>
+              {path === "/location" ? (
+                <a href={business.googleBusinessUrl} target="_blank" rel="noopener noreferrer" className={btn.outline}>
+                  <Icon name="navigate" size={18} />
+                  {ui.directions}
+                </a>
+              ) : null}
+            </div>
+          </div>
+          <div className="min-w-0 flex-[1_1_340px]">
+            {feeRows.length ? (
+              <table className="w-full border-separate border-spacing-0 rounded-[24px] border border-brand-line bg-white px-6 py-3 text-left">
+                <thead className="sr-only">
+                  <tr>
+                    <th scope="col">{ui.fees.item}</th>
+                    <th scope="col">{ui.fees.price}</th>
+                  </tr>
+                </thead>
+                <tbody className="[&>tr:first-child>*]:border-t-0">
+                  {feeRows.map((r) => (
+                    <tr key={r.label}>
+                      <th scope="row" className="border-t border-brand-line py-3.5 pr-4 text-[15px] font-medium text-brand-muted">{r.label}</th>
+                      <td className="border-t border-brand-line py-3.5 text-right text-[17px] font-bold leading-snug text-brand-ink">
+                        {r.value}
+                        {r.unit ? <span className="block text-[13px] font-medium text-brand-muted">{r.unit}</span> : null}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : picture ? (
+              <AiImage
+                image={{ ...picture, alt: page.crumb }}
+                priority
+                className="mx-auto block aspect-square w-full max-w-[420px] rounded-[28px] object-cover shadow-[0_30px_60px_-32px_rgba(43,10,15,0.4)]"
+                wrapperClassName="mx-auto max-w-[420px]"
+              />
+            ) : (
+              <ClinicPhoto priority sizes="(min-width: 1024px) 480px, 100vw" className="aspect-[4/3] w-full rounded-[28px] object-cover shadow-[0_30px_60px_-32px_rgba(43,10,15,0.4)]" />
+            )}
           </div>
         </div>
       </section>
@@ -198,30 +242,6 @@ export function LocalizedPage({ lang, path }: { lang: Lang; path: LocalizedPath 
             <h2 className={`${head} text-2xl font-bold leading-snug text-brand-ink`}>{HOURS_TEXT[lang].caption}</h2>
             <HoursTable lang={lang} className="mt-4 border-t border-brand-line" />
             <OpenStatus lang={lang} className={`mt-3 ${lang === "pa" ? "font-gurmukhi" : "font-body"}`} />
-          </div>
-        </section>
-      ) : null}
-
-      {/* Fees (prices page) */}
-      {feeRows.length ? (
-        <section className="pb-12">
-          <div className={narrow}>
-            <table className="w-full border-collapse overflow-hidden rounded-2xl border border-brand-line text-left text-[15px]">
-              <thead className="bg-brand-warm">
-                <tr>
-                  <th scope="col" className="px-4 py-3 font-semibold">{ui.fees.item}</th>
-                  <th scope="col" className="px-4 py-3 font-semibold">{ui.fees.price}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {feeRows.map((r) => (
-                  <tr key={r.label} className="border-t border-brand-line">
-                    <th scope="row" className="px-4 py-3 font-medium">{r.label}</th>
-                    <td className="px-4 py-3">{r.value}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
           </div>
         </section>
       ) : null}
@@ -256,6 +276,7 @@ export function LocalizedPage({ lang, path }: { lang: Lang; path: LocalizedPath 
                   ))}
                 </ol>
               ) : null}
+              {s.table ? <PlanTable table={s.table} headingFont={head} className="mt-5" /> : null}
               {s.note ? <p className="mt-4 text-[15px] text-brand-muted">{s.note}</p> : null}
             </section>
           ))}

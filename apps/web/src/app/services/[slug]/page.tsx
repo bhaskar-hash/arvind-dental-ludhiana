@@ -14,6 +14,7 @@ import { Reveal } from "@/components/Reveal";
 import { DigitalWorkflow, PhotoReviewCta } from "@/components/Sections";
 import { ServiceIcon } from "@/components/ServiceIcon";
 import { TreatmentDiagram, hasDiagram } from "@/components/TreatmentDiagram";
+import { TreatmentTimeline } from "@/components/TreatmentTimeline";
 import { blogPosts } from "@/lib/blog";
 import { business, photoReviewUrl } from "@/lib/business";
 import { doctor } from "@/lib/doctor";
@@ -69,7 +70,7 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
     .filter((s): s is NonNullable<typeof s> => Boolean(s));
 
   // "What to expect" steps, for treatments without a step-by-step "parts" block.
-  const steps = service.parts ? [] : (service.whatToExpect ?? []);
+  const steps = service.parts || service.timeline ? [] : service.whatToExpect;
   const order = service.order ?? ["steps", "options", "compare"];
   const toc = [
     service.forYou ? { id: "is-it-for-me", label: "Is it for me?" } : null,
@@ -77,7 +78,7 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
     service.parts ? { id: "how-it-works", label: isImplant ? "How it's built" : "Step by step" } : null,
     ...order.map((id) =>
       id === "steps"
-        ? steps.length && { id: "what-to-expect", label: "What to expect" }
+        ? (steps.length || service.timeline) && { id: "what-to-expect", label: service.timeline ? "Visits and time" : "What to expect" }
         : id === "options"
           ? service.options && { id, label: service.options.eyebrow ?? "Your options" }
           : service.comparisonTable && { id, label: service.comparisonTable.eyebrow ?? "Compare" },
@@ -168,17 +169,17 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
                 </>
               )}
             </div>
-            {service.warrantyHeadline ? (
+            {isImplant ? (
               <div className="mt-8 inline-flex items-center gap-4 rounded-[18px] bg-brand-maroon px-[22px] py-[18px] text-white">
                 <span className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-[14px] bg-brand-gold text-brand-maroon">
                   <Icon name="shield" size={26} strokeWidth={1.8} />
                 </span>
                 <span className="flex flex-col font-body leading-snug">
-                  <strong className="text-[17px]">Up to lifetime warranty* on your implant</strong>
+                  <strong className="text-[17px]">Implant warranty: 5 years, 10 years or lifetime</strong>
                   <span className="text-sm text-[#E3D1CE]">
-                    5-year, 10-year or lifetime, depending on the implant option.{" "}
-                    <Link href="/policies#implant-warranty" className="font-semibold text-brand-gold-light underline">
-                      *See the warranty policy
+                    It depends on the implant option you choose.{" "}
+                    <Link href="/policies#implant-warranty" className="font-semibold text-brand-gold-light underline underline-offset-2">
+                      What it covers
                     </Link>
                   </span>
                 </span>
@@ -248,7 +249,7 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
         <section id="causes" className={`${ON_THIS_PAGE_ANCHOR} py-16 md:py-24 ${nextBg()}`}>
           <div className={container}>
             <Reveal className="max-w-[760px]">
-              <p className={eyebrow}>The right diagnosis first</p>
+              <p className={eyebrow}>Find the cause first</p>
               <h2 className={h2}>{service.reasonsHeading ?? "What could be causing it"}</h2>
             </Reveal>
             <div className="mt-11 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -303,7 +304,13 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
       {/* What to expect, options and comparison, in the order that suits the treatment */}
       {order.map((id) =>
         id === "steps" ? (
-          steps.length ? (
+          service.timeline ? (
+            <section key={id} id="what-to-expect" className={`${ON_THIS_PAGE_ANCHOR} py-16 md:py-24 ${nextBg()}`}>
+              <div className={container}>
+                <TreatmentTimeline timeline={service.timeline} ground={warm ? "warm" : "white"} />
+              </div>
+            </section>
+          ) : steps.length ? (
             <section key={id} id="what-to-expect" className={`${ON_THIS_PAGE_ANCHOR} py-16 md:py-24 ${nextBg()}`}>
               <div className={container}>
                 <Reveal className="max-w-[720px]">
@@ -367,34 +374,6 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
           </section>
         ) : null,
       )}
-
-      {/* Benefits + trust (root canal) */}
-      {service.benefits || service.trustPoints ? (
-        <section className={`py-16 md:py-24 ${nextBg()}`}>
-          <div className={`${container} grid gap-6 md:grid-cols-2`}>
-            {service.benefits ? (
-              <div className="rounded-[22px] border border-brand-line bg-white p-8">
-                <h2 className="font-headline text-2xl font-bold">Why we save natural teeth</h2>
-                <ul className="mt-5 flex flex-col gap-3 font-body text-[17px]">
-                  {service.benefits.map((b) => (
-                    <li key={b} className="flex items-start gap-3">{CHECK}{b}</li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
-            {service.trustPoints ? (
-              <div className="rounded-[22px] border border-brand-line bg-white p-8">
-                <h2 className="font-headline text-2xl font-bold">How Dr. Sahu decides</h2>
-                <ul className="mt-5 flex flex-col gap-3 font-body text-[17px]">
-                  {service.trustPoints.map((t) => (
-                    <li key={t} className="flex items-start gap-3">{CHECK}{t}</li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
-          </div>
-        </section>
-      ) : null}
 
       {/* Cost factors */}
       {service.costFactors ? (
@@ -482,9 +461,6 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
               </Link>
             ))}
           </div>
-          {service.closingLine ? (
-            <p className="mt-14 text-center font-headline text-xl font-bold">{service.closingLine}</p>
-          ) : null}
         </div>
       </section>
 

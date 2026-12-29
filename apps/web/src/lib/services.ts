@@ -34,6 +34,14 @@ export interface TitledText {
   body: string;
 }
 
+export interface Timeline {
+  heading: string;
+  lead: string;
+  /** `when` is a visit ("Visit 1") or a wait ("3 to 4 months"); waits have `wait: true`. */
+  steps: (TitledText & { when: string; wait?: boolean })[];
+  note?: string;
+}
+
 export interface Service {
   slug: string;
   name: string;
@@ -42,8 +50,10 @@ export interface Service {
   shortName: string;
   metaDescription: string;
   intro: string;
-  /** The visit in three steps. Shown when the treatment has no `parts`. */
+  /** The visit in three steps. Shown when the treatment has no `parts` and no `timeline`. */
   whatToExpect: { title: string; body: string }[];
+  /** The treatment visit by visit, with the waiting time between. Shown instead of the three steps. */
+  timeline?: Timeline;
   faqs: ServiceFaq[];
 
   /** One factual price line shown under the intro (a starting fee, never an offer). */
@@ -61,18 +71,10 @@ export interface Service {
   comparisonHeading?: string;
   costFactors?: { lead: string; items: TitledText[] };
 
-  // Optional richer content blocks, populated where real source content exists.
-  featureList?: string[];
-  warrantyHeadline?: string;
-  warrantySubhead?: string;
-  warrantyFinePrint?: string;
-
+  /** Other causes of the same problem (root canal). */
   reasonsHeading?: string;
   reasons?: LabeledPoint[];
   callout?: string;
-  benefits?: string[];
-  trustPoints?: string[];
-  closingLine?: string;
 
   comparisonTable?: ComparisonTable;
 
@@ -130,39 +132,29 @@ export const services: Service[] = [
       ],
     },
     costFactors: {
-      lead: `Dental implants start from ${formatRupees(implantFromFee)} per implant. Your own cost depends on the factors below, so the only reliable way to know it is an examination and imaging. Dr. Sahu explains the full cost in writing before anything begins.`,
+      lead: `Dental implants start from ${formatRupees(implantFromFee)} per implant. Your own cost depends on the factors below, so you need an examination first. Dr. Sahu then gives you the full cost in writing, before anything begins.`,
       items: [
         { title: "How many teeth", body: "One implant, several, or a full arch." },
-        { title: "Materials", body: "The implant system and the crown you choose." },
-        { title: "Preparation needed", body: "For example, bone grafting if bone density is low." },
-        { title: "Imaging & planning", body: "The scans used to plan the implant's exact position." },
+        { title: "Implant option and crown", body: "The options carry a 5-year, 10-year or lifetime warranty, and crowns come in different materials." },
+        { title: "Bone graft", body: "Needed only when the bone is too thin to hold an implant." },
+        { title: "Treatment needed first", body: "Gum disease, decay or a broken root is dealt with before an implant." },
       ],
     },
-    warrantyHeadline: "Up to Lifetime Warranty* on Dental Implants",
-    warrantySubhead: "We Stand by Our Quality. Always.",
-    warrantyFinePrint:
-      "*5-year, 10-year or lifetime warranty depending on the implant option. Breakage and failure from poor hygiene are not covered.",
-    featureList: [
-      "Fixed, natural-looking replacement teeth",
-      "Planned by a prosthodontist",
-      "Local anaesthesia for comfort during treatment",
-      "Every option and fee explained first",
-      "Follow-up care and regular check-ups",
-    ],
-    whatToExpect: [
-      {
-        title: "Assessment and planning",
-        body: "A clinical exam and imaging to check bone density and plan implant position before any surgery is scheduled.",
-      },
-      {
-        title: "Implant placement",
-        body: "The titanium post is placed under local anaesthesia. Healing time before the crown stage varies by patient and site.",
-      },
-      {
-        title: "Crown fitting",
-        body: "Once the implant has integrated with the bone, a custom crown is fitted and adjusted for bite and appearance.",
-      },
-    ],
+    whatToExpect: [],
+    timeline: {
+      heading: "How long does an implant take?",
+      lead: "Usually several months from start to finish. You come in for about four visits, and the bone heals in between.",
+      steps: [
+        { when: "Visit 1", title: "Examination and plan", body: "Dr. Sahu checks your gums and bone, with an X-ray or scan if it is needed. You get the plan and its full cost in writing." },
+        { when: "Visit 2", title: "The implant goes in", body: "The area is numbed and the titanium post is placed in the bone." },
+        { when: "3 to 4 months", title: "Healing at home", body: "The bone joins with the implant. If the gap shows, ask about a temporary tooth for this time.", wait: true },
+        { when: "Visit 3", title: "Impressions for the crown", body: "Moulds are taken so that the crown matches your bite and the teeth beside it." },
+        { when: "7 to 14 days", title: "Your crown is made", body: "Nothing for you to do.", wait: true },
+        { when: "Visit 4", title: "The crown is fitted", body: "The crown goes on, and your bite is checked." },
+        { when: "Every 6 months", title: "Check-ups", body: "The implant and the gum around it are looked at. These visits also keep your warranty valid.", wait: true },
+      ],
+      note: "A bone graft first usually adds 4 to 6 months, and more visits. Your own plan is written down before you start.",
+    },
     faqs: [
       {
         question: "How much does a dental implant cost in Ludhiana?",
@@ -176,7 +168,7 @@ export const services: Service[] = [
       {
         question: "Is getting a dental implant painful?",
         answer:
-          "The placement procedure is done under local anaesthesia. Most patients describe the recovery as similar to a tooth extraction, managed with routine aftercare.",
+          "The area is numbed first, so you should feel pressure, not pain. Expect some soreness and swelling for a few days afterwards. Dr. Sahu tells you what to take for it and what to eat.",
       },
       {
         question: "Who can have dental implants?",
@@ -189,7 +181,7 @@ export const services: Service[] = [
           "Yes. Depending on the implant option you choose, your implant carries a 5-year, 10-year or lifetime warranty against implant failure. Breakage, and failure caused by poor oral hygiene, are not covered. Your warranty is written on your treatment plan.",
       },
     ],
-    sources: ["ohfImplants", "ccImplants"],
+    sources: ["ohfImplants", "ccImplants", "ccBoneGraft"],
   },
   {
     slug: "root-canal-treatment",
@@ -201,67 +193,29 @@ export const services: Service[] = [
       "Root canal treatment in Ludhiana with Dr. Arvind Sahu, MDS. Not every toothache needs one: how to tell, how many visits it takes and what decides the cost.",
     intro:
       "Root canal treatment removes the infected or inflamed pulp from inside a tooth, then cleans and seals the space. It stops the pain and keeps your own tooth in place. But not every toothache means you need one.",
-    reasonsHeading: "Tooth pain can happen due to many reasons",
+    reasonsHeading: "What else can make a tooth hurt?",
     reasons: [
-      {
-        label: "Cavities",
-        description: "Early decay causes pain. Filling can solve the problem.",
-      },
-      {
-        label: "Gum Problems",
-        description:
-          "Swollen or infected gums can cause pain. Treat the gums, not the nerve.",
-      },
-      {
-        label: "Sensitive Teeth",
-        description:
-          "Hot, cold, sweet or acidic foods can cause temporary pain. It's not always the nerve.",
-      },
-      {
-        label: "Teeth Grinding",
-        description:
-          "Clenching or grinding can cause pain in teeth and jaw.",
-      },
-      {
-        label: "Cracked Tooth",
-        description: "Small cracks can cause pain. Not every crack means RCT.",
-      },
-      {
-        label: "Other Causes",
-        description:
-          "Sinus issues, referred pain, or wisdom teeth can also cause tooth pain.",
-      },
+      { label: "A cavity", description: "Decay can sting with sweet, hot or cold food. If it hasn't reached the nerve, a filling is enough." },
+      { label: "A gum problem", description: "Swollen or infected gums can feel like toothache. The gum is treated, not the nerve." },
+      { label: "Sensitive teeth", description: "A short, sharp pain with cold, sweet or sour food. It often comes from worn enamel or a gum that has pulled back." },
+      { label: "Grinding", description: "Clenching or grinding, often during sleep, can make teeth and jaw muscles ache." },
+      { label: "A small crack", description: "A crack can hurt when you bite. Not every cracked tooth needs a root canal." },
+      { label: "Something nearby", description: "A blocked sinus or a wisdom tooth can feel like pain in another tooth." },
     ],
     callout:
-      "RCT is needed only when the nerve is irreversibly inflamed or infected. Unnecessary RCT can weaken the tooth and is not always the answer. Let's treat wisely. Let's save natural teeth.",
-    benefits: [
-      "Strong & long lasting",
-      "Better function & comfort",
-      "Cost effective",
-      "Avoids unnecessary treatment",
-      "Maintains natural smile",
-    ],
-    trustPoints: [
-      "Thorough examination",
-      "The cause of the pain found first",
-      "Your options and their cost explained",
-      "A plan agreed with you before treatment",
-    ],
-    closingLine: "Your Smile, Our Responsibility.",
-    whatToExpect: [
-      {
-        title: "Diagnosis",
-        body: "An exam and X-ray confirm whether the pulp is affected and whether root canal treatment is the appropriate next step.",
-      },
-      {
-        title: "Cleaning and shaping",
-        body: "The infected pulp is removed and the canal is cleaned and shaped, typically under local anaesthesia.",
-      },
-      {
-        title: "Sealing and crown",
-        body: "The cleaned canal is sealed, and a crown is usually recommended afterward to protect the tooth long-term.",
-      },
-    ],
+      "A root canal is needed only when the nerve inside the tooth is infected, or too inflamed to recover. If yours isn't, Dr. Sahu tells you so and suggests something simpler.",
+    whatToExpect: [],
+    timeline: {
+      heading: "What happens, visit by visit",
+      lead: "The root canal itself takes one or two visits. A back tooth usually needs a crown afterwards.",
+      steps: [
+        { when: "Visit 1", title: "Finding the cause", body: "Dr. Sahu examines the tooth, with an X-ray, and tells you whether the nerve is affected. You get the cost in writing." },
+        { when: "Same or next visit", title: "Cleaning inside the tooth", body: "The tooth is numbed. The infected pulp is taken out, and the canals are cleaned and shaped." },
+        { when: "7 to 10 days", title: "Medicine, if there is an abscess", body: "Medicine stays inside the tooth until the infection settles. Without an abscess, this wait is often not needed.", wait: true },
+        { when: "To finish", title: "Sealing the tooth", body: "The canals are filled and sealed, and the tooth is closed with a filling." },
+        { when: "10 to 14 days later", title: "The crown", body: "For most back teeth, a crown is placed to protect the tooth from cracking." },
+      ],
+    },
     faqs: [
       {
         question: "Does every tooth pain mean I need a root canal?",
@@ -275,7 +229,7 @@ export const services: Service[] = [
       {
         question: "Does a root canal hurt?",
         answer:
-          "The procedure itself is done under local anaesthesia, so patients typically feel pressure rather than pain during treatment. Some soreness afterward is normal and manageable.",
+          "The tooth is numbed first, so you should feel pressure, not pain. It can be sore to bite on for a few days afterwards.",
       },
       {
         question: "How many visits does root canal treatment take?",
@@ -285,7 +239,7 @@ export const services: Service[] = [
       {
         question: "Will I need a crown after a root canal?",
         answer:
-          "Usually, for a back tooth. A tooth is more brittle after a root canal and can crack when you chew, so a crown is placed about 10 to 14 days later to protect it.",
+          "Usually, for a back tooth. Back teeth take heavy chewing, and by the time a tooth needs a root canal it has often lost a lot of its structure. A crown, placed about 10 to 14 days later, keeps it from cracking.",
       },
       {
         question: "What happens if I don't have the root canal?",
@@ -305,7 +259,7 @@ export const services: Service[] = [
       ],
       footnote: "Every quote is given in writing after an examination, before treatment starts.",
     },
-    sources: ["nhsRootCanal", "aaeRootCanal", "nhsAbscess"],
+    sources: ["nhsRootCanal", "adaRootCanals", "cochraneRootCanal", "nhsAbscess"],
   },
   {
     slug: "tooth-fillings",
@@ -474,7 +428,7 @@ export const services: Service[] = [
         answer: `Call ${business.telephoneShort} if the bleeding doesn't stop, if pain or swelling gets worse instead of better, or if you have a fever, pus or a bad taste in your mouth. If you have trouble breathing or swallowing, go to a hospital emergency department.`,
       },
     ],
-    sources: ["ccExtraction", "nhsWisdom"],
+    sources: ["ccExtraction", "nhsWisdom", "ccPericoronitis"],
   },
   {
     slug: "teeth-cleaning",
@@ -583,7 +537,6 @@ export const services: Service[] = [
       ],
       note: "Cavities and gum disease are treated first. If you grind your teeth, tell Dr. Sahu, because grinding can chip or loosen a veneer.",
     },
-    closingLine: "Stronger. Natural. Beautiful. Smile with Confidence!",
     whatToExpect: [
       {
         title: "Consultation and planning",
@@ -641,7 +594,7 @@ export const services: Service[] = [
           "A veneer covers only the front and suits a sound tooth that you want to look different. A crown covers the whole tooth and suits one that is weak or badly damaged.",
       },
     ],
-    sources: ["ccVeneers", "ccCrowns"],
+    sources: ["ccVeneers", "ccBonding", "ohfVeneers"],
   },
   {
     slug: "crowns",
@@ -668,7 +621,7 @@ export const services: Service[] = [
       columns: ["Compare", "Zirconia crown", "PFM crown"],
       rows: [
         {
-          label: "Composition",
+          label: "Made of",
           values: ["Metal-free", "Metal base with porcelain"],
         },
         {
@@ -679,7 +632,7 @@ export const services: Service[] = [
           ],
         },
         {
-          label: "Aesthetics",
+          label: "Looks",
           values: [
             "Lets light through, much like a real tooth",
             "Tooth-coloured porcelain on the outside",
@@ -708,23 +661,20 @@ export const services: Service[] = [
           values: [`From ${zirconia} per tooth*`, `From ${pfm} per tooth*`],
         },
       ],
-      footnote: "*Final treatment cost may vary depending on clinical requirements.",
+      footnote: "*The final cost depends on what the tooth needs.",
     },
-    closingLine: "Stronger. Natural. Beautiful. Smile with Confidence!",
-    whatToExpect: [
-      {
-        title: "Assessment",
-        body: "Dr. Sahu examines the tooth to confirm a crown is the right restoration and checks for any underlying issues first.",
-      },
-      {
-        title: "Preparation and impression",
-        body: "The tooth is shaped to hold the crown, and an impression is taken so the crown can be custom-made to fit.",
-      },
-      {
-        title: "Fitting",
-        body: "The finished crown is checked for fit, bite, and appearance before being permanently cemented in place.",
-      },
-    ],
+    whatToExpect: [],
+    timeline: {
+      heading: "Three visits, two to three weeks",
+      lead: "That is the usual time for one crown on a tooth that is otherwise healthy.",
+      steps: [
+        { when: "Visit 1", title: "Examination", body: "Dr. Sahu checks whether a crown is the right choice, or whether a filling would do. You get the price of each material in writing." },
+        { when: "Visit 2", title: "Shaping and impressions", body: "The tooth is numbed and shaped to make room for the crown. Moulds are taken, and a temporary crown can protect the tooth." },
+        { when: "7 to 14 days", title: "Your crown is made", body: "Eat on the other side while a temporary crown is on.", wait: true },
+        { when: "Visit 3", title: "Fitting", body: "The fit, the bite and the colour are checked with you, and then the crown is cemented in place." },
+      ],
+      note: "A tooth that needs a root canal or a build-up first takes longer.",
+    },
     faqs: [
       {
         question: "Zirconia or PFM: which crown should I choose?",
@@ -733,7 +683,7 @@ export const services: Service[] = [
       },
       {
         question: "How much does a dental crown cost in Ludhiana?",
-        answer: `At RedCity Dental Care, PFM crowns start from ${pfm} and zirconia crowns from ${zirconia} per tooth. A tooth that needs a root canal or a build-up first costs more, and you get the full amount in writing before treatment.`,
+        answer: `At RedCity Dental Care, PFM crowns start from ${pfm} and zirconia crowns from ${zirconia} per tooth. If the tooth needs a root canal or a build-up first, that is priced separately. You get the full amount in writing before treatment.`,
       },
       {
         question: "How many visits does a crown take?",
@@ -828,7 +778,7 @@ export const services: Service[] = [
         answer: `It depends on how much of the gum is treated. At RedCity Dental Care a check-up is ${checkup}, and the treatment is then quoted in writing before it starts.`,
       },
     ],
-    sources: ["nhsGum"],
+    sources: ["ccLaser", "nhsGum"],
   },
   {
     slug: "teeth-whitening",
@@ -906,7 +856,7 @@ export const services: Service[] = [
           "Some darkening comes from inside the tooth, or from an old filling or crown, and no surface product can change that. Finding the cause first saves you from paying for the wrong treatment.",
       },
     ],
-    sources: ["nhsWhitening"],
+    sources: ["nhsWhitening", "adaWhitening", "adaNaturalWhitening"],
   },
   {
     slug: "dentures-bridges",
@@ -994,7 +944,7 @@ export const services: Service[] = [
           "Often many years, if they are kept clean. A bridge depends on the health of the teeth that hold it. A denture can become loose as the gums and bone change shape, so both are looked at during check-ups.",
       },
     ],
-    sources: ["nhsDentures", "ohfDentures", "ccBridges"],
+    sources: ["nhsDentures", "ohfDentureCare", "ccBridges"],
   },
   {
     slug: "full-mouth-rehabilitation",
@@ -1074,7 +1024,7 @@ export const services: Service[] = [
           "No. It is done in planned stages so each step can be checked, and so you can get used to changes in your bite gradually.",
       },
     ],
-    sources: ["ccProsthodontics", "nhsGrinding"],
+    sources: ["ccProsthodontics", "ohfErosion", "ccBruxism"],
   },
   {
     slug: "emergency-dental-care",
@@ -1236,31 +1186,31 @@ export interface MiniService {
 export const moreServices: MiniService[] = [
   {
     name: "Routine Check-ups",
-    body: "A regular examination catches decay, gum problems, and other issues while they're small and simple to treat. We recommend a check-up every six months for most patients.",
+    body: "An examination finds decay, gum problems and worn fillings while they are small and simple to treat. Every six months suits most people.",
   },
   {
     name: "Oral Surgery",
-    body: "Minor oral surgical procedures, including surgical extractions and wisdom-tooth removal, handled with proper planning and post-operative care.",
+    body: "Small surgical procedures in the mouth, such as taking out a root or a wisdom tooth that is stuck under the gum.",
   },
   {
     name: "Dental Bonding",
-    body: "A quick, minimally invasive way to repair small chips, close minor gaps, or reshape a tooth using tooth-coloured composite — often completed in a single visit.",
+    body: "Tooth-coloured material is shaped on the tooth to repair a small chip, close a small gap or change its shape. It is often done in one visit.",
   },
   {
     name: "Teeth Reshaping",
-    body: "Gentle contouring of uneven or slightly rough tooth edges to improve the look of your smile, usually comfortably and often without anaesthesia.",
+    body: "A little enamel is smoothed from an uneven or rough edge. The change is small, and it often needs no numbing.",
   },
   {
     name: "Mouth Guards & Night Guards",
-    body: "Custom-fitted guards protect your teeth during sport, or from the wear and jaw strain caused by night-time clenching and grinding (bruxism).",
+    body: "A guard made to fit your teeth protects them during sport, or from the wear and jaw ache that grinding at night can cause.",
   },
   {
     name: "Digital Dental X-rays",
-    body: "Low-radiation digital X-rays let us see decay, bone levels, and roots that aren't visible in an exam — essential for accurate diagnosis and planning.",
+    body: "An X-ray shows what an examination can't: decay between teeth, the roots, and the bone that holds them.",
   },
   {
     name: "Smile Makeover",
-    body: "A planned combination of treatments — whitening, veneers, crowns, or reshaping — designed together to transform the overall look of your smile.",
+    body: "Several treatments, such as whitening, bonding, veneers or crowns, planned together to change how your smile looks.",
   },
 ];
 

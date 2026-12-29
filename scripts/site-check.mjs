@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Checks every built page before it goes live: SEO basics, broken links,
- * structured data, and the advertising rules in AGENTS.md (praise words,
- * offers, X-ray prices, implant prices, where Dr. Sahu's photo appears).
+ * share cards, structured data, and the advertising rules in AGENTS.md (praise
+ * words, offers, X-ray prices, invented prices, where Dr. Sahu's photo appears).
  *
  *   pnpm --filter @redcity/web build
  *   node scripts/site-check.mjs            # ERRORS fail the check; NOTES need a human look
@@ -86,6 +86,7 @@ for (const file of walk(OUT)) {
     alternates: links
       .filter((l) => attr(l, "rel") === "alternate" && attr(l, "hreflang"))
       .map((l) => ({ lang: attr(l, "hreflang"), href: attr(l, "href") })),
+    ogImage: meta("property", "og:image") ? attr(meta("property", "og:image"), "content") : undefined,
     h1: (html.match(/<h1\b/gi) ?? []).length,
     ids: new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => decode(m[1]))),
     jsonLd: [...html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]),
@@ -120,6 +121,10 @@ for (const p of indexable) {
   if (!p.title) error(p.route, "no <title>");
   if (!p.description) error(p.route, "no meta description");
   if (p.h1 !== 1) error(p.route, `${p.h1} <h1> headings (should be 1)`);
+  // The picture WhatsApp and Facebook show. A missing file means a blank preview.
+  const card = toRoute(p.ogImage)?.path;
+  if (!card) error(p.route, "no share image (og:image)");
+  else if (!existsSync(join(PUBLIC, card))) error(p.route, `share image doesn't exist: ${card} (run node scripts/og-cards.mjs)`);
   const want = p.route === "/" ? [`${SITE}/`, SITE] : [`${SITE}${p.route}`];
   if (!want.includes(p.canonical)) error(p.route, `canonical is ${p.canonical ?? "missing"}`);
   if (p.title.length > (/^\/(pa|hi)(\/|$)/.test(p.route) ? 78 : 65)) note(p.route, `title is ${p.title.length} characters: "${p.title}"`);
@@ -247,6 +252,37 @@ for (const p of pages.values()) {
   // Dr. Sahu's portrait: only the home page and /about.
   const portrait = /dr-arvind-sahu\.(jpe?g|webp|png|avif)|%2Fdr-arvind-sahu/i.test(p.html.replace(/<script[\s\S]*?<\/script>/gi, ""));
   if (portrait && !["/", "/about"].includes(p.route)) error(p.route, "Dr. Sahu's portrait is shown here (only / and /about may use it)");
+}
+
+/* ---------- prices ---------- */
+
+// Every rupee amount has to be one of the clinic's own, from lib/pricing.ts.
+// The prices pages are left out: their calculator shows sums.
+const priceFile = readFileSync(join(ROOT, "apps/web/src/lib/pricing.ts"), "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
+const ownPrices = new Set([...priceFile.matchAll(/\b\d{3,6}\b/g)].map((m) => Number(m[0])));
+const strangePrices = (route, text) => {
+  for (const m of text.matchAll(/(?:₹|\bRs\.?|\brupees)\s?([\d,]+)/gi)) {
+    if (!ownPrices.has(Number(m[1].replace(/,/g, "")))) error(route, `price not in lib/pricing.ts: …${around(text, m.index, m[0].length)}…`);
+  }
+};
+for (const p of pages.values()) if (!p.route.endsWith("/cost-and-payment")) strangePrices(p.route, p.text);
+
+/* ---------- text files for AI assistants ---------- */
+
+for (const name of ["llms.txt", "llms-full.txt"]) {
+  const file = join(OUT, `${name}.body`);
+  if (!existsSync(file)) {
+    error(`/${name}`, "not built");
+    continue;
+  }
+  const text = readFileSync(file, "utf8");
+  strangePrices(`/${name}`, text);
+  for (const m of text.matchAll(/https:\/\/www\.redcitydental\.com[^\s),]*/g)) {
+    const t = toRoute(m[0]);
+    const target = pages.get(t.path);
+    if (!target && !isFile(t.path)) error(`/${name}`, `broken link ${m[0]}`);
+    else if (t.hash && target && !target.ids.has(t.hash)) error(`/${name}`, `link to missing section ${m[0]}`);
+  }
 }
 
 /* ---------- report ---------- */

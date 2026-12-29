@@ -119,7 +119,7 @@ function citations(sources: Source[] = []) {
 
 export function buildServiceSchemaGraph(service: Service) {
   // How the procedure is done, from the page's own steps (for answer engines).
-  const howSteps = service.whatToExpect?.length ? service.whatToExpect : (service.parts?.items ?? []);
+  const howSteps = service.timeline?.steps ?? (service.whatToExpect.length ? service.whatToExpect : (service.parts?.items ?? []));
   return {
     "@context": "https://schema.org",
     "@graph": [

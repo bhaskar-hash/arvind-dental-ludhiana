@@ -63,7 +63,7 @@ const COST_FAQS = [
   {
     question: "Is a cheaper option always worse?",
     answer:
-      "Not necessarily. A PFM crown, for example, is a good, strong choice for back teeth. Dr. Sahu tells you honestly where paying more makes a difference and where it doesn't.",
+      "Not necessarily. A PFM crown, for example, is a good, strong choice for back teeth. Dr. Sahu tells you where paying more makes a difference and where it doesn't.",
   },
   {
     question: "Can I pay in stages?",
@@ -78,7 +78,7 @@ const COST_FAQS = [
   {
     question: "Will insurance pay for my dental treatment?",
     answer:
-      "Health insurance in India generally doesn't cover dental treatment, so you'll usually pay for it yourself. That's why we give you a clear estimate first, let you pay for bigger treatment in stages, and offer memberships that lower the cost of routine care.",
+      "Often not. Health insurance in India commonly leaves out routine dental care, and may pay only when an accident or illness needs treatment in hospital. Read the dental section of your policy, or ask your insurer. Before treatment you get a written estimate, and longer treatment can be paid for in stages.",
   },
 ];
 
