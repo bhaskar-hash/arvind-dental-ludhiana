@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <main>
-      <JsonLd data={{ "@context": "https://schema.org", ...buildDentistSchema() }} />
+      <JsonLd data={{ "@context": "https://schema.org", ...buildDentistSchema({ portrait: true }) }} />
 
       {/* Hero */}
       <section className="overflow-hidden bg-brand-warm pb-16 md:pb-24 pt-20">

@@ -14,6 +14,7 @@ import { ServiceIcon } from "@/components/ServiceIcon";
 import { blogPosts } from "@/lib/blog";
 import { business, photoReviewUrl } from "@/lib/business";
 import { doctor } from "@/lib/doctor";
+import { reviewedOn } from "@/lib/doctor-review";
 import { serviceFacts } from "@/lib/service-facts";
 import { isLocalizedPath, languageAlternates } from "@/lib/i18n";
 import { LanguageLinks } from "@/components/LanguageLinks";
@@ -21,7 +22,7 @@ import { pricingApproved } from "@/lib/pricing";
 import { buildServiceSchemaGraph } from "@/lib/schema";
 import { getServiceBySlug, relatedServices, services } from "@/lib/services";
 import { btn, container, eyebrow, h2 } from "@/lib/styles";
-import { ogImagesFor, pageTitle } from "@/lib/seo";
+import { ogCard, pageTitle } from "@/lib/seo";
 
 export function generateStaticParams() {
   return services.map((s) => ({ slug: s.slug }));
@@ -43,7 +44,7 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
       description: service.metaDescription,
       url: `${business.siteUrl}/services/${service.slug}`,
       type: "website",
-      images: ogImagesFor(),
+      images: ogCard(`service-${service.slug}`, `${service.shortName} at RedCity Dental Care, Ludhiana`),
     },
   };
 }
@@ -59,6 +60,7 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
 
   const isImplant = service.slug === "dental-implants";
   const svcPath = `/services/${service.slug}`;
+  const reviewed = reviewedOn(svcPath);
   const relatedPosts = blogPosts.filter((p) => p.relatedService === service.slug);
   const heroImage = treatmentHero(service.slug);
   const related = (relatedServices[service.slug] ?? [])
@@ -107,12 +109,21 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
             </h1>
             <p className="hero-in hero-in-3 mt-5 max-w-[580px] font-body text-[19px] text-brand-muted">{service.intro}</p>
             <p className="hero-in hero-in-3 mt-4 font-body text-sm text-brand-muted">
-              Written and reviewed by{" "}
+              {reviewed ? "Reviewed" : "Treatment"} by{" "}
               <Link href="/about" className="font-semibold text-brand-ink underline-offset-2 hover:underline">
                 {doctor.name}
               </Link>
               , {doctor.credentials}
               {doctor.registration ? ` · ${doctor.registration}` : ""}
+              {reviewed ? (
+                <>
+                  {" "}
+                  on{" "}
+                  <time dateTime={reviewed}>
+                    {new Date(reviewed).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}
+                  </time>
+                </>
+              ) : null}
             </p>
             {isLocalizedPath(svcPath) ? <LanguageLinks path={svcPath} className="hero-in hero-in-3 mt-2" /> : null}
             {service.priceLine ? (

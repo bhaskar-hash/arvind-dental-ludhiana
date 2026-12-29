@@ -7,14 +7,15 @@ import { PhotoReviewCta } from "@/components/Sections";
 import { articleCover } from "@/lib/illustrations";
 import { JsonLd } from "@/components/JsonLd";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { ARTICLES_UPDATED, blogPosts, getBlogPostBySlug } from "@/lib/blog";
+import { blogPosts, getBlogPostBySlug } from "@/lib/blog";
 import { getServiceBySlug } from "@/lib/services";
 import { buildBlogPostSchemaGraph } from "@/lib/schema";
 import { business } from "@/lib/business";
 import { routineFees } from "@/lib/pricing";
 import { doctor } from "@/lib/doctor";
 import { ogImagesFor, pageTitle } from "@/lib/seo";
-import { articleSources, publishedDate, readingMinutes, relatedArticles } from "@/lib/article-meta";
+import { articleByline, articleSources, publishedDate, readingMinutes, relatedArticles, updatedDate } from "@/lib/article-meta";
+import { reviewedOn } from "@/lib/doctor-review";
 import { slugify } from "@/lib/treatment-menu";
 
 export function generateStaticParams() {
@@ -38,7 +39,7 @@ export function generateMetadata({
       url: `${business.siteUrl}/blog/${post.slug}`,
       type: "article",
       publishedTime: publishedDate(post),
-      modifiedTime: ARTICLES_UPDATED,
+      modifiedTime: updatedDate(post),
       authors: [`${business.siteUrl}/about`],
       // The article's own cover, so a link shared on WhatsApp shows its picture.
       images: ogImagesFor(articleCover(post.slug)),
@@ -198,6 +199,9 @@ export default function BlogPostPage({
   const related = relatedArticles(post, blogPosts);
   const url = `${business.siteUrl}/blog/${post.slug}`;
   const published = publishedDate(post);
+  const updated = updatedDate(post);
+  const byClinic = articleByline(post) === "clinic";
+  const reviewed = reviewedOn(`/blog/${post.slug}`);
 
   // Stable anchor ids for the contents list ("In this article").
   const seen = new Set<string>();
@@ -241,15 +245,28 @@ export default function BlogPostPage({
           {post.title}
         </h1>
         <p className="mt-4 font-body text-sm leading-relaxed text-brand-muted">
-          By{" "}
-          <Link href="/about" className="font-semibold text-brand-ink underline-offset-2 hover:underline">
-            {doctor.name}
-          </Link>
-          , {doctor.credentials}
-          {doctor.registration ? ` · ${doctor.registration}` : ""}
+          {byClinic ? (
+            <>
+              By <span className="font-semibold text-brand-ink">{business.name}</span>
+            </>
+          ) : (
+            <>
+              By{" "}
+              <Link href="/about" className="font-semibold text-brand-ink underline-offset-2 hover:underline">
+                {doctor.name}
+              </Link>
+              , {doctor.credentials}
+              {doctor.registration ? ` · ${doctor.registration}` : ""}
+            </>
+          )}
           <br />
-          Updated <time dateTime={ARTICLES_UPDATED}>{longDate(ARTICLES_UPDATED)}</time>
-          {published !== ARTICLES_UPDATED ? (
+          {reviewed ? (
+            <>
+              Reviewed by {doctor.name} on <time dateTime={reviewed}>{longDate(reviewed)}</time> ·{" "}
+            </>
+          ) : null}
+          Updated <time dateTime={updated}>{longDate(updated)}</time>
+          {published !== updated ? (
             <>
               {" "}
               · first published <time dateTime={published}>{longDate(published)}</time>
@@ -319,9 +336,11 @@ export default function BlogPostPage({
           <p className="font-headline text-lg font-bold text-brand-ink">About this article</p>
           <p className="mt-2 font-body text-[15px] leading-relaxed text-brand-muted">
             Written for patients, as general information. It is not a diagnosis or a treatment plan, and your own
-            dentist will advise on your teeth after an examination. Author: {doctor.name}, {doctor.credentials}
-            {doctor.registration ? ` · ${doctor.registration}` : ""}. Last updated{" "}
-            <time dateTime={ARTICLES_UPDATED}>{longDate(ARTICLES_UPDATED)}</time>.
+            dentist will advise on your teeth after an examination.{" "}
+            {byClinic
+              ? `Published by ${business.name}.`
+              : `Author: ${doctor.name}, ${doctor.credentials}${doctor.registration ? ` · ${doctor.registration}` : ""}.`}{" "}
+            Last updated <time dateTime={updated}>{longDate(updated)}</time>.
           </p>
           <p className="mt-3 font-body text-[15px] leading-relaxed text-brand-muted">
             {business.name}, {business.streetAddress}, {business.addressLocality}. Check-up fee ₹{routineFees.checkup}.{" "}

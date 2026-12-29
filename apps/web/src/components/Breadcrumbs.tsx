@@ -13,7 +13,7 @@ export function Breadcrumbs({
   return (
     <nav aria-label="Breadcrumb" className={`px-6 pt-6 ${width} mx-auto w-full`}>
       <JsonLd data={buildBreadcrumbSchema(items)} />
-      <ol className="flex flex-wrap items-center gap-1.5 font-body text-xs opacity-60">
+      <ol className="flex flex-wrap items-center gap-1.5 text-[13px] text-brand-muted">
         {items.map((item, i) => {
           const isLast = i === items.length - 1;
           return (

@@ -51,6 +51,30 @@ export function publishedDate(post: BlogPost) {
   return articlePublished[post.slug] ?? ARTICLES_UPDATED;
 }
 
+/** Articles whose content changed after ARTICLES_UPDATED, with the date of that change. */
+const articleUpdated: Record<string, string> = {
+  "dental-implant-cost-factors": "2026-12-30",
+  "dental-fluorosis-treatment-punjab": "2026-12-30",
+  "wisdom-tooth-impaction-pain-swelling-ludhiana": "2026-12-30",
+  "bridal-pre-wedding-smile-makeover-timeline": "2026-12-30",
+  "guided-dental-implant-surgery": "2026-12-30",
+};
+
+export function updatedDate(post: BlogPost) {
+  return articleUpdated[post.slug] ?? ARTICLES_UPDATED;
+}
+
+/**
+ * Whose name an article carries. A new article is published under the clinic's
+ * name until Dr. Sahu has read it. After that, take it off this list and add
+ * the date to doctor-review.ts.
+ */
+const CLINIC_BYLINE = new Set<string>([]);
+
+export function articleByline(post: BlogPost): "doctor" | "clinic" {
+  return CLINIC_BYLINE.has(post.slug) ? "clinic" : "doctor";
+}
+
 export interface Source {
   title: string;
   publisher: string;

@@ -32,7 +32,7 @@ export const doctor = {
   },
 
   intro:
-    "Dr. Arvind Sahu is a Prosthodontist and Oral Implantologist dedicated to delivering advanced, personalized dental care with a focus on function, aesthetics, precision, and long-term results.",
+    "Dr. Arvind Sahu is a Prosthodontist and Oral Implantologist dedicated to delivering personalized dental care with a focus on function, aesthetics, precision, and long-term results.",
 
   education: [
     {

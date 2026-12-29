@@ -18,7 +18,8 @@ import {
 import { PAGES, UI } from "@/lib/i18n-content";
 import { formatRupees, implantFromFee, priceGuide, routineFees } from "@/lib/pricing";
 import { buildDentistSchema, buildFaqSchema, buildWebSiteSchema } from "@/lib/schema";
-import { ogImagesFor, pageTitle, PAGES_UPDATED } from "@/lib/seo";
+import { reviewSchema } from "@/lib/doctor-review";
+import { ogCard, pageTitle, pageUpdated } from "@/lib/seo";
 import { btn, container } from "@/lib/styles";
 
 /**
@@ -28,6 +29,12 @@ import { btn, container } from "@/lib/styles";
  * Headings use the Gurmukhi font for Punjabi; Hindi uses the system's
  * Devanagari font.
  */
+
+/** Share card for a translated page: pa-home, hi-location, pa-service-dental-implants, … */
+function localizedCard(lang: Lang, path: LocalizedPath) {
+  const name = path === "/" ? "home" : path.slice(1).replace("services/", "service-").replace("cost-and-payment", "prices");
+  return `${lang}-${name}`;
+}
 
 export function localizedMetadata(lang: Lang, path: LocalizedPath): Metadata {
   const page = PAGES[lang][path];
@@ -42,7 +49,7 @@ export function localizedMetadata(lang: Lang, path: LocalizedPath): Metadata {
       url,
       locale: LANG_INFO[lang].ogLocale,
       type: "website",
-      images: ogImagesFor(),
+      images: ogCard(localizedCard(lang, path)),
     },
   };
 }
@@ -96,8 +103,8 @@ export function LocalizedPage({ lang, path }: { lang: Lang; path: LocalizedPath 
         inLanguage: LANG_INFO[lang].hreflang,
         isPartOf: { "@id": `${business.siteUrl}/#website` },
         publisher: { "@id": `${business.siteUrl}/#dentist` },
-        reviewedBy: { "@id": `${business.siteUrl}/about#doctor` },
-        lastReviewed: PAGES_UPDATED,
+        dateModified: pageUpdated(localizedPath(lang, path)),
+        ...reviewSchema(localizedPath(lang, path)),
         translationOfWork: { "@id": localizedUrl("en", path) },
         ...(page.procedure ? { about: { "@type": "MedicalProcedure", name: page.procedure } } : {}),
       },
@@ -307,7 +314,7 @@ export function LocalizedPage({ lang, path }: { lang: Lang; path: LocalizedPath 
           <div className={`${container} max-w-3xl`}>
             <h2 className={`${head} text-2xl font-bold text-brand-ink`}>{ui.questions}</h2>
             <div className="mt-4">
-              <FaqAccordion faqs={page.faqs} />
+              <FaqAccordion faqs={page.faqs} font={lang === "pa" ? "font-gurmukhi" : "font-body"} />
             </div>
           </div>
         </section>

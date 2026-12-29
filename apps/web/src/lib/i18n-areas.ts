@@ -1,8 +1,8 @@
+import { areaPlan, type AreaPlan } from "./area-plans";
 import { areas, type Area } from "./areas";
 import { business } from "./business";
 import type { Lang } from "./i18n";
 import { UI } from "./i18n-content";
-import { warrantyCheckupMonths } from "./policies";
 import { formatRupees, implantFromFee, priceGuide, routineFees } from "./pricing";
 
 /**
@@ -10,7 +10,8 @@ import { formatRupees, implantFromFee, priceGuide, routineFees } from "./pricing
  * and /<lang>/areas/<town>.
  * Same facts as the English pages (lib/areas.ts); prices, hours and the
  * photo-review sentence come from lib/ so they never drift. When an English
- * town intro or tip changes, change it here too.
+ * town intro or tip changes, change it here too. Each town's own visit plan
+ * and questions are in lib/area-plans.ts, in all three languages.
  */
 
 const ui = UI.pa;
@@ -97,6 +98,8 @@ export interface LocalArea {
   pricesHeading: string;
   stepsEyebrow: string;
   steps: { title: string; body: string }[];
+  /** The town's own visit plan (lib/area-plans.ts). */
+  plan: AreaPlan;
   faqHeading: string;
   faqs: { question: string; answer: string }[];
   photoHeading: string;
@@ -108,6 +111,7 @@ function paArea(slug: string): LocalArea | undefined {
   const t = TOWN_PA[slug];
   if (!area || !t) return undefined;
   const n = area.punjabi;
+  const plan = areaPlan("pa", slug);
   const local = !!area.local;
   return {
     area,
@@ -119,8 +123,8 @@ function paArea(slug: string): LocalArea | undefined {
       ? `ਲੁਧਿਆਣਾ ਵਿੱਚ ਦੰਦਾਂ ਦਾ ਡਾਕਟਰ, ਫ਼ੀਸਾਂ ਪਹਿਲਾਂ ਦੱਸ ਕੇ · ਇਮਪਲਾਂਟ ${implantFrom} ਤੋਂ`
       : `${n} ਦੇ ਮਰੀਜ਼ਾਂ ਲਈ ਦੰਦਾਂ ਦਾ ਡਾਕਟਰ · ਇਮਪਲਾਂਟ ${implantFrom} ਤੋਂ`,
     description: local
-      ? `RedCity Dental Care, ਸਾਊਥ ਮਾਡਲ ਗ੍ਰਾਮ, ਲੁਧਿਆਣਾ: ਜਾਂਚ ${checkup}, ਇਮਪਲਾਂਟ ${implantFrom} ਤੋਂ, ਇਲਾਜ ਤੋਂ ਪਹਿਲਾਂ ਲਿਖਤੀ ਅੰਦਾਜ਼ਾ, ਡਾ. ਅਰਵਿੰਦ ਸਾਹੂ, MDS (Prosthodontics) ਨਾਲ।`
-      : `${n} ਤੋਂ ਦੰਦਾਂ ਦਾ ਇਲਾਜ ਕਰਵਾਉਣਾ ਹੈ? ਲੁਧਿਆਣਾ ਦਾ RedCity ਆਪਣੀਆਂ ਫ਼ੀਸਾਂ ਦੱਸਦਾ ਹੈ (ਜਾਂਚ ${checkup}, ਇਮਪਲਾਂਟ ${implantFrom} ਤੋਂ) ਅਤੇ ਇਲਾਜ ਤੋਂ ਪਹਿਲਾਂ ਲਿਖਤੀ ਅੰਦਾਜ਼ਾ ਦਿੰਦਾ ਹੈ।`,
+      ? `${plan.summary} ਜਾਂਚ ${checkup}, ਕ੍ਰਾਊਨ ${pfm} ਤੋਂ, ਇਮਪਲਾਂਟ ${implantFrom} ਤੋਂ, ਇਲਾਜ ਤੋਂ ਪਹਿਲਾਂ ਲਿਖਤੀ ਅੰਦਾਜ਼ਾ।`
+      : `${plan.summary} ਜਾਂਚ ${checkup}, ਇਮਪਲਾਂਟ ${implantFrom} ਤੋਂ, RedCity Dental, ਲੁਧਿਆਣਾ।`,
     eyebrow: local ? "ਲੁਧਿਆਣਾ" : `${n} ਦੇ ਮਰੀਜ਼ਾਂ ਲਈ`,
     h1: local ? "ਲੁਧਿਆਣਾ ਵਿੱਚ ਦੰਦਾਂ ਦਾ ਡਾਕਟਰ, ਜੋ ਖ਼ਰਚਾ ਪਹਿਲਾਂ ਦੱਸਦਾ ਹੈ" : `${n} ਦੇ ਮਰੀਜ਼ਾਂ ਲਈ ਦੰਦਾਂ ਦਾ ਇਲਾਜ, ਖ਼ਰਚਾ ਪਹਿਲਾਂ ਦੱਸ ਕੇ`,
     directions: local ? "ਰਸਤਾ ਦੇਖੋ" : `${n} ਤੋਂ ਰਸਤਾ ਦੇਖੋ`,
@@ -133,47 +137,28 @@ function paArea(slug: string): LocalArea | undefined {
         title: "ਜਾਂਚ ਅਤੇ ਲਿਖਤੀ ਅੰਦਾਜ਼ਾ",
         body: `ਜਾਂਚ ਦੀ ਫ਼ੀਸ ${checkup} ਹੈ। X-ray ਸਿਰਫ਼ ਲੋੜ ਪੈਣ ਉੱਤੇ ਹੀ ਲਿਆ ਜਾਂਦਾ ਹੈ। ਤੁਹਾਨੂੰ ਤੁਹਾਡੇ ਵਿਕਲਪ ਅਤੇ ਉਹਨਾਂ ਦਾ ਖ਼ਰਚਾ ਲਿਖਤੀ ਰੂਪ ਵਿੱਚ ਮਿਲਦਾ ਹੈ, ਅਤੇ ਤੁਹਾਡੀ ਸਹਿਮਤੀ ਤੋਂ ਬਿਨਾਂ ਕੁਝ ਸ਼ੁਰੂ ਨਹੀਂ ਹੁੰਦਾ।`,
       },
-      {
-        title: "ਯੋਜਨਾ ਅਨੁਸਾਰ ਮੁਲਾਕਾਤਾਂ ਵਿੱਚ ਇਲਾਜ",
-        body: "ਪੁੱਛੋ ਕਿ ਤੁਹਾਡੇ ਇਲਾਜ ਲਈ ਕਿੰਨੀਆਂ ਮੁਲਾਕਾਤਾਂ ਲੱਗਣਗੀਆਂ ਅਤੇ ਉਹਨਾਂ ਵਿੱਚ ਕਿੰਨਾ ਫ਼ਰਕ ਹੋਵੇਗਾ। ਇਮਪਲਾਂਟ ਅਤੇ ਪੂਰੇ ਮੂੰਹ ਦੇ ਇਲਾਜ ਵਿੱਚ ਕਈ ਮੁਲਾਕਾਤਾਂ ਲੱਗਦੀਆਂ ਹਨ, ਵਿਚਕਾਰ ਠੀਕ ਹੋਣ ਦਾ ਸਮਾਂ ਹੁੰਦਾ ਹੈ, ਇਸ ਲਈ ਗੇੜਿਆਂ ਦੀ ਯੋਜਨਾ ਪਹਿਲਾਂ ਬਣਾ ਲਓ।",
-      },
     ],
+    plan,
     faqHeading: local ? "ਲੁਧਿਆਣਾ ਦੇ ਮਰੀਜ਼ਾਂ ਦੇ ਸਵਾਲ" : `${n} ਦੇ ਮਰੀਜ਼ਾਂ ਦੇ ਸਵਾਲ`,
     faqs: [
       local
         ? {
             question: "ਲੁਧਿਆਣਾ ਵਿੱਚ RedCity Dental Care ਕਿੱਥੇ ਹੈ?",
-            answer: `${ui.whereValue}। ਸਮਾਂ: ${ui.hoursValue}। ਇਸ ਪੰਨੇ ਉੱਤੇ ਦਿੱਤਾ Google Maps ਲਿੰਕ ਤੁਹਾਡੀ ਥਾਂ ਤੋਂ ਰਸਤਾ ਦਿਖਾਉਂਦਾ ਹੈ।`,
+            answer: `${ui.whereValue}। ਇਸ ਪੰਨੇ ਉੱਤੇ ਦਿੱਤਾ Google Maps ਲਿੰਕ ਤੁਹਾਡੀ ਥਾਂ ਤੋਂ ਰਸਤਾ ਦਿਖਾਉਂਦਾ ਹੈ।`,
           }
         : {
             question: `ਕੀ ${n} ਵਿੱਚ RedCity ਦਾ ਕੋਈ ਕਲੀਨਿਕ ਹੈ?`,
             answer: `ਨਹੀਂ। RedCity ਦਾ ਇੱਕੋ ਕਲੀਨਿਕ ਹੈ: ${ui.whereValue}। ${n} ਤੋਂ ਇਲਾਜ ਲਈ ਲੁਧਿਆਣਾ ਵਾਲੇ ਕਲੀਨਿਕ ਆਉਣਾ ਹੁੰਦਾ ਹੈ; ਇਸ ਪੰਨੇ ਉੱਤੇ ਦਿੱਤਾ Google Maps ਲਿੰਕ ${n} ਤੋਂ ਰਸਤਾ ਦਿਖਾਉਂਦਾ ਹੈ।`,
           },
+      ...plan.faqs,
       {
         question: local ? "ਲੁਧਿਆਣਾ ਵਿੱਚ ਡੈਂਟਲ ਇਮਪਲਾਂਟ ਦਾ ਕਿੰਨਾ ਖ਼ਰਚਾ ਹੈ?" : `${n} ਦੇ ਮਰੀਜ਼ ਲਈ ਡੈਂਟਲ ਇਮਪਲਾਂਟ ਦਾ ਕਿੰਨਾ ਖ਼ਰਚਾ ਹੈ?`,
         answer: `RedCity ਵਿੱਚ ਡੈਂਟਲ ਇਮਪਲਾਂਟ ${implantFrom} ਪ੍ਰਤੀ ਇਮਪਲਾਂਟ ਤੋਂ ਸ਼ੁਰੂ ਹੁੰਦੇ ਹਨ। ਤੁਸੀਂ ਕਿਤੇ ਵੀ ਰਹਿੰਦੇ ਹੋ, ਫ਼ੀਸ ਇੱਕੋ ਹੈ। ਕੁੱਲ ਖ਼ਰਚਾ ਇਮਪਲਾਂਟਾਂ ਦੀ ਗਿਣਤੀ, ਇਮਪਲਾਂਟ ਦੀ ਕਿਸਮ ਅਤੇ ਹੱਡੀ ਲਗਾਉਣ (bone grafting) ਦੀ ਲੋੜ ਉੱਤੇ ਨਿਰਭਰ ਕਰਦਾ ਹੈ, ਅਤੇ ਜਾਂਚ ਤੋਂ ਬਾਅਦ, ਇਲਾਜ ਤੋਂ ਪਹਿਲਾਂ, ਲਿਖਤੀ ਰੂਪ ਵਿੱਚ ਮਿਲਦਾ ਹੈ।`,
       },
       {
-        question: "ਜਾਂਚ ਦੀ ਫ਼ੀਸ ਕਿੰਨੀ ਹੈ?",
-        answer: `ਡਾ. ਅਰਵਿੰਦ ਸਾਹੂ ਨਾਲ ਜਾਂਚ ਦੀ ਫ਼ੀਸ ${checkup} ਹੈ। ਉਹ ਤੁਹਾਡੇ ਦੰਦ ਦੇਖਦੇ ਹਨ, ਦੱਸਦੇ ਹਨ ਕਿ ਕੀ ਕਰਨ ਦੀ ਲੋੜ ਹੈ (ਜੇ ਕੋਈ ਹੈ), ਅਤੇ ਹਰ ਵਿਕਲਪ ਦਾ ਖ਼ਰਚਾ ਦੱਸਦੇ ਹਨ।`,
-      },
-      ...(pfm && zirconia
-        ? [
-            {
-              question: "ਕ੍ਰਾਊਨ (ਕੈਪ) ਦਾ ਕਿੰਨਾ ਖ਼ਰਚਾ ਹੈ?",
-              answer: `PFM ਕ੍ਰਾਊਨ ${pfm} ਪ੍ਰਤੀ ਦੰਦ ਤੋਂ, ਅਤੇ ਜ਼ਿਰਕੋਨੀਆ ਕ੍ਰਾਊਨ ${zirconia} ਪ੍ਰਤੀ ਦੰਦ ਤੋਂ ਸ਼ੁਰੂ ਹੁੰਦੇ ਹਨ।`,
-            },
-          ]
-        : []),
-      {
         question: local ? "ਕੀ ਬੁੱਕ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਡਾ. ਸਾਹੂ ਮੇਰੇ ਦੰਦ ਦੇਖ ਸਕਦੇ ਹਨ?" : `ਕੀ ${n} ਤੋਂ ਆਉਣ ਤੋਂ ਪਹਿਲਾਂ ਡਾ. ਸਾਹੂ ਮੇਰੇ ਦੰਦ ਦੇਖ ਸਕਦੇ ਹਨ?`,
         answer: `ਹਾਂ। WhatsApp ਉੱਤੇ 3 ਸਾਫ਼ ਫ਼ੋਟੋਆਂ ਭੇਜੋ (ਸਾਹਮਣੇ ਤੋਂ ਮੁਸਕਾਨ, ਉੱਪਰਲੇ ਦੰਦ, ਹੇਠਲੇ ਦੰਦ)। ${ui.photoText} ਇਲਾਜ ਦੀ ਸਲਾਹ ਕਲੀਨਿਕ ਵਿੱਚ ਜਾਂਚ ਤੋਂ ਬਾਅਦ ਹੀ ਦਿੱਤੀ ਜਾਂਦੀ ਹੈ।`,
       },
-      {
-        question: "ਜੇ ਮੈਂ ਲੁਧਿਆਣਾ ਤੋਂ ਬਾਹਰ ਰਹਿੰਦਾ ਹਾਂ, ਤਾਂ ਕੀ ਇਮਪਲਾਂਟ ਦੀ ਵਾਰੰਟੀ ਲਾਗੂ ਹੈ?",
-        answer: `ਹਾਂ। ਚੁਣੇ ਗਏ ਇਮਪਲਾਂਟ ਮੁਤਾਬਕ 5 ਸਾਲ, 10 ਸਾਲ ਜਾਂ ਉਮਰ ਭਰ ਦੀ ਵਾਰੰਟੀ ਹੁੰਦੀ ਹੈ। ਇਸਨੂੰ ਜਾਰੀ ਰੱਖਣ ਲਈ ਹਰ ${warrantyCheckupMonths} ਮਹੀਨੇ ਕਲੀਨਿਕ ਵਿੱਚ ਜਾਂਚ ਜ਼ਰੂਰੀ ਹੈ, ਇਸ ਲਈ ਉਹਨਾਂ ਗੇੜਿਆਂ ਦੀ ਵੀ ਯੋਜਨਾ ਬਣਾਓ।`,
-      },
-      { question: "ਕਲੀਨਿਕ ਵਿੱਚ ਕਿਹੜੀਆਂ ਭਾਸ਼ਾਵਾਂ ਵਿੱਚ ਗੱਲ ਹੋ ਸਕਦੀ ਹੈ?", answer: `${ui.languagesValue}।` },
     ],
     photoHeading: local ? ui.photoHeading : `${n} ਵਿੱਚ ਹੋ? ਆਉਣ ਤੋਂ ਪਹਿਲਾਂ ਫ਼ੋਟੋਆਂ ਭੇਜੋ।`,
     whatsappMessage: local
@@ -188,14 +173,17 @@ const PA_AREAS_UI = {
   areas: "ਇਲਾਕੇ",
   sendPhotos: "ਪਹਿਲਾਂ ਫ਼ੋਟੋਆਂ ਭੇਜੋ",
   clinic: "ਕਲੀਨਿਕ",
-  checkupLabel: "ਜਾਂਚ",
-  implantsLabel: "ਇਮਪਲਾਂਟ, ਤੋਂ",
+  tiles: [
+    { label: "ਜਾਂਚ", price: checkup, unit: "ਪ੍ਰਤੀ ਵਿਅਕਤੀ" },
+    { label: "ਕ੍ਰਾਊਨ (ਕੈਪ)", price: pfm, unit: `${ui.fees.from}, ${ui.fees.perTooth}` },
+    { label: "ਇਮਪਲਾਂਟ", price: implantFrom, unit: `${ui.fees.from}, ${ui.fees.perImplant}` },
+  ],
   call: `ਕਾਲ ਕਰੋ ${phone}`,
   pricesEyebrow: "ਫ਼ੀਸਾਂ",
   pricesText:
     "ਇਹ ਕਲੀਨਿਕ ਦੀਆਂ ਦੱਸੀਆਂ ਫ਼ੀਸਾਂ ਹਨ। ਜਿੱਥੇ ਖ਼ਰਚਾ ਤੁਹਾਡੇ ਦੰਦਾਂ ਉੱਤੇ ਨਿਰਭਰ ਕਰਦਾ ਹੈ, ਉੱਥੇ ਜਾਂਚ ਤੋਂ ਬਾਅਦ, ਇਲਾਜ ਸ਼ੁਰੂ ਹੋਣ ਤੋਂ ਪਹਿਲਾਂ, ਲਿਖਤੀ ਰੂਪ ਵਿੱਚ ਦੱਸਿਆ ਜਾਂਦਾ ਹੈ।",
   fullPriceList: "ਪੂਰੀ ਫ਼ੀਸ ਸੂਚੀ ਅਤੇ ਭੁਗਤਾਨ",
-  stepsHeading: "ਚਾਰ ਕਦਮ, ਇਲਾਜ ਤੋਂ ਪਹਿਲਾਂ ਖ਼ਰਚਾ ਸਾਫ਼",
+  stepsHeading: "ਤਿੰਨ ਕਦਮ, ਇਲਾਜ ਤੋਂ ਪਹਿਲਾਂ ਖ਼ਰਚਾ ਸਾਫ਼",
   tip: "ਸੁਝਾਅ:",
   treatmentsEyebrow: "ਇਲਾਜ",
   treatmentsHeading: "ਪ੍ਰੋਸਥੋਡੌਂਟਿਸਟ ਨਾਲ ਇਲਾਜ",
@@ -314,6 +302,7 @@ function hiArea(slug: string): LocalArea | undefined {
   const t = TOWN_HI[slug];
   if (!area || !t) return undefined;
   const n = area.hindi;
+  const plan = areaPlan("hi", slug);
   const local = !!area.local;
   return {
     area,
@@ -325,8 +314,8 @@ function hiArea(slug: string): LocalArea | undefined {
       ? `लुधियाना में दाँतों के डॉक्टर, फ़ीस पहले बताकर · इम्प्लांट ${implantFrom} से`
       : `${n} के मरीज़ों के लिए दाँतों के डॉक्टर · इम्प्लांट ${implantFrom} से`,
     description: local
-      ? `RedCity Dental Care, साउथ मॉडल ग्राम, लुधियाना: जाँच ${checkup}, इम्प्लांट ${implantFrom} से, इलाज से पहले लिखित अनुमान, डॉ. अरविंद साहू, MDS (Prosthodontics) के साथ।`
-      : `${n} से दाँतों का इलाज करवाना है? लुधियाना का RedCity अपनी फ़ीस बताता है (जाँच ${checkup}, इम्प्लांट ${implantFrom} से) और इलाज से पहले लिखित अनुमान देता है।`,
+      ? `${plan.summary} जाँच ${checkup}, क्राउन ${pfm} से, इम्प्लांट ${implantFrom} से, इलाज से पहले लिखित अनुमान।`
+      : `${plan.summary} जाँच ${checkup}, इम्प्लांट ${implantFrom} से, RedCity Dental, लुधियाना।`,
     eyebrow: local ? "लुधियाना" : `${n} के मरीज़ों के लिए`,
     h1: local ? "लुधियाना में दाँतों के डॉक्टर, जो ख़र्च पहले बताते हैं" : `${n} के मरीज़ों के लिए दाँतों का इलाज, ख़र्च पहले बताकर`,
     directions: local ? "रास्ता देखें" : `${n} से रास्ता देखें`,
@@ -339,47 +328,28 @@ function hiArea(slug: string): LocalArea | undefined {
         title: "जाँच और लिखित अनुमान",
         body: `जाँच की फ़ीस ${checkup} है। X-ray सिर्फ़ ज़रूरत पड़ने पर ही लिया जाता है। आपको आपके विकल्प और उनका ख़र्च लिखित में मिलता है, और आपकी सहमति के बिना कुछ शुरू नहीं होता।`,
       },
-      {
-        title: "योजना के अनुसार विज़िट में इलाज",
-        body: "पूछें कि आपके इलाज में कितनी विज़िट लगेंगी और उनके बीच कितना अंतर होगा। इम्प्लांट और पूरे मुँह के इलाज में कई विज़िट लगती हैं, बीच में ठीक होने का समय होता है, इसलिए चक्करों की योजना पहले बना लें।",
-      },
     ],
+    plan,
     faqHeading: local ? "लुधियाना के मरीज़ों के सवाल" : `${n} के मरीज़ों के सवाल`,
     faqs: [
       local
         ? {
             question: "लुधियाना में RedCity Dental Care कहाँ है?",
-            answer: `${uiHi.whereValue}। समय: ${uiHi.hoursValue}। इस पेज पर दिया Google Maps लिंक आपकी जगह से रास्ता दिखाता है।`,
+            answer: `${uiHi.whereValue}। इस पेज पर दिया Google Maps लिंक आपकी जगह से रास्ता दिखाता है।`,
           }
         : {
             question: `क्या ${n} में RedCity का कोई क्लिनिक है?`,
             answer: `नहीं। RedCity का एक ही क्लिनिक है: ${uiHi.whereValue}। ${n} से इलाज के लिए लुधियाना वाले क्लिनिक आना होता है; इस पेज पर दिया Google Maps लिंक ${n} से रास्ता दिखाता है।`,
           },
+      ...plan.faqs,
       {
         question: local ? "लुधियाना में डेंटल इम्प्लांट का कितना ख़र्च है?" : `${n} के मरीज़ के लिए डेंटल इम्प्लांट का कितना ख़र्च है?`,
         answer: `RedCity में डेंटल इम्प्लांट ${implantFrom} प्रति इम्प्लांट से शुरू होते हैं। आप कहीं भी रहते हों, फ़ीस एक ही है। कुल ख़र्च इम्प्लांट की गिनती, इम्प्लांट के प्रकार और हड्डी लगाने (bone grafting) की ज़रूरत पर निर्भर करता है, और जाँच के बाद, इलाज से पहले, लिखित में मिलता है।`,
       },
       {
-        question: "जाँच की फ़ीस कितनी है?",
-        answer: `डॉ. अरविंद साहू से जाँच की फ़ीस ${checkup} है। वे आपके दाँत देखते हैं, बताते हैं कि क्या करने की ज़रूरत है (अगर कोई है), और हर विकल्प का ख़र्च बताते हैं।`,
-      },
-      ...(pfm && zirconia
-        ? [
-            {
-              question: "क्राउन (कैप) का कितना ख़र्च है?",
-              answer: `PFM क्राउन ${pfm} प्रति दाँत से, और ज़िरकोनिया क्राउन ${zirconia} प्रति दाँत से शुरू होते हैं।`,
-            },
-          ]
-        : []),
-      {
         question: local ? "क्या बुक करने से पहले डॉ. साहू मेरे दाँत देख सकते हैं?" : `क्या ${n} से आने से पहले डॉ. साहू मेरे दाँत देख सकते हैं?`,
         answer: `हाँ। WhatsApp पर 3 साफ़ फ़ोटो भेजें (सामने से मुस्कान, ऊपर के दाँत, नीचे के दाँत)। ${uiHi.photoText} इलाज की सलाह क्लिनिक में जाँच के बाद ही दी जाती है।`,
       },
-      {
-        question: "अगर मैं लुधियाना से बाहर रहता हूँ, तो क्या इम्प्लांट की वारंटी लागू है?",
-        answer: `हाँ। चुने गए इम्प्लांट के अनुसार 5 साल, 10 साल या उम्र भर की वारंटी होती है। इसे जारी रखने के लिए हर ${warrantyCheckupMonths} महीने क्लिनिक में जाँच ज़रूरी है, इसलिए उन चक्करों की भी योजना बनाएँ।`,
-      },
-      { question: "क्लिनिक में किन भाषाओं में बात हो सकती है?", answer: `${uiHi.languagesValue}।` },
     ],
     photoHeading: local ? uiHi.photoHeading : `${n} में हैं? आने से पहले फ़ोटो भेजें।`,
     whatsappMessage: local
@@ -393,14 +363,17 @@ const HI_AREAS_UI: typeof PA_AREAS_UI = {
   areas: "इलाके",
   sendPhotos: "पहले फ़ोटो भेजें",
   clinic: "क्लिनिक",
-  checkupLabel: "जाँच",
-  implantsLabel: "इम्प्लांट, से",
+  tiles: [
+    { label: "जाँच", price: checkup, unit: "प्रति व्यक्ति" },
+    { label: "क्राउन (कैप)", price: pfm, unit: `${uiHi.fees.from}, ${uiHi.fees.perTooth}` },
+    { label: "इम्प्लांट", price: implantFrom, unit: `${uiHi.fees.from}, ${uiHi.fees.perImplant}` },
+  ],
   call: `कॉल करें ${phone}`,
   pricesEyebrow: "फ़ीस",
   pricesText:
     "ये क्लिनिक की बताई फ़ीस हैं। जहाँ ख़र्च आपके दाँतों पर निर्भर करता है, वहाँ जाँच के बाद, इलाज शुरू होने से पहले, लिखित में बताया जाता है।",
   fullPriceList: "पूरी फ़ीस सूची और भुगतान",
-  stepsHeading: "चार कदम, इलाज से पहले ख़र्च साफ़",
+  stepsHeading: "तीन कदम, इलाज से पहले ख़र्च साफ़",
   tip: "सुझाव:",
   treatmentsEyebrow: "इलाज",
   treatmentsHeading: "प्रोस्थोडॉन्टिस्ट के साथ इलाज",

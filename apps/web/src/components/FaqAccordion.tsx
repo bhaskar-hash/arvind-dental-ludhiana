@@ -1,11 +1,20 @@
 import type { ServiceFaq } from "@/lib/services";
 
-export function FaqAccordion({ faqs, openFirst = true }: { faqs: ServiceFaq[]; openFirst?: boolean }) {
+export function FaqAccordion({
+  faqs,
+  openFirst = true,
+  font = "font-body",
+}: {
+  faqs: ServiceFaq[];
+  openFirst?: boolean;
+  /** Punjabi pages pass "font-gurmukhi". */
+  font?: string;
+}) {
   return (
     <div className="border-t border-brand-line">
       {faqs.map((faq, i) => (
         <details key={faq.question} open={openFirst && i === 0} className="group border-b border-brand-line">
-          <summary className="flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-4 py-5 font-body text-lg font-semibold text-brand-ink [&::-webkit-details-marker]:hidden">
+          <summary className={`flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-4 py-5 ${font} text-lg font-semibold text-brand-ink [&::-webkit-details-marker]:hidden`}>
             {faq.question}
             <span
               aria-hidden
@@ -14,7 +23,7 @@ export function FaqAccordion({ faqs, openFirst = true }: { faqs: ServiceFaq[]; o
               +
             </span>
           </summary>
-          <p className="max-w-3xl pb-6 font-body text-[17px] text-brand-muted">{faq.answer}</p>
+          <p className={`max-w-3xl pb-6 ${font} text-[17px] text-brand-muted`}>{faq.answer}</p>
         </details>
       ))}
     </div>

@@ -414,12 +414,12 @@ export const slots: ImageSlot[] = [
     id: "article-wisdom-tooth-impaction",
     group: "articles",
     title: "Wisdom tooth pain and night swelling",
-    where: "Article cover: Wisdom Tooth Pain and Night Swelling: Triage, Pericoronitis, and When Extraction Is Necessary",
+    where: "Article cover: Wisdom Tooth Pain and Swelling: When Is Extraction Needed?",
     file: "ai/articles/wisdom-tooth-impaction-pain-swelling-ludhiana",
     width: 1600, height: 900, aspect: "16:9", style: "illustration",
     scene:
       "A clean medical anatomical illustration of an impacted lower wisdom tooth beside an elevated headrest pillow, cloth-wrapped cold compress, warm saline cup, and soothing warm lighting.",
-    alt: "Illustration of wisdom tooth pain triage with cold compress and salt water",
+    alt: "Illustration of a cold compress and a glass of salt water for wisdom tooth pain",
   },
   {
     id: "article-bridal-smile-makeover",

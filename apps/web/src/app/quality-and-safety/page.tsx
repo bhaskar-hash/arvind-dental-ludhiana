@@ -17,7 +17,7 @@ import {
 import { formatRupees, implantFromFee, payment, routineFees } from "@/lib/pricing";
 import { clinicSafetySteps, generalChecklist, safetyConfirmedOn } from "@/lib/safety";
 import { buildFaqSchema } from "@/lib/schema";
-import { PAGES_UPDATED, pageTitle } from "@/lib/seo";
+import { ogCard, pageTitle, pageUpdated } from "@/lib/seo";
 import { btn, container, eyebrow, h1, h2, lead } from "@/lib/styles";
 
 const TITLE = "Transparent Dental Prices & Safety Checks, Ludhiana";
@@ -83,7 +83,7 @@ export default function QualityAndSafetyPage() {
               description: DESCRIPTION,
               inLanguage: "en-IN",
               about: { "@id": `${business.siteUrl}/#dentist` },
-              dateModified: PAGES_UPDATED,
+              dateModified: pageUpdated("/quality-and-safety"),
               citation: { "@type": "CreativeWork", name: generalChecklist.source.title, url: generalChecklist.source.url, publisher: { "@type": "Organization", name: generalChecklist.source.publisher } },
             },
             buildFaqSchema(faqs),

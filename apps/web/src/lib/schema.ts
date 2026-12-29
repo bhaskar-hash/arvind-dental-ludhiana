@@ -1,12 +1,18 @@
 import { business } from "./business";
 import { doctor, clinicPhoto } from "./doctor";
 import { services, type Service } from "./services";
-import { ARTICLES_UPDATED, type BlogPost } from "./blog";
-import { publishedDate, type Source } from "./article-meta";
-import { PAGES_UPDATED } from "./seo";
+import type { BlogPost } from "./blog";
+import { articleByline, publishedDate, updatedDate, type Source } from "./article-meta";
+import { reviewSchema } from "./doctor-review";
+import { openingHoursSpecification } from "./hours";
+import { pageUpdated } from "./seo";
 import { areas } from "./areas";
 
-export function buildDentistSchema() {
+/**
+ * The clinic. `portrait` adds Dr. Sahu's photo to the Person node; use it only
+ * on the home page and /about, the two pages that show the photo.
+ */
+export function buildDentistSchema({ portrait = false }: { portrait?: boolean } = {}) {
   return {
     "@type": "Dentist",
     "@id": `${business.siteUrl}/#dentist`,
@@ -34,7 +40,7 @@ export function buildDentistSchema() {
           },
         }
       : {}),
-    ...(business.openingHoursSchema.length ? { openingHours: business.openingHoursSchema } : {}),
+    openingHoursSpecification: openingHoursSpecification(),
     // No price list here: fees live on /cost-and-payment, and Dr. Sahu asked
     // that X-ray charges not be advertised.
     sameAs: [business.googleBusinessUrl],
@@ -46,7 +52,7 @@ export function buildDentistSchema() {
       "@id": `${business.siteUrl}/about#doctor`,
       name: doctor.name,
       jobTitle: doctor.role,
-      image: `${business.siteUrl}${doctor.photo.fallback}`,
+      ...(portrait ? { image: `${business.siteUrl}${doctor.photo.fallback}` } : {}),
       url: `${business.siteUrl}/about`,
       hasCredential: doctor.education.map((e) => ({
         "@type": "EducationalOccupationalCredential",
@@ -78,7 +84,7 @@ export function buildDentistSchema() {
       name: s.shortName,
       url: `${business.siteUrl}/services/${s.slug}`,
     })),
-    medicalSpecialty: "Dentistry",
+    medicalSpecialty: "https://schema.org/Dentistry",
     knowsLanguage: ["en", "pa", "hi"],
   };
 }
@@ -115,9 +121,9 @@ export function buildServiceSchemaGraph(service: Service) {
           name: service.shortName,
           ...(howSteps.length ? { howPerformed: howSteps.map((st) => `${st.title}: ${st.body}`).join(" ") } : {}),
         },
-        // Links to the Person node inside the Dentist schema.
-        reviewedBy: { "@id": `${business.siteUrl}/about#doctor` },
-        lastReviewed: PAGES_UPDATED,
+        dateModified: pageUpdated(`/services/${service.slug}`),
+        // Only once Dr. Sahu has read the page (lib/doctor-review.ts).
+        ...reviewSchema(`/services/${service.slug}`),
         publisher: { "@id": `${business.siteUrl}/#dentist` },
         isPartOf: { "@id": `${business.siteUrl}/#website` },
         inLanguage: "en-IN",
@@ -135,7 +141,9 @@ export function buildWebSiteSchema() {
     "@id": `${business.siteUrl}/#website`,
     url: business.siteUrl,
     name: business.name,
-    inLanguage: "en-IN",
+    // Shorter names Google can show as the site name in results.
+    alternateName: ["RedCity Dental Care", "RedCity Dental", "redcitydental.com"],
+    inLanguage: ["en-IN", "pa-IN", "hi-IN"],
     publisher: { "@id": `${business.siteUrl}/#dentist` },
   };
 }
@@ -151,25 +159,22 @@ export function buildArticleSchema(post: BlogPost, extra: { image?: string; sour
     url,
     inLanguage: "en-IN",
     datePublished: publishedDate(post),
-    dateModified: ARTICLES_UPDATED,
+    dateModified: updatedDate(post),
     ...(extra.image ? { image: `${business.siteUrl}${extra.image}` } : {}),
-    // The page is a medical page reviewed by Dr. Sahu (E-E-A-T for health topics).
-    mainEntityOfPage: {
-      "@type": "MedicalWebPage",
-      "@id": url,
-      lastReviewed: ARTICLES_UPDATED,
-      reviewedBy: { "@id": `${business.siteUrl}/about#doctor` },
-    },
+    mainEntityOfPage: { "@type": "MedicalWebPage", "@id": url, ...reviewSchema(`/blog/${post.slug}`) },
     ...(service
       ? { about: { "@type": "MedicalProcedure", name: service.shortName, url: `${business.siteUrl}/services/${service.slug}` } }
       : {}),
-    author: {
-      "@type": "Person",
-      "@id": `${business.siteUrl}/about#doctor`,
-      name: doctor.name,
-      jobTitle: doctor.role,
-      url: `${business.siteUrl}/about`,
-    },
+    author:
+      articleByline(post) === "clinic"
+        ? { "@type": "Organization", "@id": `${business.siteUrl}/#dentist`, name: business.name, url: business.siteUrl }
+        : {
+            "@type": "Person",
+            "@id": `${business.siteUrl}/about#doctor`,
+            name: doctor.name,
+            jobTitle: doctor.role,
+            url: `${business.siteUrl}/about`,
+          },
     publisher: { "@id": `${business.siteUrl}/#dentist` },
     isPartOf: { "@id": `${business.siteUrl}/#website` },
     ...(extra.sources?.length
@@ -194,11 +199,11 @@ export function buildBlogPostSchemaGraph(post: BlogPost, extra: { image?: string
   };
 }
 
-/** For pages that carry the clinic and the site, such as the home page. */
+/** For the home page: the clinic, with Dr. Sahu's photo, and the site. */
 export function buildSiteSchemaGraph() {
   return {
     "@context": "https://schema.org",
-    "@graph": [buildDentistSchema(), buildWebSiteSchema()],
+    "@graph": [buildDentistSchema({ portrait: true }), buildWebSiteSchema()],
   };
 }
 

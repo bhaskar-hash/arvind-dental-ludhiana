@@ -334,7 +334,7 @@ export const services: Service[] = [
       rows: [
         {
           label: "Composition",
-          values: ["100% metal-free", "Metal base with porcelain"],
+          values: ["Metal-free", "Metal base with porcelain"],
         },
         {
           label: "Strength",

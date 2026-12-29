@@ -10,6 +10,13 @@ const WA_MESSAGE = {
   hi: "नमस्ते, मुझे RedCity Dental Care में मुलाक़ात का समय चाहिए।",
 } as const;
 
+/** Button labels, in the language of the page. */
+const LABELS = {
+  en: { nav: "Quick actions", call: "Call", whatsapp: "WhatsApp", book: "Book", chat: "Chat on WhatsApp" },
+  pa: { nav: "ਤੁਰੰਤ ਸੰਪਰਕ", call: "ਕਾਲ ਕਰੋ", whatsapp: "WhatsApp", book: "ਸਮਾਂ ਲਓ", chat: "WhatsApp ਉੱਤੇ ਗੱਲ ਕਰੋ" },
+  hi: { nav: "तुरंत संपर्क", call: "कॉल करें", whatsapp: "WhatsApp", book: "समय लें", chat: "WhatsApp पर बात करें" },
+} as const;
+
 export function StickyActions() {
   // On ads landing pages "Book" scrolls to the form on the same page.
   const pathname = usePathname() ?? "";
@@ -17,19 +24,21 @@ export function StickyActions() {
   // On Punjabi and Hindi pages the WhatsApp message is in that language.
   const lang = /^\/(pa|hi)(\/|$)/.exec(pathname)?.[1] as "pa" | "hi" | undefined;
   const waUrl = lang ? whatsappLink(WA_MESSAGE[lang]) : business.whatsappUrl;
+  const t = LABELS[lang ?? "en"];
+  const font = lang === "pa" ? "font-gurmukhi" : "font-body";
   return (
     <>
       {/* Mobile: full-width bottom action bar */}
       <nav
-        aria-label="Quick actions"
-        className="fixed inset-x-0 bottom-0 z-50 grid h-[68px] grid-cols-3 font-body text-[13px] font-semibold text-white shadow-[0_-8px_24px_rgba(0,0,0,0.15)] md:hidden"
+        aria-label={t.nav}
+        className={`fixed inset-x-0 bottom-0 z-50 grid h-[68px] grid-cols-3 ${font} text-[13px] font-semibold text-white shadow-[0_-8px_24px_rgba(0,0,0,0.15)] md:hidden`}
       >
         <a
           href={`tel:${business.telephone}`}
           className="flex flex-col items-center justify-center gap-1 bg-brand-ink"
         >
           <Icon name="phone" size={20} />
-          Call
+          {t.call}
         </a>
         <a
           href={waUrl}
@@ -38,14 +47,14 @@ export function StickyActions() {
           className="flex flex-col items-center justify-center gap-1 bg-brand-wa"
         >
           <Icon name="chat" size={20} />
-          WhatsApp
+          {t.whatsapp}
         </a>
         <Link
           href={landing ? "#book" : business.bookHref}
           className="flex flex-col items-center justify-center gap-1 bg-brand-red"
         >
           <Icon name="calendar" size={20} />
-          Book
+          {t.book}
         </Link>
       </nav>
       {/* Spacer so the mobile bar never covers footer content */}
@@ -57,10 +66,10 @@ export function StickyActions() {
         target="_blank"
         rel="noopener noreferrer"
         data-placement="floating"
-        className="fixed bottom-6 right-6 z-50 hidden items-center gap-2 rounded-full bg-brand-wa px-5 py-3 font-body text-sm font-semibold text-white shadow-lg hover:brightness-110 md:flex"
+        className={`fixed bottom-6 right-6 z-50 hidden items-center gap-2 rounded-full bg-brand-wa px-5 py-3 ${font} text-sm font-semibold text-white shadow-lg hover:brightness-110 md:flex`}
       >
         <Icon name="chat" size={18} />
-        Chat on WhatsApp
+        {t.chat}
       </a>
     </>
   );
