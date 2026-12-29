@@ -11,7 +11,7 @@ import { AREAS_UI, areaAlternates, localArea, townName } from "@/lib/i18n-areas"
 import { LANG_INFO, LANGS, type Lang } from "@/lib/i18n";
 import { buildDentistSchema, buildFaqSchema } from "@/lib/schema";
 import { ogCard, pageTitle } from "@/lib/seo";
-import { container } from "@/lib/styles";
+import { container, narrow } from "@/lib/styles";
 
 /** Punjabi and Hindi hubs: /pa/areas, /hi/areas. */
 export const dynamicParams = false;
@@ -90,7 +90,7 @@ export default function LocalAreasHub({ params }: { params: { lang: string } }) 
         </div>
       </section>
       <section className="bg-white py-16 md:py-24">
-        <div className={`${container} max-w-3xl`}>
+        <div className={narrow}>
           <h2 className={`${font} text-[clamp(1.6rem,3vw,2.3rem)] font-bold leading-[1.3] text-brand-ink`}>{t.hubFaqHeading}</h2>
           <div className="mt-8">
             <FaqAccordion faqs={t.hubFaqs} font={font} />

@@ -18,7 +18,7 @@ import { formatRupees, implantFromFee, priceGuide, routineFees } from "@/lib/pri
 import { buildDentistSchema, buildFaqSchema } from "@/lib/schema";
 import { areaAlternates } from "@/lib/i18n-areas";
 import { ogCard, pageTitle, pageUpdated } from "@/lib/seo";
-import { btn, container, eyebrow, h2 } from "@/lib/styles";
+import { btn, container, eyebrow, h2, narrow } from "@/lib/styles";
 
 export const dynamicParams = false;
 
@@ -288,7 +288,7 @@ export default function AreaPage({ params }: { params: { slug: string } }) {
       </section>
 
       <section className="bg-white py-16 md:py-24">
-        <div className={`${container} max-w-3xl`}>
+        <div className={narrow}>
           <p className={eyebrow}>Questions</p>
           <h2 className={h2}>{area.local ? "Questions from Ludhiana patients" : `Questions from ${area.name} patients`}</h2>
           <div className="mt-8">

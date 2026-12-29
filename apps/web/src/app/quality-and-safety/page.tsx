@@ -18,7 +18,7 @@ import { formatRupees, implantFromFee, payment, routineFees } from "@/lib/pricin
 import { clinicSafetySteps, generalChecklist, safetyConfirmedOn } from "@/lib/safety";
 import { buildFaqSchema } from "@/lib/schema";
 import { ogCard, pageTitle, pageUpdated } from "@/lib/seo";
-import { btn, container, eyebrow, h1, h2, lead } from "@/lib/styles";
+import { btn, container, eyebrow, h1, h2, lead, narrow } from "@/lib/styles";
 
 const TITLE = "Transparent Dental Prices & Safety Checks, Ludhiana";
 const DESCRIPTION = `How RedCity Dental Care works: published fees (check-up ${formatRupees(routineFees.checkup)}, implants from ${formatRupees(implantFromFee)}), a written estimate before treatment, a registered prosthodontist, and the infection-control checks to expect.`;
@@ -242,7 +242,7 @@ export default function QualityAndSafetyPage() {
       </section>
 
       <section id="questions" className="scroll-mt-24 bg-white py-16 md:py-24">
-        <div className={`${container} max-w-3xl`}>
+        <div className={narrow}>
           <p className={eyebrow}>Questions</p>
           <h2 className={h2}>Questions about prices and safety</h2>
           <div className="mt-8">

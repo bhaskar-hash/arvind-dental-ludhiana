@@ -8,9 +8,11 @@ import { Icon } from "@/components/Icon";
 import { AiImage } from "@/components/AiImage";
 import { ImplantIllustration } from "@/components/ImplantIllustration";
 import { JsonLd } from "@/components/JsonLd";
+import { PlanTable } from "@/components/PlanTable";
 import { Reveal } from "@/components/Reveal";
 import { DigitalWorkflow, PhotoReviewCta } from "@/components/Sections";
 import { ServiceIcon } from "@/components/ServiceIcon";
+import { TreatmentDiagram, hasDiagram } from "@/components/TreatmentDiagram";
 import { blogPosts } from "@/lib/blog";
 import { business, photoReviewUrl } from "@/lib/business";
 import { doctor } from "@/lib/doctor";
@@ -21,6 +23,7 @@ import { LanguageLinks } from "@/components/LanguageLinks";
 import { pricingApproved } from "@/lib/pricing";
 import { buildServiceSchemaGraph } from "@/lib/schema";
 import { getServiceBySlug, relatedServices, services } from "@/lib/services";
+import { SOURCES } from "@/lib/sources";
 import { btn, container, eyebrow, h2 } from "@/lib/styles";
 import { ogCard, pageTitle } from "@/lib/seo";
 
@@ -69,15 +72,21 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
 
   // "What to expect" steps, for treatments without a step-by-step "parts" block.
   const steps = service.parts ? [] : (service.whatToExpect ?? []);
+  const order = service.order ?? ["steps", "options", "compare"];
   const toc = [
     service.forYou ? { id: "is-it-for-me", label: "Is it for me?" } : null,
     service.reasons ? { id: "causes", label: "Causes of the pain" } : null,
     service.parts ? { id: "how-it-works", label: isImplant ? "How it's built" : "Step by step" } : null,
-    steps.length ? { id: "what-to-expect", label: "What to expect" } : null,
-    service.options || service.comparisonTable ? { id: "options", label: "Your options" } : null,
+    ...order.map((id) =>
+      id === "steps"
+        ? steps.length && { id: "what-to-expect", label: "What to expect" }
+        : id === "options"
+          ? service.options && { id, label: service.options.eyebrow ?? "Your options" }
+          : service.comparisonTable && { id, label: service.comparisonTable.eyebrow ?? "Compare" },
+    ),
     service.costFactors ? { id: "cost", label: "Cost" } : null,
     { id: "questions", label: "Questions" },
-  ].filter((t): t is { id: string; label: string } => t !== null);
+  ].filter((t): t is { id: string; label: string } => Boolean(t));
 
   // Sections alternate white / warm in render order, starting after the warm
   // hero. Each section calls nextBg() once for its own className.
@@ -103,9 +112,17 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
         />
         <div className={`${container} mt-6 flex flex-wrap items-center gap-10 md:mt-10 md:gap-14`}>
           <div className="min-w-0 flex-[1_1_520px]">
-            {service.eyebrow ? <p className={`hero-in hero-in-1 ${eyebrow}`}>{service.eyebrow}</p> : null}
-            <h1 className="hero-in hero-in-2 font-headline text-[clamp(2.3rem,4.6vw,3.6rem)] font-extrabold leading-[1.06] tracking-[-0.02em]">
-              {service.headline ?? service.name}
+            {/* The label is part of the heading: it names the treatment and the city. */}
+            <h1>
+              <span className={`hero-in hero-in-1 block ${eyebrow}`}>{service.name}</span>
+              {service.headline ? (
+                <>
+                  <span className="sr-only">: </span>
+                  <span className="hero-in hero-in-2 block font-headline text-[clamp(2.3rem,4.6vw,3.6rem)] font-extrabold leading-[1.06] tracking-[-0.02em]">
+                    {service.headline}
+                  </span>
+                </>
+              ) : null}
             </h1>
             <p className="hero-in hero-in-3 mt-5 max-w-[580px] font-body text-[19px] text-brand-muted">{service.intro}</p>
             <p className="hero-in hero-in-3 mt-4 font-body text-sm text-brand-muted">
@@ -179,6 +196,8 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
                 priority
                 className="block aspect-square w-full max-w-[420px] rounded-[28px] object-cover shadow-[0_30px_60px_-32px_rgba(43,10,15,0.4)]"
               />
+            ) : hasDiagram(service.slug) ? (
+              <TreatmentDiagram slug={service.slug} />
             ) : (
               <div className="flex aspect-square w-full max-w-[360px] items-center justify-center rounded-[28px] border border-brand-line bg-white shadow-[0_30px_60px_-32px_rgba(43,10,15,0.4)]">
                 <span className="flex h-40 w-40 items-center justify-center rounded-full bg-brand-red text-white shadow-lg shadow-brand-red/30">
@@ -289,29 +308,6 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
         </section>
       ) : null}
 
-      {/* What to expect */}
-      {steps.length ? (
-        <section id="what-to-expect" className={`${ANCHOR} py-16 md:py-24 ${nextBg()}`}>
-          <div className={container}>
-            <Reveal className="max-w-[720px]">
-              <p className={eyebrow}>What to expect</p>
-              <h2 className={h2}>Your treatment, step by step</h2>
-            </Reveal>
-            <ol className="mt-9 grid gap-4 md:mt-11 md:grid-cols-3 md:gap-5">
-              {steps.map((st, i) => (
-                <Reveal as="li" key={st.title} delay={i}>
-                  <div className="h-full rounded-[22px] border border-brand-line bg-white p-6 md:p-[30px]">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-red font-body text-lg font-bold text-white">{i + 1}</span>
-                    <h3 className="mt-4 font-headline text-[21px] font-bold md:text-[22px]">{st.title}</h3>
-                    <p className="mt-2 font-body text-base text-brand-muted">{st.body}</p>
-                  </div>
-                </Reveal>
-              ))}
-            </ol>
-          </div>
-        </section>
-      ) : null}
-
       {/* Dr. Sahu's digital workflow (implants) */}
       {isImplant ? (
         <section className={`py-16 md:py-24 ${nextBg()}`}>
@@ -321,67 +317,73 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
         </section>
       ) : null}
 
-      {/* Options + comparison */}
-      {service.options || service.comparisonTable ? (
-        <section id="options" className={`${ANCHOR} py-16 md:py-24 ${nextBg()}`}>
-          <div className={container}>
-            {service.options ? (
-              <>
-                <Reveal>
-                  <p className={eyebrow}>Your options</p>
+      {/* What to expect, options and comparison, in the order that suits the treatment */}
+      {order.map((id) =>
+        id === "steps" ? (
+          steps.length ? (
+            <section key={id} id="what-to-expect" className={`${ANCHOR} py-16 md:py-24 ${nextBg()}`}>
+              <div className={container}>
+                <Reveal className="max-w-[720px]">
+                  <p className={eyebrow}>What to expect</p>
+                  <h2 className={h2}>Your treatment, step by step</h2>
+                </Reveal>
+                <ol className="mt-9 grid gap-4 md:mt-11 md:grid-cols-3 md:gap-5">
+                  {steps.map((st, i) => (
+                    <Reveal as="li" key={st.title} delay={i}>
+                      <div className="h-full rounded-[22px] border border-brand-line bg-white p-6 md:p-[30px]">
+                        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-red font-body text-lg font-bold text-white">{i + 1}</span>
+                        <h3 className="mt-4 font-headline text-[21px] font-bold md:text-[22px]">{st.title}</h3>
+                        <p className="mt-2 font-body text-base text-brand-muted">{st.body}</p>
+                      </div>
+                    </Reveal>
+                  ))}
+                </ol>
+              </div>
+            </section>
+          ) : null
+        ) : id === "options" ? (
+          service.options ? (
+            <section key={id} id="options" className={`${ANCHOR} py-16 md:py-24 ${nextBg()}`}>
+              <div className={container}>
+                <Reveal className="max-w-[760px]">
+                  <p className={eyebrow}>{service.options.eyebrow ?? "Your options"}</p>
                   <h2 className={h2}>{service.options.heading}</h2>
                 </Reveal>
-                <div className="mt-11 grid gap-5 md:grid-cols-3">
+                <div
+                  className={`mt-9 grid gap-4 md:mt-11 md:gap-5 ${
+                    service.options.items.length === 4 ? "sm:grid-cols-2 lg:grid-cols-4" : "md:grid-cols-3"
+                  }`}
+                >
                   {service.options.items.map((o) => (
-                    <div key={o.title} className="rounded-[22px] border border-brand-line bg-white p-[30px]">
-                      <h3 className="font-headline text-[22px] font-bold">{o.title}</h3>
+                    <div key={o.title} className="rounded-[22px] border border-brand-line bg-white p-6 md:p-7">
+                      <h3 className="font-headline text-[21px] font-bold leading-snug">{o.title}</h3>
                       <p className="mt-2.5 font-body text-base text-brand-muted">{o.body}</p>
                     </div>
                   ))}
                 </div>
-              </>
-            ) : null}
-            {service.comparisonTable ? (
-              <div className={service.options ? "mt-[72px]" : ""}>
-                {service.options ? (
-                  <h3 className="font-headline text-[26px] font-bold">{service.comparisonHeading}</h3>
-                ) : (
-                  <Reveal>
-                    <p className={eyebrow}>Compare your choices</p>
-                    <h2 className={h2}>{service.comparisonHeading ?? "Compare your options"}</h2>
-                  </Reveal>
-                )}
-                <div className="mt-6 overflow-x-auto rounded-[20px] border border-brand-line bg-white">
-                  <table className="w-full min-w-[640px] border-collapse text-left font-body text-base">
-                    <thead>
-                      <tr className="bg-brand-warm">
-                        {service.comparisonTable.columns.map((c, i) => (
-                          <th key={c || "label"} scope="col" className={`px-[22px] py-[18px] font-headline text-lg ${i === 1 ? "text-brand-red" : ""}`}>
-                            {c}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {service.comparisonTable.rows.map((r) => (
-                        <tr key={r.label} className="border-t border-brand-line">
-                          <th scope="row" className="px-[22px] py-4 align-top font-semibold">{r.label}</th>
-                          {r.values.map((v, i) => (
-                            <td key={i} className="px-[22px] py-4 align-top text-brand-muted">{v}</td>
-                          ))}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-                {service.comparisonTable.footnote ? (
-                  <p className="mt-3 font-body text-sm text-brand-muted">{service.comparisonTable.footnote}</p>
-                ) : null}
               </div>
-            ) : null}
-          </div>
-        </section>
-      ) : null}
+            </section>
+          ) : null
+        ) : service.comparisonTable ? (
+          <section key={id} id="compare" className={`${ANCHOR} py-16 md:py-24 ${nextBg()}`}>
+            <div className={container}>
+              <Reveal className="max-w-[760px]">
+                <p className={eyebrow}>{service.comparisonTable.eyebrow ?? "Compare your choices"}</p>
+                <h2 className={h2}>{service.comparisonHeading ?? "Compare your options"}</h2>
+              </Reveal>
+              <PlanTable
+                className="mt-8 font-body md:mt-10"
+                table={{
+                  caption: service.comparisonHeading ?? "Compare your options",
+                  columns: service.comparisonTable.columns,
+                  rows: service.comparisonTable.rows.map((r) => [r.label, ...r.values]),
+                  note: service.comparisonTable.footnote,
+                }}
+              />
+            </div>
+          </section>
+        ) : null,
+      )}
 
       {/* Benefits + trust (root canal) */}
       {service.benefits || service.trustPoints ? (
@@ -446,6 +448,27 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
           <div className="mt-8">
             <FaqAccordion faqs={service.faqs} />
           </div>
+          {service.sources?.length ? (
+            <div className="mt-10">
+              <h3 className="font-headline text-lg font-bold">Further reading from health authorities</h3>
+              <ul className="mt-3 flex flex-col gap-2 font-body text-[15px]">
+                {service.sources.map((key) => {
+                  const src = SOURCES[key];
+                  return (
+                    <li key={src.url}>
+                      <a href={src.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-red underline underline-offset-2">
+                        {src.title}
+                      </a>
+                      <span className="text-brand-muted"> · {src.publisher}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="mt-4 font-body text-sm text-brand-muted">
+                This page is general information, not a treatment plan. Your own treatment is decided after an examination.
+              </p>
+            </div>
+          ) : null}
         </div>
       </section>
 
@@ -454,7 +477,7 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
         <div className={container}>
           {relatedPosts.length ? (
             <div className="mb-14">
-              <h2 className="font-headline text-[30px] font-extrabold">Read more from Dr. Sahu</h2>
+              <h2 className="font-headline text-[30px] font-extrabold">Articles on this treatment</h2>
               <div className="mt-6 grid gap-4 md:grid-cols-2">
                 {relatedPosts.map((post) => (
                   <Link key={post.slug} href={`/blog/${post.slug}`} className="group flex items-center justify-between gap-4 rounded-[18px] border border-brand-line bg-white p-5 font-body font-semibold hover:border-brand-red">

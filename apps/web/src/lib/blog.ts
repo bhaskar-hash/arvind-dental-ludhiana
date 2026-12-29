@@ -314,7 +314,7 @@ export const blogPosts: BlogPost[] = [
     "slug": "does-teeth-cleaning-damage-enamel",
     "title": "Does Scaling Damage Enamel or Loosen Teeth?",
     "metaDescription": "Separating dental facts from myths in Punjab: why ultrasonic scaling does not damage enamel or loosen healthy teeth.",
-    "relatedService": "cost-and-payment",
+    "relatedService": "teeth-cleaning",
     "sections": [
       {
         "heading": "The common misconception in Punjab",
@@ -594,7 +594,7 @@ export const blogPosts: BlogPost[] = [
     "slug": "wisdom-tooth-impaction-pain-swelling-ludhiana",
     "title": "Wisdom Tooth Pain and Swelling: When Is Extraction Needed?",
     "metaDescription": "What causes sudden wisdom tooth pain and cheek swelling at night, how pericoronitis is treated, and the clinical criteria for surgical extraction in Ludhiana.",
-    "relatedService": "emergency-dental-care",
+    "relatedService": "tooth-extraction",
     "sections": [
       {
         "heading": "Why wisdom tooth pain and swelling flare up at night",
@@ -774,7 +774,7 @@ export const blogPosts: BlogPost[] = [
     "slug": "bleeding-gums-causes-and-treatment",
     "title": "Bleeding Gums When You Brush: Causes, Home Care and Treatment",
     "metaDescription": "Gums that bleed when you brush are usually an early sign of gum disease, and the early stage can be reversed. What causes it, what helps at home and when to see a dentist in Ludhiana.",
-    "relatedService": "cost-and-payment",
+    "relatedService": "teeth-cleaning",
     "sections": [
       {
         "heading": "Why gums bleed when you brush",

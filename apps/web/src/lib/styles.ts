@@ -2,6 +2,9 @@
 
 export const container = "mx-auto max-w-6xl px-6";
 
+/** A reading-width column for questions and long text. Don't add max-w-* to `container`: the wider one wins. */
+export const narrow = "mx-auto max-w-3xl px-6";
+
 export const eyebrow =
   "font-body text-[13px] font-bold uppercase tracking-[0.14em] text-brand-red mb-3";
 

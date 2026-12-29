@@ -12,7 +12,6 @@ const LINK = "font-body text-[15px] text-[#E9DAD7] hover:text-white";
 
 export function SiteFooter() {
   const forPatients = [
-    { label: "Why RedCity", href: "/about" },
     { label: "Meet Dr. Sahu", href: "/about" },
     { label: "Quality & safety", href: "/quality-and-safety" },
     ...(pricingApproved ? [{ label: "Cost & payment", href: "/cost-and-payment" }] : []),
@@ -47,10 +46,13 @@ export function SiteFooter() {
             <p className={COL_HEAD}>Treatments</p>
             {[
               { label: "Dental implants", href: "/services/dental-implants" },
+              { label: "Dentures & bridges", href: "/services/dentures-bridges" },
+              { label: "Crowns", href: "/services/crowns" },
               { label: "Root canal treatment", href: "/services/root-canal-treatment" },
-              { label: "Crowns & bridges", href: "/services/crowns" },
-              { label: "Veneers & smile design", href: "/services/veneers" },
-              { label: "Dentures", href: "/services/dentures-bridges" },
+              { label: "Fillings", href: "/services/tooth-fillings" },
+              { label: "Teeth cleaning", href: "/services/teeth-cleaning" },
+              { label: "Extractions & wisdom teeth", href: "/services/tooth-extraction" },
+              { label: "Whitening", href: "/services/teeth-whitening" },
               { label: "Kids' dentistry", href: "/services/paediatric-dentistry" },
               { label: "Emergency care", href: "/services/emergency-dental-care" },
             ].map((l) => (

@@ -93,7 +93,7 @@ const icons: Record<string, (p: SVGProps<SVGSVGElement>) => ReactElement> = {
       <circle cx="12" cy="12" r="1.5" fill="currentColor" />
     </svg>
   ),
-  "teeth-cleaning-scaling": (props) => (
+  "teeth-cleaning": (props) => (
     <svg {...base} {...props}>
       <path d={TOOTH_D} />
       <path d="M17 3l-3 4M19 7l-4 1" strokeWidth={1.3} />
@@ -101,22 +101,16 @@ const icons: Record<string, (p: SVGProps<SVGSVGElement>) => ReactElement> = {
       <circle cx="19" cy="15" r="1.5" fill="currentColor" />
     </svg>
   ),
-  "fillings-sealants": (props) => (
+  "tooth-fillings": (props) => (
     <svg {...base} {...props}>
       <path d={TOOTH_D} />
       <path d="M9.5 8h5c1 0 1.5 1 1.5 2s-.8 2-2 2h-4c-1.2 0-2-1-2-2s.5-2 1.5-2Z" strokeWidth={1.3} fill="currentColor" fillOpacity={0.25} />
     </svg>
   ),
-  "tooth-extractions": (props) => (
+  "tooth-extraction": (props) => (
     <svg {...base} {...props}>
       <path d={TOOTH_D} />
       <path d="M12 2v4M10 4l2-2 2 2" strokeWidth={1.4} />
-    </svg>
-  ),
-  "wisdom-tooth-removal": (props) => (
-    <svg {...base} {...props}>
-      <path d={TOOTH_D} />
-      <path d="M16 16l4 4M20 16v4h-4" strokeWidth={1.3} />
     </svg>
   ),
   "oral-surgery": (props) => (

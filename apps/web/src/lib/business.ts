@@ -6,8 +6,8 @@
 // schema markup validity both depend on.
 //
 // PHONE: the clinic number 76268 58230 was supplied directly by the practice.
-// The Google listing and the signboard still show 88476 51364 — update the
-// Google listing to match, or local ranking suffers from the NAP mismatch.
+// The Google listing and the signboard still show an older number. Update the
+// Google listing to match, or local ranking suffers from the mismatch.
 const telephone = "+917626858230";
 
 // The address Google should treat as THE website: every canonical link, the

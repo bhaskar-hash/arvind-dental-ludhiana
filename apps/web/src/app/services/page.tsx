@@ -28,16 +28,16 @@ const GROUPS = [
   {
     id: "treat-and-protect",
     title: "Treat & protect",
-    pages: ["root-canal-treatment", "laser-dentistry", "paediatric-dentistry", "emergency-dental-care"],
-    more: [
-      "Routine Check-ups",
-      "Digital Dental X-rays",
-      "Teeth Cleaning (Scaling)",
-      "Fillings & Sealants",
-      "Tooth Extractions",
-      "Wisdom Tooth Removal",
-      "Oral Surgery",
+    pages: [
+      "root-canal-treatment",
+      "tooth-fillings",
+      "teeth-cleaning",
+      "tooth-extraction",
+      "laser-dentistry",
+      "paediatric-dentistry",
+      "emergency-dental-care",
     ],
+    more: ["Routine Check-ups", "Digital Dental X-rays", "Oral Surgery"],
   },
   {
     id: "improve-your-smile",
@@ -86,7 +86,7 @@ export default function ServicesIndexPage() {
                         <ServiceIcon slug={slug} className="h-7 w-7" />
                       </span>
                       <span className="mt-5 font-headline text-[22px] font-bold">{s.shortName}</span>
-                      <span className="mt-2 font-body text-[15px] text-brand-muted">{s.metaDescription}</span>
+                      <span className="mt-2 font-body text-[15px] text-brand-muted">{s.intro.split(/(?<=[.?!])\s/).slice(0, 2).join(" ")}</span>
                       <span className="mt-auto inline-flex items-center gap-2 pt-4 font-body text-[15px] font-semibold text-brand-red">
                         Learn more <Icon name="arrow" size={16} strokeWidth={2.2} className="transition-transform group-hover:translate-x-1" />
                       </span>

@@ -16,7 +16,7 @@ import { languageAlternates } from "@/lib/i18n";
 import { formatRupees, routineFees } from "@/lib/pricing";
 import { buildDentistSchema, buildFaqSchema } from "@/lib/schema";
 import { ogCard, pageTitle } from "@/lib/seo";
-import { btn, container, eyebrow, h1, h2 } from "@/lib/styles";
+import { btn, container, eyebrow, h1, h2, narrow } from "@/lib/styles";
 
 const TITLE = "Dentist in South Model Gram, Ludhiana · Open on Sundays";
 const DESCRIPTION = `RedCity Dental Care, ${business.streetAddress}, near South Model Town, Ludhiana. ${business.openingHours.join(", ")}. Directions, booking and what to bring.`;
@@ -114,7 +114,7 @@ export default function LocationPage() {
 
       {/* Info cards */}
       <section className="py-14 md:py-20">
-        <div className={`${container} grid gap-5 sm:grid-cols-2 lg:grid-cols-4`}>
+        <div className={`${container} grid gap-5 sm:grid-cols-2 lg:grid-cols-[1.45fr_1fr_1.1fr_1fr]`}>
           <div className="rounded-[22px] border border-brand-line p-7">
             <span className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-brand-blush text-brand-red">
               <Icon name="clock" size={22} />
@@ -221,7 +221,7 @@ export default function LocationPage() {
 
       {/* Questions before a visit */}
       <section className="bg-white py-16 md:py-24">
-        <div className={`${container} max-w-3xl`}>
+        <div className={narrow}>
           <p className={eyebrow}>Before you come</p>
           <h2 className={h2}>Questions about your visit</h2>
           <div className="mt-8">

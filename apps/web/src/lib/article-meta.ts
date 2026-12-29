@@ -1,16 +1,13 @@
 import { ARTICLES_UPDATED, type BlogPost } from "./blog";
+import { SOURCES, type Source, type SourceKey } from "./sources";
 
 /**
  * Facts about the articles that live outside blog.ts: first-published dates,
- * further reading from health authorities, and the topic groups used on /blog.
+ * further reading (the links are in sources.ts), and the topic groups on /blog.
  *
  * Published dates are when each article first appeared in the repo (git
  * history), so they are real, not today's date. A new article without an entry
  * falls back to ARTICLES_UPDATED.
- *
- * Every source URL below was fetched and checked on 21 Dec 2026. Add only pages
- * from public health bodies, universities or professional associations, and
- * check that the link works before adding it.
  */
 
 export const articlePublished: Record<string, string> = {
@@ -75,41 +72,6 @@ export function articleByline(post: BlogPost): "doctor" | "clinic" {
   return CLINIC_BYLINE.has(post.slug) ? "clinic" : "doctor";
 }
 
-export interface Source {
-  title: string;
-  publisher: string;
-  url: string;
-}
-
-const SOURCES = {
-  whoOralHealth: { title: "Oral health (fact sheet)", publisher: "World Health Organization", url: "https://www.who.int/news-room/fact-sheets/detail/oral-health" },
-  whoFluoride: { title: "Inadequate or excess fluoride: a major public health concern", publisher: "World Health Organization", url: "https://www.who.int/publications/i/item/WHO-CED-PHE-EPE-19.4.5" },
-  nhsRootCanal: { title: "Root canal treatment", publisher: "NHS", url: "https://www.nhs.uk/tests-and-treatments/root-canal-treatment/" },
-  nhsDentures: { title: "Dentures (false teeth)", publisher: "NHS", url: "https://www.nhs.uk/tests-and-treatments/dentures/" },
-  nhsWhitening: { title: "Teeth whitening", publisher: "NHS", url: "https://www.nhs.uk/tests-and-treatments/teeth-whitening/" },
-  nhsToothache: { title: "Toothache", publisher: "NHS", url: "https://www.nhs.uk/symptoms/toothache/" },
-  nhsAbscess: { title: "Dental abscess", publisher: "NHS", url: "https://www.nhs.uk/conditions/dental-abscess/" },
-  nhsWisdom: { title: "Wisdom tooth removal", publisher: "NHS", url: "https://www.nhs.uk/tests-and-treatments/wisdom-tooth-removal/" },
-  nhsGrinding: { title: "Teeth grinding (bruxism)", publisher: "NHS", url: "https://www.nhs.uk/conditions/teeth-grinding/" },
-  nhsChildren: { title: "Children's teeth", publisher: "NHS", url: "https://www.nhs.uk/live-well/healthy-teeth-and-gums/taking-care-of-childrens-teeth/" },
-  nhsGum: { title: "Gum disease", publisher: "NHS", url: "https://www.nhs.uk/conditions/gum-disease/" },
-  nhsBraces: { title: "Braces", publisher: "NHS", url: "https://www.nhs.uk/tests-and-treatments/orthodontics/" },
-  nhsCheckups: { title: "Dental check-ups", publisher: "NHS", url: "https://www.nhs.uk/live-well/healthy-teeth-and-gums/dental-check-ups/" },
-  aaeRootCanal: { title: "What is a root canal?", publisher: "American Association of Endodontists", url: "https://www.aae.org/patients/root-canal-treatment/what-is-a-root-canal/" },
-  ohfImplants: { title: "Understanding dental implants", publisher: "Oral Health Foundation", url: "https://www.dentalhealth.org/dental-implants" },
-  ohfDentures: { title: "Dentures", publisher: "Oral Health Foundation", url: "https://www.dentalhealth.org/dentures" },
-  adaImplants: { title: "Implants", publisher: "American Dental Association (MouthHealthy)", url: "https://www.mouthhealthy.org/all-topics-a-z/implants" },
-  ccImplants: { title: "Dental implants: types, purpose and benefits", publisher: "Cleveland Clinic", url: "https://my.clevelandclinic.org/health/treatments/10903-dental-implants" },
-  ccCrowns: { title: "Dental crowns: types, procedure and care", publisher: "Cleveland Clinic", url: "https://my.clevelandclinic.org/health/treatments/10923-dental-crowns" },
-  ccBridges: { title: "Dental bridges: types and who needs them", publisher: "Cleveland Clinic", url: "https://my.clevelandclinic.org/health/treatments/10921-dental-bridges" },
-  ohfSensitive: { title: "Sensitive teeth", publisher: "Oral Health Foundation", url: "https://www.dentalhealth.org/sensitive-teeth" },
-  adaSensitive: { title: "Sensitive teeth", publisher: "American Dental Association (MouthHealthy)", url: "https://www.mouthhealthy.org/all-topics-a-z/sensitive-teeth" },
-  ohfGum: { title: "Bleeding gums: recognise and treat gum disease", publisher: "Oral Health Foundation", url: "https://www.dentalhealth.org/gum-disease" },
-  adaGum: { title: "Gum disease", publisher: "American Dental Association (MouthHealthy)", url: "https://www.mouthhealthy.org/all-topics-a-z/gum-disease" },
-  iadt: { title: "Dental trauma information", publisher: "International Association of Dental Traumatology", url: "https://iadt-dentaltrauma.org/" },
-} satisfies Record<string, Source>;
-
-type SourceKey = keyof typeof SOURCES;
 
 const articleSourceKeys: Record<string, SourceKey[]> = {
   "signs-you-might-need-a-root-canal": ["nhsRootCanal", "aaeRootCanal", "nhsAbscess"],
@@ -150,7 +112,8 @@ export function articleSources(post: BlogPost): Source[] {
 /** Topic groups for /blog, keyed by each article's relatedService. */
 export const articleTopics: { id: string; title: string; services: string[] }[] = [
   { id: "implants", title: "Dental implants", services: ["dental-implants"] },
-  { id: "tooth-pain", title: "Tooth pain, root canals & emergencies", services: ["root-canal-treatment", "emergency-dental-care"] },
+  { id: "tooth-pain", title: "Tooth pain, root canals & emergencies", services: ["root-canal-treatment", "tooth-fillings", "tooth-extraction", "emergency-dental-care"] },
+  { id: "gums", title: "Gums & cleaning", services: ["teeth-cleaning"] },
   { id: "dentures", title: "Dentures & full-mouth rehabilitation", services: ["dentures-bridges", "full-mouth-rehabilitation"] },
   { id: "smile", title: "Crowns, veneers & your smile", services: ["crowns", "veneers", "teeth-whitening", "laser-dentistry"] },
   { id: "children", title: "Children's teeth", services: ["paediatric-dentistry"] },

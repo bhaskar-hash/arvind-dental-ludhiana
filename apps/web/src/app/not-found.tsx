@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { business } from "@/lib/business";
-import { btn, container, eyebrow } from "@/lib/styles";
+import { btn, eyebrow, narrow } from "@/lib/styles";
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -19,7 +19,7 @@ const LINKS = [
 export default function NotFound() {
   return (
     <main className="bg-brand-warm py-16 md:py-24">
-      <div className={`${container} max-w-3xl`}>
+      <div className={narrow}>
         <p className={eyebrow}>Page not found</p>
         <h1 className="font-headline text-[clamp(2.2rem,4.5vw,3.25rem)] font-extrabold leading-[1.08] tracking-[-0.02em]">
           We couldn&apos;t find that page.

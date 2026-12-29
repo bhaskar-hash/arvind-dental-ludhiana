@@ -15,7 +15,7 @@ import { AREAS_UI, AREA_FEES, AREA_TREATMENTS, areaAlternates, localArea, townNa
 import { LANG_INFO, LANGS, type Lang } from "@/lib/i18n";
 import { buildDentistSchema, buildFaqSchema } from "@/lib/schema";
 import { ogCard, pageTitle, pageUpdated } from "@/lib/seo";
-import { btn, container } from "@/lib/styles";
+import { btn, container, narrow } from "@/lib/styles";
 
 /** Punjabi and Hindi town pages: /pa/areas/<town>, /hi/areas/<town>. Text in lib/i18n-areas.ts. */
 export const dynamicParams = false;
@@ -204,7 +204,7 @@ export default function LocalAreaPage({ params }: { params: { lang: string; slug
       </section>
 
       <section className="bg-white py-16 md:py-24">
-        <div className={`${container} max-w-3xl`}>
+        <div className={narrow}>
           <p className="text-sm font-bold text-brand-red">{t.questions}</p>
           <h2 className={`${h2} mt-2`}>{p.faqHeading}</h2>
           <div className="mt-8">
@@ -214,7 +214,7 @@ export default function LocalAreaPage({ params }: { params: { lang: string; slug
       </section>
 
       <section className="bg-brand-maroon py-14 text-white md:py-20">
-        <div className={`${container} max-w-3xl text-center`}>
+        <div className={`${narrow} text-center`}>
           <h2 className={`${font} text-[clamp(1.5rem,3vw,2.1rem)] font-bold leading-[1.3]`}>{p.photoHeading}</h2>
           <p className="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-[#E9DAD7]">{t.photoText}</p>
           <a href={waUrl} className={`${btn.wa} mt-7 ${font}`}>

@@ -23,7 +23,7 @@ import { formatRupees, implantFromFee, priceGuide, routineFees } from "@/lib/pri
 import { buildDentistSchema, buildFaqSchema, buildWebSiteSchema } from "@/lib/schema";
 import { reviewSchema } from "@/lib/doctor-review";
 import { ogCard, pageTitle, pageUpdated } from "@/lib/seo";
-import { btn, container } from "@/lib/styles";
+import { btn, container, narrow } from "@/lib/styles";
 
 /**
  * One Punjabi or Hindi page (see lib/i18n.ts). Prices, the phone number and
@@ -194,7 +194,7 @@ export function LocalizedPage({ lang, path }: { lang: Lang; path: LocalizedPath 
       {/* Opening hours (location page) */}
       {path === "/location" ? (
         <section className="pb-12">
-          <div className={`${container} max-w-3xl`}>
+          <div className={narrow}>
             <h2 className={`${head} text-2xl font-bold leading-snug text-brand-ink`}>{HOURS_TEXT[lang].caption}</h2>
             <HoursTable lang={lang} className="mt-4 border-t border-brand-line" />
             <OpenStatus lang={lang} className={`mt-3 ${lang === "pa" ? "font-gurmukhi" : "font-body"}`} />
@@ -205,7 +205,7 @@ export function LocalizedPage({ lang, path }: { lang: Lang; path: LocalizedPath 
       {/* Fees (prices page) */}
       {feeRows.length ? (
         <section className="pb-12">
-          <div className={`${container} max-w-3xl`}>
+          <div className={narrow}>
             <table className="w-full border-collapse overflow-hidden rounded-2xl border border-brand-line text-left text-[15px]">
               <thead className="bg-brand-warm">
                 <tr>
@@ -228,7 +228,7 @@ export function LocalizedPage({ lang, path }: { lang: Lang; path: LocalizedPath 
 
       {/* Sections */}
       {page.sections?.length ? (
-        <div className={`${container} flex max-w-3xl flex-col gap-12 pb-12`}>
+        <div className={`${narrow} flex flex-col gap-12 pb-12`}>
           {page.sections.map((s) => (
             <section key={s.heading}>
               <h2 className={`${head} text-2xl font-bold leading-snug text-brand-ink`}>{s.heading}</h2>
@@ -312,7 +312,7 @@ export function LocalizedPage({ lang, path }: { lang: Lang; path: LocalizedPath 
       {/* Dr. Sahu's message in his own Punjabi words (Punjabi home only) */}
       {lang === "pa" && path === "/" ? (
         <section className="bg-brand-warm py-12">
-          <blockquote className={`${container} max-w-3xl`}>
+          <blockquote className={narrow}>
             <p className="text-[clamp(1.3rem,2.4vw,1.6rem)] font-semibold leading-[1.75]">“{doctor.punjabi.quote}”</p>
             {doctor.punjabi.paragraphs.slice(0, 2).map((para) => (
               <p key={para} className="mt-3 text-[17px] leading-[1.9] text-brand-muted">{para}</p>
@@ -325,7 +325,7 @@ export function LocalizedPage({ lang, path }: { lang: Lang; path: LocalizedPath 
       {/* FAQs */}
       {page.faqs?.length ? (
         <section className="pb-12 pt-4">
-          <div className={`${container} max-w-3xl`}>
+          <div className={narrow}>
             <h2 className={`${head} text-2xl font-bold text-brand-ink`}>{ui.questions}</h2>
             <div className="mt-4">
               <FaqAccordion faqs={page.faqs} font={lang === "pa" ? "font-gurmukhi" : "font-body"} />
@@ -347,7 +347,7 @@ export function LocalizedPage({ lang, path }: { lang: Lang; path: LocalizedPath 
 
       {/* Doctor, disclaimer, English version */}
       <section className="py-12">
-        <div className={`${container} max-w-3xl`}>
+        <div className={narrow}>
           <p className="font-body text-lg font-bold text-brand-ink">{doctor.name}</p>
           <p className="font-body text-[15px] text-brand-muted">
             {doctor.credentials} · {ui.doctorRole}

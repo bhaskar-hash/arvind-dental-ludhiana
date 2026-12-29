@@ -17,9 +17,11 @@ export function serviceFacts(slug: string): { label: string; value: string }[] {
       ? `From ${formatRupees(implantFromFee)} per implant; your total in writing after an examination`
       : slug === "crowns" && zirconia && pfm
         ? `Zirconia from ${formatRupees(zirconia)}, PFM from ${formatRupees(pfm)} per tooth`
-        : slug === "paediatric-dentistry"
-          ? `Check-up ${formatRupees(routineFees.checkup)}; any treatment priced before it starts`
-          : "Written estimate after an examination, before treatment starts";
+        : slug === "teeth-cleaning"
+          ? `${formatRupees(routineFees.cleaning)} for scaling and polishing; heavy build-up may need a second visit`
+          : slug === "paediatric-dentistry" || slug === "emergency-dental-care"
+            ? `Check-up ${formatRupees(routineFees.checkup)}; any treatment priced before it starts`
+            : "Written estimate after an examination, before treatment starts";
 
   return [
     { label: "Treated by", value: `${doctor.name}, ${doctor.credentialsShort}${doctor.registration ? ` · ${doctor.registration}` : ""}` },

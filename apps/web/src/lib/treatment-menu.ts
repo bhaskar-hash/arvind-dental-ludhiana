@@ -111,10 +111,10 @@ export const menuGroups: MenuGroup[] = [
     items: [
       { label: "Root canal treatment", href: "/services/root-canal-treatment", lead: true },
       { label: "Check-ups & digital X-rays", href: more("Routine Check-ups") },
-      { label: "Teeth cleaning (scaling)", href: more("Teeth Cleaning (Scaling)") },
-      { label: "Fillings & sealants", href: more("Fillings & Sealants") },
+      { label: "Teeth cleaning (scaling)", href: "/services/teeth-cleaning" },
+      { label: "Fillings", href: "/services/tooth-fillings" },
+      { label: "Extractions & wisdom teeth", href: "/services/tooth-extraction" },
       { label: "Laser gum treatment", href: "/services/laser-dentistry" },
-      { label: "Extractions & wisdom teeth", href: more("Tooth Extractions") },
       { label: "Kids' dentistry", href: "/services/paediatric-dentistry" },
     ],
   },

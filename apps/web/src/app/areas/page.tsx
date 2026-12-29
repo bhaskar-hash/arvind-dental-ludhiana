@@ -12,7 +12,7 @@ import { areaAlternates } from "@/lib/i18n-areas";
 import { formatRupees, implantFromFee, priceGuide, routineFees } from "@/lib/pricing";
 import { buildDentistSchema, buildFaqSchema } from "@/lib/schema";
 import { ogCard, pageTitle } from "@/lib/seo";
-import { container, eyebrow, h1, h2, lead } from "@/lib/styles";
+import { container, eyebrow, h1, h2, lead, narrow } from "@/lib/styles";
 
 const checkup = formatRupees(routineFees.checkup);
 const implants = formatRupees(implantFromFee);
@@ -101,7 +101,7 @@ export default function AreasPage() {
       </section>
       <StandardsBand />
       <section className="bg-brand-warm py-16 md:py-24">
-        <div className={`${container} max-w-3xl`}>
+        <div className={narrow}>
           <p className={eyebrow}>Coming from out of town</p>
           <h2 className={h2}>Questions before you travel</h2>
           <div className="mt-8">
