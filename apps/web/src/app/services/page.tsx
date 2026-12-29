@@ -15,7 +15,7 @@ import { opening } from "@/lib/text";
 import { slugify } from "@/lib/treatment-menu";
 
 const title = "Dental Treatments & Services in Ludhiana";
-const description = `Every treatment at ${business.name}, ${business.addressLocality}: implants, root canal, fillings, cleaning, crowns, veneers, dentures, children's and emergency care.`;
+const description = `Dental treatments in ${business.addressLocality} at RedCity Dental Care: implants, root canal, fillings, cleaning, crowns, veneers, dentures, children's and emergency care.`;
 
 export const metadata: Metadata = {
   title: pageTitle(title),
@@ -146,6 +146,15 @@ export default function ServicesIndexPage() {
                 );
               })}
             </div>
+            {g.id === "treat-and-protect" ? (
+              <p className="mt-8 font-body text-brand-muted">
+                Planning check-ups for a team? See{" "}
+                <Link href="/dental-camps" className="font-semibold text-brand-red underline">
+                  dental check-ups at your workplace
+                </Link>
+                .
+              </p>
+            ) : null}
           </div>
         </section>
       ))}

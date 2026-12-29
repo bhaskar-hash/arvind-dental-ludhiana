@@ -2,7 +2,9 @@
 
 The version to share with Dr. Sahu is `RedCity-Ads-Plan-Dr-Sahu.docx` in this folder.
 
-**Check first:** the Dental Council rules restrict dentists' advertising. Dr. Sahu should confirm with the Punjab State Dental Council that factual paid ads are allowed before spending. The ads below stay factual (name, degree, service, fee, address), but that does not make them approved.
+**Check first: no paid ads until Dr. Sahu has asked the dental council.** The dentists' code of ethics ([2014, chapter 8](https://www.ida.org.in/pdf/4_Code_of_Ethics_2014.pdf)) lets a dentist advertise with decorum (8.1) and have a factual website with fees (8.2.9). It also bars inducements and rebates (8.1.3) and using the dentist's name for self-praise (8.2). It doesn't mention search ads. The ads below stay factual, but that does not make them approved.
+
+If the council says yes, use the clinic's name in headlines rather than Dr. Sahu's name and degree, and don't advertise the membership discounts.
 
 ## The system
 
@@ -31,7 +33,7 @@ Ad → landing page → WhatsApp, call or form → the WhatsApp message carries 
 - NRI families, October to March: add "dental implant consultation ludhiana". No same-day implant claims.
 - Negative keywords: free, cheapest, discount, offer, home remedy, government hospital, course, job, jobs, salary, college, admission, BDS, equipment, lab, wholesale, pdf.
 - Call extension: 76268 58230. Location extension: link the Google Business Profile.
-- Headlines: RedCity Dental, Model Gram · Dr. Arvind Sahu, MDS · Reg. No. 20407A · Dental Implants in Ludhiana · Prosthodontist, MDS · Examination Fee ₹300 · Written Estimate First · South Model Gram, Ludhiana · Implant, Bridge or Denture · Book on WhatsApp · Call 76268 58230
+- Headlines: RedCity Dental, Model Gram · Reg. No. 20407A · Dental Implants in Ludhiana · Examination Fee ₹300 · Written Estimate First · South Model Gram, Ludhiana · Implant, Bridge or Denture · Book on WhatsApp · Call 76268 58230
 - Descriptions: "Implant consultation with Dr. Arvind Sahu, MDS (Prosthodontics). X-ray if needed." · "Your options and a written cost estimate before any treatment starts. Book on WhatsApp."
 
 ## Meta setup: education only

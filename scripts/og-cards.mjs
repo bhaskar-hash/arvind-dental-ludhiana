@@ -136,16 +136,17 @@ for (const file of walk(PAGES, ".html")) {
   });
 }
 
+// One or two facts, large enough to read in a phone's small preview.
 function facts({ id, lang }) {
   const w = WORDS[lang];
   const topic = id.replace(/^(pa|hi)-/, "");
-  if (topic === "service-dental-implants") return [w.implant, w.estimate];
+  if (topic === "service-dental-implants") return [w.implant];
   if (topic === "service-crowns") return [`PFM from ${price.pfm}`, `Zirconia from ${price.zirconia}`];
   if (topic === "service-teeth-cleaning") return [w.cleaning, w.checkup];
   if (topic.startsWith("service-")) return [w.checkup, w.estimate];
   if (topic === "prices") return [w.estimate];
   if (id === "location") return hours;
-  return [w.checkup, w.cleaning, w.implant];
+  return [w.checkup, w.implant];
 }
 
 const url = (path) => pathToFileURL(join(PUBLIC, path)).href;
@@ -196,13 +197,13 @@ body{width:1200px;height:630px;overflow:hidden;display:flex;background:#2B0A0F;c
 .logo b{display:block;font:800 40px/1 var(--head);letter-spacing:-.02em}
 .logo b i{font-style:normal;color:#F2707E}
 .logo small{display:block;margin-top:8px;font-size:14px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:#CDBCB9}
-.label{margin-top:34px;font-size:25px;font-weight:600;line-height:1.3;color:#EBCF7C}
+.label{margin-top:32px;font-size:27px;font-weight:600;line-height:1.3;color:#EBCF7C}
 .fit{flex:1;min-height:0;display:flex;align-items:flex-start;padding-top:12px}
 h1{font-family:var(--head),var(--gur),"Kohinoor Devanagari",sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.1;text-wrap:balance}
 :is([lang=pa],[lang=hi]) h1{letter-spacing:0;line-height:1.34;font-weight:700}
-.facts{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:26px}
-.facts span{border-radius:12px;background:#fff;color:#1F1718;padding:10px 16px;font-size:25px;font-weight:700;line-height:1.25;white-space:nowrap}
-.foot{font-size:18.5px;line-height:1.5;color:#E3D1CE}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:28px}
+.facts span{border-radius:12px;background:#fff;color:#1F1718;padding:10px 16px;font-size:28px;font-weight:700;line-height:1.25;white-space:nowrap}
+.foot{margin-right:-40px;font-size:17.5px;line-height:1.5;color:#E3D1CE;white-space:nowrap}
 .foot b{color:#fff;font-weight:600}
 .pic{position:relative;flex:1;background:#FBF6F4}
 .pic>img{width:100%;height:100%;object-fit:cover;display:block}
@@ -228,7 +229,7 @@ h1{font-family:var(--head),var(--gur),"Kohinoor Devanagari",sans-serif;font-weig
   // The largest heading that fits the space.
   document.fonts.ready.then(() => {
     const h = document.querySelector("h1"), box = document.querySelector(".fit");
-    for (let s = 62; s > 30; s--) { h.style.fontSize = s + "px"; if (h.offsetHeight <= box.clientHeight - 14 && h.scrollWidth <= box.clientWidth) break; }
+    for (let s = 62; s > 30; s--) { h.style.fontSize = s + "px"; if (h.offsetHeight <= box.clientHeight - 40 && h.scrollWidth <= box.clientWidth) break; }
   });
 </script></body></html>`;
 
@@ -252,7 +253,7 @@ async function make(card) {
     `--screenshot=${png}`,
     pathToFileURL(html).href,
   ]);
-  await run("sips", ["-s", "format", "jpeg", "-s", "formatOptions", "80", png, "--out", jpg]);
+  await run("sips", ["-s", "format", "jpeg", "-s", "formatOptions", "72", png, "--out", jpg]);
   return `${relative(ROOT, jpg)}  ${Math.round(statSync(jpg).size / 1024)} KB`;
 }
 

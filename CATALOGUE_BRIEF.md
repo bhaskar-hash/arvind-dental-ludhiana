@@ -53,7 +53,7 @@ Work through Parts 1 to 6 in order.
 - Real photos of Dr. Sahu and the clinic come only from the files in Part 3.
 - The before/after case photos in `apps/web/public/cases/` are **not** used in this catalogue.
 
-**Words to avoid** (Dental Council advertising norms and consumer law)
+**Words to avoid** (the dentists' code of ethics, chapter 8, and consumer law; the full rules are in `AGENTS.md`)
 
 - "best", "No. 1", "top", "leading", "guaranteed", "100%", "painless", "permanent", "cheapest", "free", "miracle", "risk-free"
 - Comparisons with other clinics

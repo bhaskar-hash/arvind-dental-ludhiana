@@ -260,9 +260,16 @@ for (const p of pages.values()) {
 // The prices pages are left out: their calculator shows sums.
 const priceFile = readFileSync(join(ROOT, "apps/web/src/lib/pricing.ts"), "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
 const ownPrices = new Set([...priceFile.matchAll(/\b\d{3,6}\b/g)].map((m) => Number(m[0])));
+// Sums the pages work out from those prices: [which pages, amount, what it adds up].
+const SUMS = [
+  [/\/areas\/mullanpur-dakha$/, 1200, "a check-up each for four people"],
+  [/^\/blog\/dental-membership-vs-insurance$/, 2600, "two check-ups and two cleanings"],
+];
 const strangePrices = (route, text) => {
-  for (const m of text.matchAll(/(?:₹|\bRs\.?|\brupees)\s?([\d,]+)/gi)) {
-    if (!ownPrices.has(Number(m[1].replace(/,/g, "")))) error(route, `price not in lib/pricing.ts: …${around(text, m.index, m[0].length)}…`);
+  for (const m of text.matchAll(/(?:₹|\bRs\.?|\brupees)\s?(\d[\d,]*)/gi)) {
+    const amount = Number(m[1].replace(/,/g, ""));
+    if (ownPrices.has(amount) || SUMS.some(([on, sum]) => on.test(route) && sum === amount)) continue;
+    error(route, `price not in lib/pricing.ts: …${around(text, m.index, m[0].length)}…`);
   }
 };
 for (const p of pages.values()) if (!p.route.endsWith("/cost-and-payment")) strangePrices(p.route, p.text);
@@ -278,7 +285,7 @@ for (const name of ["llms.txt", "llms-full.txt"]) {
   const text = readFileSync(file, "utf8");
   strangePrices(`/${name}`, text);
   for (const m of text.matchAll(/https:\/\/www\.redcitydental\.com[^\s),]*/g)) {
-    const t = toRoute(m[0]);
+    const t = toRoute(m[0].replace(/[.:;]+$/, ""));
     const target = pages.get(t.path);
     if (!target && !isFile(t.path)) error(`/${name}`, `broken link ${m[0]}`);
     else if (t.hash && target && !target.ids.has(t.hash)) error(`/${name}`, `link to missing section ${m[0]}`);
