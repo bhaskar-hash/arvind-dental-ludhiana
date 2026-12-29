@@ -1,4 +1,5 @@
 import { ARTICLES_UPDATED, type BlogPost } from "./blog";
+import { reviewedOn } from "./doctor-review";
 import { SOURCES, type Source, type SourceKey } from "./sources";
 
 /**
@@ -49,58 +50,52 @@ export function publishedDate(post: BlogPost) {
 }
 
 /** Articles whose content changed after ARTICLES_UPDATED, with the date of that change. */
-const articleUpdated: Record<string, string> = {
-  "dental-implant-cost-factors": "2026-12-30",
-  "dental-fluorosis-treatment-punjab": "2026-12-30",
-  "wisdom-tooth-impaction-pain-swelling-ludhiana": "2026-12-30",
-  "bridal-pre-wedding-smile-makeover-timeline": "2026-12-30",
-  "guided-dental-implant-surgery": "2026-12-30",
-};
+const articleUpdated: Record<string, string> = {};
 
 export function updatedDate(post: BlogPost) {
   return articleUpdated[post.slug] ?? ARTICLES_UPDATED;
 }
 
 /**
- * Whose name an article carries. A new article is published under the clinic's
- * name until Dr. Sahu has read it. After that, take it off this list and add
- * the date to doctor-review.ts.
+ * Whose name an article carries. It is published under the clinic's name until
+ * Dr. Sahu has read it: add the date they read it to doctor-review.ts and
+ * their name appears on the article and in its structured data. Never add one
+ * on their behalf.
  */
-const CLINIC_BYLINE = new Set<string>([]);
-
 export function articleByline(post: BlogPost): "doctor" | "clinic" {
-  return CLINIC_BYLINE.has(post.slug) ? "clinic" : "doctor";
+  return reviewedOn(`/blog/${post.slug}`) ? "doctor" : "clinic";
 }
 
-
 const articleSourceKeys: Record<string, SourceKey[]> = {
-  "signs-you-might-need-a-root-canal": ["nhsRootCanal", "aaeRootCanal", "nhsAbscess"],
-  "dental-implants-vs-bridges": ["ohfImplants", "ccBridges", "adaImplants"],
-  "dental-implant-cost-factors": ["ohfImplants", "ccImplants"],
-  "veneers-vs-crowns": ["ccCrowns"],
-  "root-canal-aftercare-tips": ["nhsRootCanal", "aaeRootCanal"],
-  "how-to-choose-a-dentist-in-ludhiana": ["nhsCheckups", "whoOralHealth"],
-  "living-with-dental-implants-long-term": ["ohfImplants", "adaImplants"],
-  "teeth-whitening-myths": ["nhsWhitening"],
-  "denture-care-guide": ["nhsDentures", "ohfDentures"],
-  "dental-emergency-first-aid": ["nhsToothache", "nhsAbscess", "iadt"],
-  "childs-first-dental-visit": ["nhsChildren", "nhsCheckups"],
+  "signs-you-might-need-a-root-canal": ["nhsRootCanal", "adaRootCanals", "nhsToothache", "nhsAbscess"],
+  "dental-implants-vs-bridges": ["ccBridges", "ccImplants", "ohfImplants"],
+  "dental-implant-cost-factors": ["ccImplants", "ccBoneGraft", "ohfImplants"],
+  "veneers-vs-crowns": ["ccVeneers", "ccCrowns", "ohfVeneers"],
+  "root-canal-aftercare-tips": ["nhsRootCanal", "adaRootCanals", "aaeRootCanal"],
+  "what-is-laser-dentistry": ["ccLaser", "nhsGum"],
+  "how-to-choose-a-dentist-in-ludhiana": ["dentistsCode", "nhsCheckups", "ccProsthodontics"],
+  "living-with-dental-implants-long-term": ["ohfImplants", "ccImplants", "adaImplants"],
+  "teeth-whitening-myths": ["adaNaturalWhitening", "adaWhitening", "nhsWhitening"],
+  "denture-care-guide": ["ohfDentureCare", "nhsDentures", "ohfDentures"],
+  "dental-emergency-first-aid": ["nhsKnockedOut", "nhsBroken", "nhsToothache", "nhsAbscess", "iadt"],
+  "childs-first-dental-visit": ["nhsChildren", "nhsCheckups", "nhsKnockedOut"],
   "zirconia-vs-pfm-crowns": ["ccCrowns"],
-  "does-teeth-cleaning-damage-enamel": ["nhsGum", "nhsCheckups"],
+  "does-teeth-cleaning-damage-enamel": ["ccCleaning", "nhsGum", "nhsCheckups"],
   "severe-toothache-relief-at-night": ["nhsToothache", "nhsAbscess"],
-  "snap-on-dentures-overdentures": ["nhsDentures", "ohfImplants"],
-  "nri-dental-implants-cost-punjab": ["ohfImplants", "ccImplants"],
-  "all-on-4-vs-all-on-6-implants": ["ccImplants", "adaImplants"],
-  "single-visit-root-canal": ["aaeRootCanal", "nhsRootCanal"],
-  "fast-track-same-day-teeth-nri": ["ccImplants", "ohfImplants"],
-  "dental-membership-vs-insurance": ["nhsCheckups"],
-  "dental-fluorosis-treatment-punjab": ["whoFluoride"],
-  "full-mouth-rehabilitation-tooth-wear-bruxism": ["nhsGrinding"],
-  "wisdom-tooth-impaction-pain-swelling-ludhiana": ["nhsWisdom"],
-  "bridal-pre-wedding-smile-makeover-timeline": ["nhsWhitening"],
-  "guided-dental-implant-surgery": ["ccImplants", "ohfImplants"],
-  "dental-implants-with-bone-loss": ["ccImplants", "adaImplants"],
-  "clear-aligners-vs-braces": ["nhsBraces"],
+  "snap-on-dentures-overdentures": ["ohfImplants", "ohfDentures", "nhsDentures"],
+  "nri-dental-implants-cost-punjab": ["ccImplants", "ohfImplants"],
+  "all-on-4-vs-all-on-6-implants": ["fullArchReview", "fullArchCohort", "ccImplants"],
+  "composite-bonding-vs-porcelain-veneers": ["ccBonding", "ccVeneers", "ohfVeneers"],
+  "single-visit-root-canal": ["cochraneRootCanal", "nhsRootCanal", "adaRootCanals"],
+  "fast-track-same-day-teeth-nri": ["cochraneLoading", "ccImplants"],
+  "dental-membership-vs-insurance": ["arogyaSanjeevani", "nhsCheckups"],
+  "dental-fluorosis-treatment-punjab": ["cgwbPunjab", "whoFluoride", "adaFluorosis", "adaFluorideFilters", "adaWhiteningTopic", "fluorosisReview"],
+  "full-mouth-rehabilitation-tooth-wear-bruxism": ["ccBruxism", "nhsGrinding", "ohfErosion", "ccProsthodontics"],
+  "wisdom-tooth-impaction-pain-swelling-ludhiana": ["nhsWisdom", "ccPericoronitis", "adaWisdom", "ohfWisdom"],
+  "bridal-pre-wedding-smile-makeover-timeline": ["nhsWhitening", "ccBonding", "ccVeneers"],
+  "guided-dental-implant-surgery": ["bdjGuided", "jpdGuided", "ccImplants"],
+  "dental-implants-with-bone-loss": ["ccBoneGraft", "ccImplants", "ohfImplants"],
+  "clear-aligners-vs-braces": ["aaoAligners", "nhsBraces"],
   "sensitive-teeth-causes-and-relief": ["ohfSensitive", "adaSensitive", "nhsToothache", "nhsGum"],
   "bleeding-gums-causes-and-treatment": ["nhsGum", "ohfGum", "whoOralHealth", "adaGum"],
 };
@@ -127,15 +122,30 @@ export function topicOf(post: BlogPost) {
   );
 }
 
-/** About 200 words a minute, rounded up. */
+/** About 200 words a minute, counting the short answer and the tables. */
 export function readingMinutes(post: BlogPost) {
-  const words = post.sections.map((s) => `${s.heading} ${s.body}`).join(" ").split(/\s+/).length;
-  return Math.max(1, Math.ceil(words / 200));
+  const words = [post.answer, ...post.sections.flatMap((s) => [s.heading, s.body, ...(s.table?.rows.flat() ?? [])])]
+    .join(" ")
+    .split(/\s+/).length;
+  return Math.max(1, Math.round(words / 200));
 }
 
-/** Up to `n` other articles: same treatment first, then the same topic. */
+/** What to read next where the topic has few articles of its own. */
+const readNext: Record<string, string[]> = {
+  "childs-first-dental-visit": ["dental-emergency-first-aid", "dental-fluorosis-treatment-punjab", "does-teeth-cleaning-damage-enamel"],
+  "how-to-choose-a-dentist-in-ludhiana": ["dental-membership-vs-insurance", "dental-implant-cost-factors", "dental-implants-vs-bridges"],
+  "dental-membership-vs-insurance": ["how-to-choose-a-dentist-in-ludhiana", "dental-implant-cost-factors", "zirconia-vs-pfm-crowns"],
+  "does-teeth-cleaning-damage-enamel": ["bleeding-gums-causes-and-treatment", "sensitive-teeth-causes-and-relief", "teeth-whitening-myths"],
+  "bleeding-gums-causes-and-treatment": ["does-teeth-cleaning-damage-enamel", "sensitive-teeth-causes-and-relief", "what-is-laser-dentistry"],
+  "full-mouth-rehabilitation-tooth-wear-bruxism": ["zirconia-vs-pfm-crowns", "sensitive-teeth-causes-and-relief", "all-on-4-vs-all-on-6-implants"],
+  "clear-aligners-vs-braces": ["composite-bonding-vs-porcelain-veneers", "veneers-vs-crowns", "bridal-pre-wedding-smile-makeover-timeline"],
+};
+
+/** Up to `n` other articles: hand-picked, or the same treatment first and then the same topic. */
 export function relatedArticles(post: BlogPost, all: BlogPost[], n = 3) {
   const others = all.filter((p) => p.slug !== post.slug);
+  const picked = readNext[post.slug];
+  if (picked) return picked.flatMap((slug) => others.filter((p) => p.slug === slug)).slice(0, n);
   const sameService = others.filter((p) => post.relatedService && p.relatedService === post.relatedService);
   const topic = topicOf(post);
   const sameTopic = others.filter((p) => !sameService.includes(p) && topicOf(p).id === topic.id);

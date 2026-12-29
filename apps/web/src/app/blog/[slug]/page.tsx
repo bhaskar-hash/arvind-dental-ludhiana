@@ -1,8 +1,9 @@
 import Link from "next/link";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { AiImage } from "@/components/AiImage";
+import { ArticleBody } from "@/components/ArticleBody";
+import { PlanTable } from "@/components/PlanTable";
 import { PhotoReviewCta } from "@/components/Sections";
 import { articleCover } from "@/lib/illustrations";
 import { JsonLd } from "@/components/JsonLd";
@@ -11,12 +12,12 @@ import { blogPosts, getBlogPostBySlug } from "@/lib/blog";
 import { getServiceBySlug } from "@/lib/services";
 import { buildBlogPostSchemaGraph } from "@/lib/schema";
 import { business } from "@/lib/business";
-import { routineFees } from "@/lib/pricing";
 import { doctor } from "@/lib/doctor";
 import { ogImagesFor, pageTitle } from "@/lib/seo";
-import { articleByline, articleSources, publishedDate, readingMinutes, relatedArticles, updatedDate } from "@/lib/article-meta";
+import { articleByline, articleSources, publishedDate, readingMinutes, relatedArticles, topicOf, updatedDate } from "@/lib/article-meta";
 import { reviewedOn } from "@/lib/doctor-review";
 import { slugify } from "@/lib/treatment-menu";
+import { container, eyebrow } from "@/lib/styles";
 
 export function generateStaticParams() {
   return blogPosts.map((p) => ({ slug: p.slug }));
@@ -40,144 +41,11 @@ export function generateMetadata({
       type: "article",
       publishedTime: publishedDate(post),
       modifiedTime: updatedDate(post),
-      authors: [`${business.siteUrl}/about`],
+      authors: [articleByline(post) === "doctor" ? `${business.siteUrl}/about` : business.siteUrl],
       // The article's own cover, so a link shared on WhatsApp shows its picture.
       images: ogImagesFor(articleCover(post.slug)),
     },
   };
-}
-
-function formatInline(text: string) {
-  const parts = text.split(/(\*\*[^*]+\*\*)/g);
-  return parts.map((part, i) => {
-    if (part.startsWith("**") && part.endsWith("**")) {
-      return (
-        <strong key={i} className="font-semibold text-brand-ink">
-          {part.slice(2, -2)}
-        </strong>
-      );
-    }
-    return part;
-  });
-}
-
-function renderFormattedBody(body: string) {
-  const blocks = body.split("\n\n").map((b) => b.trim()).filter(Boolean);
-
-  return (
-    <div className="mt-3 flex flex-col gap-4 font-body text-[17px] leading-relaxed text-brand-muted">
-      {blocks.map((block, idx) => {
-        // The first plain paragraph of a section answers its heading: shown as
-        // a lead line (no "Direct Answer" label, which reads oddly to patients).
-        if (idx === 0 && !/^(• |- |\d+\.\s)/.test(block) && !block.includes("\n• ")) {
-          return (
-            <p key={idx} className="font-medium leading-relaxed text-brand-ink">
-              {formatInline(block)}
-            </p>
-          );
-        }
-
-        if (
-          block.startsWith("**Direct Answer:**") ||
-          block.startsWith("**Crisp Answer:**") ||
-          block.startsWith("**Quick Answer:**") ||
-          block.startsWith("**Key Takeaway:**") ||
-          block.startsWith("**At a Glance:**")
-        ) {
-          return (
-            <div
-              key={idx}
-              className="rounded-2xl border border-brand-red/20 bg-brand-warm/60 p-4 sm:p-5 text-brand-ink"
-            >
-              <p className="font-medium text-brand-ink leading-relaxed">
-                {formatInline(block)}
-              </p>
-            </div>
-          );
-        }
-
-        if (
-          block.includes("\n• ") ||
-          block.startsWith("• ") ||
-          block.includes("\n- ") ||
-          block.startsWith("- ")
-        ) {
-          const lines = block.split("\n").map((l) => l.trim()).filter(Boolean);
-          const hasIntro = !lines[0].startsWith("• ") && !lines[0].startsWith("- ");
-          const intro = hasIntro ? lines[0] : null;
-          const items = (hasIntro ? lines.slice(1) : lines).map((l) =>
-            l.replace(/^[•\-]\s*/, "")
-          );
-
-          return (
-            <div key={idx} className="space-y-2">
-              {intro ? <p>{formatInline(intro)}</p> : null}
-              <ul className="list-disc pl-5 space-y-1.5 marker:text-brand-red">
-                {items.map((item, itemIdx) => (
-                  <li key={itemIdx} className="leading-relaxed">
-                    {formatInline(item)}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          );
-        }
-
-        if (/^\d+\.\s/.test(block)) {
-          const lines = block.split("\n").map((l) => l.trim()).filter(Boolean);
-          const hasIntro = !/^\d+\.\s/.test(lines[0]);
-          const intro = hasIntro ? lines[0] : null;
-          const items = (hasIntro ? lines.slice(1) : lines).map((l) =>
-            l.replace(/^\d+\.\s*/, "")
-          );
-
-          return (
-            <div key={idx} className="space-y-2">
-              {intro ? <p>{formatInline(intro)}</p> : null}
-              <ol className="list-decimal pl-5 space-y-2 marker:font-semibold marker:text-brand-ink">
-                {items.map((item, itemIdx) => (
-                  <li key={itemIdx} className="leading-relaxed">
-                    {formatInline(item)}
-                  </li>
-                ))}
-              </ol>
-            </div>
-          );
-        }
-
-        if (block.startsWith("![") && block.includes("](") && block.endsWith(")")) {
-          const match = block.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
-          if (match) {
-            const [, alt, src] = match;
-            return (
-              <figure key={idx} className="my-4">
-                <span className="relative block overflow-hidden rounded-2xl border border-brand-line bg-white shadow-sm">
-                  <Image
-                    src={src}
-                    alt={alt}
-                    width={1024}
-                    height={1024}
-                    className="w-full h-auto object-contain"
-                    sizes="(min-width: 768px) 672px, 100vw"
-                  />
-                  <span className="pointer-events-none absolute bottom-2 left-2 rounded-full bg-black/60 px-2 py-0.5 font-body text-[10px] font-semibold text-white">
-                    AI illustration
-                  </span>
-                </span>
-                {alt ? (
-                  <figcaption className="mt-2 text-center font-body text-xs text-brand-muted">
-                    {alt}
-                  </figcaption>
-                ) : null}
-              </figure>
-            );
-          }
-        }
-
-        return <p key={idx}>{formatInline(block)}</p>;
-      })}
-    </div>
-  );
 }
 
 const longDate = (d: string) =>
@@ -203,6 +71,14 @@ export default function BlogPostPage({
   const byClinic = articleByline(post) === "clinic";
   const reviewed = reviewedOn(`/blog/${post.slug}`);
 
+  // The treatment page (or the price list) first, then three more articles.
+  const nextLinks = [
+    relatedService
+      ? { kind: "Treatment", title: relatedService.name, href: `/services/${relatedService.slug}` }
+      : { kind: "Prices", title: "Prices and plans at RedCity Dental", href: "/cost-and-payment" },
+    ...related.map((r) => ({ kind: `Article · ${readingMinutes(r)} min`, title: r.title, href: `/blog/${r.slug}` })),
+  ];
+
   // Stable anchor ids for the contents list ("In this article").
   const seen = new Set<string>();
   const sectionIds = post.sections.map((sec, i) => {
@@ -212,10 +88,24 @@ export default function BlogPostPage({
     return id;
   });
 
+  const topic = topicOf(post);
+  const toc = (
+    <ol className="mt-3 flex flex-col gap-2 text-[15px] leading-snug">
+      {post.sections.map((sec, i) => (
+        <li key={sectionIds[i]}>
+          <a href={`#${sectionIds[i]}`} className="block text-brand-ink underline-offset-4 hover:text-brand-red hover:underline">
+            {sec.heading}
+          </a>
+        </li>
+      ))}
+    </ol>
+  );
+
   return (
     <main>
       <JsonLd data={buildBlogPostSchemaGraph(post, { image: cover?.src, sources })} />
       <Breadcrumbs
+        width="max-w-6xl"
         items={[
           { name: "Home", path: "/" },
           { name: "Blog", path: "/blog" },
@@ -223,170 +113,154 @@ export default function BlogPostPage({
         ]}
       />
 
-      <article className="px-6 py-16 sm:py-20 max-w-2xl mx-auto">
-        {cover ? (
-          <figure className="mb-10">
-            <span className="relative block overflow-hidden rounded-3xl border border-brand-line/60 bg-white shadow-sm">
-              <AiImage
-                image={cover}
-                priority
-                sizes="(min-width: 768px) 720px, 100vw"
-                className="block h-auto w-full object-contain"
-              />
-            </span>
-            {cover.alt ? (
-              <figcaption className="mt-2.5 text-center font-body text-xs text-brand-muted">
-                {cover.alt}
-              </figcaption>
+      {/* On wide screens the contents list sits beside the text and stays in view. */}
+      <article
+        className={`${container} grid pb-16 pt-8 sm:pb-20 md:pt-12 lg:grid-cols-[minmax(0,44rem)_minmax(0,1fr)] lg:gap-x-16`}
+      >
+        <header>
+          <Link href={`/blog#${topic.id}`} className={`${eyebrow} underline-offset-4 hover:underline`}>
+            {topic.title}
+          </Link>
+          <h1 className="mt-3 font-headline text-[clamp(2rem,4.4vw,3rem)] font-extrabold leading-[1.1] tracking-[-0.02em]">
+            {post.title}
+          </h1>
+          <p className="mt-4 text-sm leading-relaxed text-brand-muted">
+            {byClinic ? (
+              <>By {business.name}</>
+            ) : (
+              <>
+                By{" "}
+                <Link href="/about" className="font-semibold text-brand-ink underline-offset-2 hover:underline">
+                  {doctor.name}
+                </Link>
+                , {doctor.credentials}
+                {doctor.registration ? ` · ${doctor.registration}` : ""}
+              </>
+            )}
+            <br />
+            {reviewed ? (
+              <>
+                Reviewed by {doctor.name} on <time dateTime={reviewed}>{longDate(reviewed)}</time> ·{" "}
+              </>
             ) : null}
-          </figure>
-        ) : null}
-        <h1 className="font-headline text-[clamp(2rem,4vw,2.75rem)] font-extrabold leading-[1.1] tracking-[-0.01em]">
-          {post.title}
-        </h1>
-        <p className="mt-4 font-body text-sm leading-relaxed text-brand-muted">
-          {byClinic ? (
-            <>
-              By <span className="font-semibold text-brand-ink">{business.name}</span>
-            </>
-          ) : (
-            <>
-              By{" "}
-              <Link href="/about" className="font-semibold text-brand-ink underline-offset-2 hover:underline">
+            Updated <time dateTime={updated}>{longDate(updated)}</time> · {readingMinutes(post)} min read
+          </p>
+
+          <div className="mt-7 rounded-[20px] bg-brand-blush p-6 md:p-7">
+            <p className="text-sm font-bold text-brand-red">The short answer</p>
+            <p className="mt-2 text-lg leading-relaxed text-brand-ink">{post.answer}</p>
+          </div>
+        </header>
+
+        <aside className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <nav
+            aria-label="In this article"
+            className="mt-8 rounded-[20px] border border-brand-line bg-white p-6 lg:sticky lg:top-28 lg:mt-0"
+          >
+            <p className="text-sm font-bold text-brand-ink">In this article</p>
+            {toc}
+          </nav>
+        </aside>
+
+        <div className="lg:col-start-1">
+          {cover ? (
+            <figure className="mt-10">
+              <span className="relative block overflow-hidden rounded-[20px] border border-brand-line bg-white">
+                <AiImage
+                  image={cover}
+                  priority
+                  sizes="(min-width: 768px) 704px, 100vw"
+                  className="block h-auto w-full object-contain"
+                />
+              </span>
+            </figure>
+          ) : null}
+
+          <div className="mt-12 flex flex-col gap-12">
+            {post.sections.map((section, i) => (
+              <section key={sectionIds[i]} id={sectionIds[i]} className="scroll-mt-24">
+                <h2 className="font-headline text-[1.65rem] font-bold leading-tight tracking-[-0.01em]">{section.heading}</h2>
+                <ArticleBody body={section.body} />
+                {section.table ? <PlanTable table={section.table} className="mt-6" /> : null}
+              </section>
+            ))}
+          </div>
+
+          {sources.length ? (
+            <section aria-labelledby="sources" className="mt-14 border-t border-brand-line pt-8">
+              <h2 id="sources" className="font-headline text-xl font-bold">
+                Where this comes from
+              </h2>
+              <ul className="mt-4 flex flex-col gap-2.5 text-[15px]">
+                {sources.map((src) => (
+                  <li key={src.url}>
+                    <a
+                      href={src.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-brand-red underline decoration-brand-red/30 underline-offset-4 hover:decoration-brand-red"
+                    >
+                      {src.title}
+                    </a>
+                    <span className="text-brand-muted"> · {src.publisher}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          <section aria-labelledby="about-article" className="mt-10 rounded-[20px] bg-brand-warm p-6 md:p-7">
+            <h2 id="about-article" className="font-headline text-lg font-bold">
+              About this article
+            </h2>
+            <p className="mt-2 text-[15px] leading-relaxed text-brand-muted">
+              General information for patients, not a diagnosis or a treatment plan. Your own dentist will advise you
+              after an examination. First published <time dateTime={published}>{longDate(published)}</time>, last updated{" "}
+              <time dateTime={updated}>{longDate(updated)}</time>.
+            </p>
+            <p className="mt-3 text-[15px] leading-relaxed text-brand-muted">
+              {byClinic ? `Published by ${business.name}, where the dentist is ` : "Written by "}
+              <Link href="/about" className="font-semibold text-brand-ink underline decoration-brand-line underline-offset-4 hover:decoration-brand-red">
                 {doctor.name}
               </Link>
               , {doctor.credentials}
-              {doctor.registration ? ` · ${doctor.registration}` : ""}
-            </>
-          )}
-          <br />
-          {reviewed ? (
-            <>
-              Reviewed by {doctor.name} on <time dateTime={reviewed}>{longDate(reviewed)}</time> ·{" "}
-            </>
-          ) : null}
-          Updated <time dateTime={updated}>{longDate(updated)}</time>
-          {published !== updated ? (
-            <>
-              {" "}
-              · first published <time dateTime={published}>{longDate(published)}</time>
-            </>
-          ) : null}{" "}
-          · {readingMinutes(post)} min read
-        </p>
-
-        {post.sections.length >= 3 ? (
-          <nav aria-label="In this article" className="mt-8 rounded-2xl border border-brand-line bg-brand-warm/40 px-5 py-4">
-            <p className="font-body text-xs font-bold uppercase tracking-[0.12em] text-brand-red">In this article</p>
-            <ol className="mt-2 flex list-decimal flex-col gap-1.5 pl-5 font-body text-[15px] marker:text-brand-muted">
-              {post.sections.map((sec, i) => (
-                <li key={sectionIds[i]}>
-                  <a href={`#${sectionIds[i]}`} className="text-brand-ink underline-offset-2 hover:text-brand-red hover:underline">
-                    {sec.heading}
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </nav>
-        ) : null}
-
-        <div className="mt-10 flex flex-col gap-10">
-          {post.sections.map((section, i) => (
-            <section key={sectionIds[i]} id={sectionIds[i]} className="scroll-mt-24">
-              <h2 className="font-headline text-2xl font-bold">
-                {section.heading}
-              </h2>
-              {renderFormattedBody(section.body)}
-            </section>
-          ))}
-        </div>
-
-        {sources.length ? (
-          <section aria-labelledby="further-reading" className="mt-12">
-            <h2 id="further-reading" className="font-headline text-xl font-bold">
-              Further reading from health authorities
-            </h2>
-            <ul className="mt-3 flex flex-col gap-2 font-body text-[15px]">
-              {sources.map((src) => (
-                <li key={src.url}>
-                  <a href={src.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-red underline underline-offset-2">
-                    {src.title}
-                  </a>
-                  <span className="text-brand-muted"> · {src.publisher}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-
-        <div className="mt-10 flex flex-wrap items-center gap-3">
-          <a
-            href={`https://wa.me/?text=${encodeURIComponent(`${post.title} ${url}`)}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-share="whatsapp"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-brand-wa px-4 font-body text-sm font-semibold text-white hover:brightness-110"
-          >
-            Share on WhatsApp
-          </a>
-          <span className="font-body text-sm text-brand-muted">Useful for someone you know? Send it to them.</span>
-        </div>
-
-        <aside className="mt-10 rounded-2xl border border-brand-line bg-brand-warm/30 p-6 sm:p-7" aria-label="About this article">
-          <p className="font-headline text-lg font-bold text-brand-ink">About this article</p>
-          <p className="mt-2 font-body text-[15px] leading-relaxed text-brand-muted">
-            Written for patients, as general information. It is not a diagnosis or a treatment plan, and your own
-            dentist will advise on your teeth after an examination.{" "}
-            {byClinic
-              ? `Published by ${business.name}.`
-              : `Author: ${doctor.name}, ${doctor.credentials}${doctor.registration ? ` · ${doctor.registration}` : ""}.`}{" "}
-            Last updated <time dateTime={updated}>{longDate(updated)}</time>.
-          </p>
-          <p className="mt-3 font-body text-[15px] leading-relaxed text-brand-muted">
-            {business.name}, {business.streetAddress}, {business.addressLocality}. Check-up fee ₹{routineFees.checkup}.{" "}
-            <Link href="/location" className="font-semibold text-brand-red underline underline-offset-2">
-              Address and directions
-            </Link>
-          </p>
-        </aside>
-
-        {relatedService ? (
-          <p className="font-body text-base mt-6 rounded-2xl bg-brand-warm px-6 py-5">
-            Related treatment:{" "}
-            <Link
-              href={`/services/${relatedService.slug}`}
-              className="font-semibold text-brand-red underline underline-offset-2"
+              {doctor.registration ? `, ${doctor.registration}` : ""}.
+            </p>
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(`${post.title} ${url}`)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-share="whatsapp"
+              className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-brand-wa px-4 text-sm font-semibold text-white hover:brightness-110"
             >
-              {relatedService.name}
-            </Link>
-          </p>
-        ) : null}
-
-        {related.length ? (
-          <section aria-labelledby="related-articles" className="mt-12">
-            <h2 id="related-articles" className="font-headline text-xl font-bold">
-              Related articles
-            </h2>
-            <ul className="mt-4 grid gap-3">
-              {related.map((r) => (
-                <li key={r.slug}>
-                  <Link
-                    href={`/blog/${r.slug}`}
-                    className="group flex flex-col gap-1 rounded-2xl border border-brand-line bg-white px-5 py-4 hover:border-brand-red/50"
-                  >
-                    <span className="font-headline text-[17px] font-bold leading-snug text-brand-ink group-hover:text-brand-red">
-                      {r.title}
-                    </span>
-                    <span className="font-body text-xs text-brand-muted">{readingMinutes(r)} min read</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+              Share on WhatsApp
+            </a>
           </section>
-        ) : null}
+        </div>
       </article>
 
-      <PhotoReviewCta heading="Have a question about your own smile? Send us 3 photos." />
+      <section aria-labelledby="read-next" className="bg-brand-warm">
+        <div className={`${container} py-14 md:py-16`}>
+          <h2 id="read-next" className="font-headline text-2xl font-bold tracking-[-0.01em]">
+            Read next
+          </h2>
+          <ul className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            {nextLinks.map((n) => (
+              <li key={n.href}>
+                <Link
+                  href={n.href}
+                  className="group flex h-full flex-col gap-2 rounded-[20px] border border-brand-line bg-white p-5 hover:border-brand-red/50"
+                >
+                  <span className="text-[13px] font-semibold text-brand-muted">{n.kind}</span>
+                  <span className="font-headline text-[17px] font-bold leading-snug group-hover:text-brand-red">{n.title}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <PhotoReviewCta heading="Have a question about your own teeth? Send us 3 photos." />
     </main>
   );
 }

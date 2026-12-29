@@ -1,809 +1,2155 @@
-import { business } from "./business";
+import type { PlanTableData } from "@/components/PlanTable";
+import { hoursOn } from "./hours";
 import { doctor } from "./doctor";
-import { formatRupees, routineFees } from "./pricing";
+import { warrantyCheckupMonths } from "./policies";
+import { crownFromFee, formatRupees, implantFromFee, plans, routineFees } from "./pricing";
+
+/**
+ * The articles on /blog.
+ *
+ * How to write one (the rules in AGENTS.md apply too):
+ *  - `answer` is the short answer shown first, in 40 to 70 plain words.
+ *  - In `body`, a blank line starts a new paragraph. Lines starting with "• "
+ *    make a list, and a paragraph starting with "1. " makes a numbered list.
+ *    **bold** and links to our own pages, [like this](/cost-and-payment), work.
+ *  - Prices come from the constants below, never typed by hand.
+ *  - No street address, phone number or "call to book" in the text: the
+ *    dentists' code of ethics (8.1.8) keeps contact details out of public
+ *    health education. The page around the article already has them.
+ *  - Health facts come from the sources listed in article-meta.ts. Read the
+ *    source before you use it, and say who said it when you quote a number.
+ */
 
 export interface BlogSection {
   heading: string;
   body: string;
+  /** A comparison shown after the text. The first cell of each row is its heading. */
+  table?: PlanTableData;
 }
 
 /** When the articles were last checked and updated (shown on each article). */
-export const ARTICLES_UPDATED = "2026-12-21";
+export const ARTICLES_UPDATED = "2026-12-30";
 
 export interface BlogPost {
   slug: string;
   title: string;
   metaDescription: string;
+  /** The short answer, shown under the heading before anything else. */
+  answer: string;
   relatedService?: string;
   sections: BlogSection[];
 }
 
+const checkup = formatRupees(routineFees.checkup);
+const cleaning = formatRupees(routineFees.cleaning);
+const implant = formatRupees(implantFromFee);
+const pfm = formatRupees(crownFromFee.pfm);
+const zirconia = formatRupees(crownFromFee.zirconia);
+
+const basic = plans.find((p) => p.id === "basic")!;
+const advanced = plans.find((p) => p.id === "advanced")!;
+const pro = plans.find((p) => p.id === "pro")!;
+const family = plans.find((p) => p.id === "family")!;
+/** Two check-ups and two cleanings, paid for one by one. */
+const routineYear = 2 * routineFees.checkup + 2 * routineFees.cleaning;
+
+/** Dr. Sahu's own wording for the WhatsApp photo review. Never change it (AGENTS.md). */
+const photoReview =
+  "Dr. Sahu will personally review your photos and send you a voice message — this is not an automated diagnosis.";
+
 export const blogPosts: BlogPost[] = [
   {
-    "slug": "signs-you-might-need-a-root-canal",
-    "title": "Signs You Might Need a Root Canal (And What Happens Next)",
-    "metaDescription": "Common signs of tooth pulp infection, and what a root canal appointment actually involves — from a Ludhiana prosthodontist's perspective.",
-    "relatedService": "root-canal-treatment",
-    "sections": [
+    slug: "signs-you-might-need-a-root-canal",
+    title: "Signs You Might Need a Root Canal (and What Happens Next)",
+    metaDescription:
+      "Pain that lingers after hot or cold, throbs at night or hurts when you bite can mean an infected nerve. How to tell, and what the treatment involves.",
+    answer:
+      "You may need a root canal when the soft pulp inside a tooth is infected or badly inflamed. The usual signs are pain that lingers after something hot or cold, throbbing that wakes you at night, pain when you bite, and a swollen spot on the gum. Only an examination, usually with an X-ray, can confirm it.",
+    relatedService: "root-canal-treatment",
+    sections: [
       {
-        "heading": "Common warning signs of pulp inflammation",
-        "body": "Persistent sensitivity to hot or cold drinks, a dull ache that lingers, tenderness when biting down, and localized gum swelling can all point to inflammation or infection of the tooth's inner pulp.\n\nEarly pulp inflammation often mimics ordinary tooth sensitivity, but distinct signs include:\n• **Lingering Sensitivity:** Discomfort that continues for several seconds or minutes after having hot tea or cold water.\n• **Chewing Discomfort:** Tenderness or sharp pressure when the tooth contacts food.\n• **Nighttime Aches:** A throbbing sensation that feels more intense when lying down in bed.\n• **Gum Tenderness or Swelling:** A tender spot or small gum bump near the root tip.\n\nNone of these symptoms on their own confirm that a root canal is required. An in-person clinical exam (₹300), with a digital X-ray if needed, at RedCity Dental in South Model Gram, Ludhiana, are necessary to evaluate the pulp and root structure accurately."
+        heading: "Which signs point to the nerve?",
+        body: `
+Inside every tooth is a soft core called the pulp, which holds the nerve. When decay, a crack or a knock lets bacteria in, the pulp swells inside its hard shell, and that hurts.
+
+Signs that the pulp may be affected:
+• **Pain that lingers.** A quick twinge from cold water is often ordinary sensitivity. An ache that carries on after the tea or cold water is gone is more worrying.
+• **Throbbing that starts by itself,** often at night.
+• **Pain when you bite** on one particular tooth.
+• **A swollen gum or a small pimple** near the root, sometimes with a bad taste.
+• **A tooth that has turned darker** than the ones beside it.
+
+A badly infected tooth can also stop hurting for a while, because the nerve has died. The infection is still there, so pain that went away by itself still needs a check.
+`,
       },
       {
-        "heading": "Why dentists prioritize saving the natural tooth",
-        "body": "A root canal removes inflamed or infected pulp tissue and seals the inner canal, relieving pain while allowing you to keep your natural tooth instead of extracting it.\n\nPreserving the natural tooth root offers important clinical benefits:\n• **Natural Chewing Function:** Keeping your natural tooth maintains the surrounding periodontal ligament, providing normal sensory tactile feedback while eating.\n• **Preventing Shifting:** Extracting a tooth leaves an empty space that can cause neighboring teeth to drift and opposing teeth to over-erupt.\n• **Jawbone Support:** Natural tooth roots stimulate the surrounding alveolar bone during chewing, helping prevent localized bone loss."
+        heading: "Which toothaches don't need a root canal?",
+        body: `
+Many don't. The same ache can have several causes, so the cause has to be found before a treatment is chosen. This table is a guide to what a dentist will be thinking about. It can't replace an examination.
+`,
+        table: {
+          caption: "What tooth pain often means and how it is usually treated",
+          columns: ["What you feel", "What it often is", "What usually helps"],
+          rows: [
+            ["A short twinge with cold or sweet things", "Worn enamel, a bare root or early decay", "Toothpaste for sensitive teeth, or a filling"],
+            ["An ache that stays after hot or cold", "An inflamed nerve", "Often a root canal"],
+            ["Pain when you bite, then nothing", "A crack, or a filling that is too high", "Adjusting the filling, or a crown"],
+            ["Sore, bleeding gums around several teeth", "Gum disease", "A cleaning and better daily care"],
+            ["Sore teeth and jaw when you wake up", "Grinding at night", "A night guard"],
+            ["A dull ache in several upper back teeth, with a blocked nose", "Sinus trouble", "A doctor's visit"],
+          ],
+        },
       },
       {
-        "heading": "What the appointment actually involves",
-        "body": "Treatment is carried out under local anaesthesia so the tooth remains numb. The dentist creates an opening, cleans out the infected pulp tissue, disinfects and shapes the canals, and seals them with a biocompatible filling material.\n\nDepending on whether active infection is present, treatment may be completed in one sitting or two:\n• **Comfort During Treatment:** Local anaesthesia numbs the tooth and surrounding gums completely before any work begins.\n• **Canal Cleaning:** Delicate instruments remove the damaged nerve tissue and disinfect the microscopic canal pathways.\n• **Sealing (Obturation):** The canal is sealed with gutta-percha to prevent bacteria from re-entering.\n• **Crown Protection:** Because removing the pulp leaves the tooth more brittle, placing a protective crown (from ₹2,000 for PFM and from ₹4,000 for Zirconia) is typically advised within 10 to 14 days, especially for back molars."
+        heading: "What happens during a root canal?",
+        body: `
+The tooth is numbed first, so most people feel pressure rather than pain.
+
+1. The dentist makes a small opening in the tooth and removes the infected pulp.
+2. The canals inside the roots are cleaned and shaped.
+3. The space is filled, and the tooth is sealed.
+4. A crown is fitted later if the tooth needs one. Most back teeth do, because a tooth that has lost much of its structure can crack when you chew.
+
+It takes one or two visits. If there is an abscess, medicine is usually left inside the tooth for 7 to 10 days before it is sealed. [When one visit is enough](/blog/single-visit-root-canal) explains how that is decided.
+`,
       },
       {
-        "heading": "When to get evaluated in Ludhiana",
-        "body": "Tooth pain rarely resolves permanently on its own. An early evaluation allows the problem to be treated conservatively before infection spreads into the surrounding jawbone.\n\nIf you experience persistent tooth discomfort, contact RedCity Dental at 47 A/1 South Model Gram, Ludhiana (near South Model Town). Dr. Arvind Sahu personally reviews all cases. Call +91 76268 58230 to schedule an appointment."
-      }
-    ]
+        heading: "Is it better to save the tooth or take it out?",
+        body: `
+If the root is sound and enough of the tooth is left, saving it usually means less treatment overall. Your own tooth stays, and there is no gap to fill.
+
+Taking it out makes sense when the tooth is cracked right through, too broken down to hold a crown, or loose from gum disease. A gap you chew on may then need [an implant or a bridge](/blog/dental-implants-vs-bridges), or a denture.
+`,
+      },
+      {
+        heading: "What does it cost in Ludhiana?",
+        body: `
+At RedCity Dental a check-up is ${checkup}. The root canal itself is quoted in writing after the examination, because it depends on which tooth it is and how many roots it has. If the tooth needs a crown, crowns start from ${pfm} (PFM) or ${zirconia} (zirconia) per tooth. The full list is on [prices and plans](/cost-and-payment).
+`,
+      },
+      {
+        heading: "When should you see a dentist?",
+        body: `
+• **Book a check-up** if a tooth has hurt for more than two days, or keeps being sensitive.
+• **Call the same day** if the pain wakes you, painkillers don't help, you have a fever, or your gum or cheek is swollen.
+• **Go to a hospital emergency department** if swelling is spreading to your eye or neck, or it is hard to breathe, swallow or speak.
+`,
+      },
+    ],
   },
   {
-    "slug": "dental-implants-vs-bridges",
-    "title": "Single Tooth Implant vs. 3-Unit Bridge: Which Fits Better?",
-    "metaDescription": "Compare a single dental implant and a 3-unit bridge — biological impact on healthy adjacent teeth, jawbone retention, daily hygiene, and Ludhiana cost factors.",
-    "relatedService": "dental-implants",
-    "sections": [
+    slug: "dental-implants-vs-bridges",
+    title: "Dental Implant or Bridge: Which Suits a Missing Tooth?",
+    metaDescription:
+      "An implant leaves the teeth beside the gap alone but takes months. A bridge takes weeks, but those teeth are cut down. Compare time, cost and care.",
+    answer:
+      "An implant stands on its own and leaves the teeth beside the gap alone, but it needs minor surgery and several months. A bridge is finished in two to three weeks without surgery, but the teeth on both sides are cut down to hold it. Healthy neighbours usually favour an implant. Neighbours that need crowns anyway can favour a bridge.",
+    relatedService: "dental-implants",
+    sections: [
       {
-        "heading": "How each replacement option works",
-        "body": "A dental implant replaces a missing tooth by anchoring a titanium post into the jawbone, acting as an independent root that supports a custom crown without touching neighbouring teeth. A traditional 3-unit dental bridge spans the gap by reshaping the two healthy teeth on either side into anchor crowns with a joined false tooth (pontic) suspended between them.\n\nKey structural differences between the two options:\n• **Neighbouring Tooth Preservation:** An implant stands completely on its own. A 3-unit bridge requires reducing protective enamel from two adjacent teeth, even if those teeth are completely healthy.\n• **Jawbone Stimulation:** Chewing forces transmit down the titanium implant into the jawbone, helping preserve bone height and gum contour. Under a bridge pontic, the empty socket no longer receives root stimulation and gradually resorbs.\n• **Hygiene and Cleaning:** You brush and floss around a single implant crown just like a natural tooth. A 3-unit bridge splints three teeth together, requiring floss threaders or interdental brushes to clean underneath the middle false tooth every day."
+        heading: "How does each one work?",
+        body: `
+An **implant** is a titanium post placed in the jawbone where the root used to be. Once the bone has healed around it, a crown is fixed on it.
+
+A **bridge** is a false tooth held between two crowns. The teeth on each side of the gap are shaped down to take the crowns, and all three are joined in one piece.
+`,
       },
       {
-        "heading": "The biological cost of grinding healthy adjacent teeth",
-        "body": "Before choosing a 3-unit bridge simply because it avoids minor oral surgery, consider the long-term biological cost to the supporting teeth beside the gap.\n\nWhat preparing two anchor teeth involves:\n• **Permanent Enamel Reduction:** Shaping healthy anchor teeth removes outer enamel all around each tooth so crowns fit without feeling bulky.\n• **Pulpal Sensitivity Risk:** Deep reduction on virgin teeth carries a small risk of nerve irritation over time, occasionally requiring future root canal care.\n• **Three-Teeth Maintenance Dependency:** If decay develops at the margin of just one supporting anchor crown years later, the entire 3-unit bridge typically needs replacement."
+        heading: "Implant and bridge, side by side",
+        body: `
+Both are fixed, so you don't take them out. The main differences are what happens to the teeth beside the gap, and how long it takes.
+`,
+        table: {
+          caption: "A dental implant and a three-tooth bridge compared",
+          columns: ["Compare", "Implant", "Bridge"],
+          rows: [
+            ["Teeth beside the gap", "Left alone", "Shaped down to hold crowns, which can't be undone"],
+            ["Surgery", "Yes, with local anaesthetic", "None"],
+            ["Time to finish", "Several months: the bone needs 3 to 4 months to heal", "About 2 to 3 weeks"],
+            ["Visits", "At least 4", "About 3"],
+            ["Bone under the gap", "Kept in use by the implant", "Slowly shrinks"],
+            ["Daily cleaning", "Brush and floss it like a natural tooth", "Also clean under the false tooth, with a floss threader or small brush"],
+            ["How long it lasts", "The implant can last a lifetime with good care; the crown on it around 15 years", "Usually 5 to 15 years"],
+            ["Price at RedCity", `From ${implant} per implant, crown included`, `Priced per crown: from ${pfm} (PFM) or ${zirconia} (zirconia) per tooth`],
+          ],
+          note: "How long each lasts is from the Cleveland Clinic. Yours depends on your bite, how you clean and your check-ups.",
+        },
       },
       {
-        "heading": "Comparing treatment timelines, cost, and lifespan",
-        "body": "While a dental bridge can typically be fabricated in one to two weeks, an implant involves a healing period so the bone fuses securely to the titanium fixture before the permanent crown is attached.\n\nHow cost and timeline trade off in practice:\n• **Single Implant Investment:** At RedCity Dental, dental implants start from ₹18,000 per implant (implant, abutment, and crown structure), with final pricing confirmed in writing based on the implant option, warranty tier (5-year, 10-year, or lifetime depending on option), and whether bone preparation is needed.\n• **3-Unit Bridge Cost:** A 3-unit bridge charges for three crown units (PFM starting from ₹2,000 per tooth, or Monolithic Zirconia from ₹4,000 per tooth). Over a decade, a single independent implant often compares closely when maintenance and preservation of adjacent teeth are factored in.\n• **Healing Phase:** Implant bone integration generally takes 3 to 4 months, though it avoids placing extra chewing strain onto your natural neighbouring teeth."
+        heading: "When does a bridge make more sense?",
+        body: `
+• The teeth beside the gap already need crowns.
+• You can't have surgery, or you would rather not.
+• There isn't enough bone, and you don't want a bone graft.
+• You need the gap filled within weeks.
+`,
       },
       {
-        "heading": "When a dental bridge still makes clinical sense",
-        "body": "A bridge is still a valid, well-established prosthodontic option in specific cases where implant placement is not the practical first choice.\n\nSituations Dr. Arvind Sahu evaluates during an examination:\n• **Adjacent Teeth Already Compromised:** If both neighbouring teeth already have large failing fillings, deep cracks, or prior root canals, crowning them as part of a bridge reinforces them while closing the gap.\n• **Systemic Health or Bone Constraints:** When medical factors or severely reduced bone anatomy make surgery inadvisable and bone grafting is declined, a non-surgical bridge restores chewing function promptly."
+        heading: "When does an implant make more sense?",
+        body: `
+• The teeth beside the gap are healthy, with no large fillings.
+• The missing tooth is the last one in the row, so there is nothing behind the gap to hold a bridge.
+• Your gums are healthy, and you don't smoke or can stop while it heals.
+• You can wait a few months for the finished tooth.
+`,
       },
       {
-        "heading": "Making an informed choice in South Model Gram, Ludhiana",
-        "body": "Choosing between an implant and a bridge starts with inspecting your gums, neighbouring enamel thickness, bite forces, and underlying jawbone on a digital X-ray.\n\nAt RedCity Dental Care & Implant Centre (47 A/1 South Model Gram, Ludhiana, near South Model Town), Dr. Arvind Sahu (BDS, MDS Prosthodontics & Crown and Bridge, Registration No. 20407A) plans both surgical and restorative phases cleanly. Consultations are ₹300, with an itemised written estimate provided before any work starts. Call +91 76268 58230, or send 3 clear photos of your smile via WhatsApp — Dr. Sahu will personally review your photos and send you a voice message — this is not an automated diagnosis."
-      }
-    ]
+        heading: "Which costs less over the years?",
+        body: `
+A bridge usually costs less at the start. An implant costs more, but nothing is done to the teeth beside it. If one of the teeth holding a bridge decays later, the whole bridge may have to be replaced.
+
+Which works out cheaper in the end depends on your own teeth, so ask for both options in writing and compare them.
+`,
+      },
+      {
+        heading: "How to decide",
+        body: `
+Three questions settle it for most people:
+
+1. Are the teeth beside the gap healthy, or do they need crowns anyway?
+2. Is there enough bone, and are your gums healthy?
+3. Can you wait a few months?
+
+An examination answers the first two. At RedCity a check-up is ${checkup}, and you get the options that suit you in writing, with the cost of each. There is a third way too: a [removable denture](/services/dentures-bridges) needs no surgery and leaves the other teeth alone.
+`,
+      },
+    ],
   },
   {
-    "slug": "dental-implant-cost-factors",
-    "title": "What Affects the Cost of Dental Implants?",
-    "metaDescription": "What affects dental implant cost: number of implants, crown material and preparation. At RedCity Dental, implants start from ₹18,000 per implant.",
-    "relatedService": "dental-implants",
-    "sections": [
+    slug: "dental-implant-cost-factors",
+    title: "Dental Implant Cost in Ludhiana: What Changes the Price",
+    metaDescription: `Dental implants at RedCity Dental in Ludhiana start from ${implant} per implant. What that covers, what can raise it, and how to read a written estimate.`,
+    answer: `At RedCity Dental in Ludhiana, dental implants start from ${implant} per implant. That covers the implant, the abutment and the crown. Your own cost depends on how many implants you need, which implant option you choose, and whether you need a bone graft first. You get the full cost in writing after an examination.`,
+    relatedService: "dental-implants",
+    sections: [
       {
-        "heading": "Why implant pricing varies between patients",
-        "body": "The cost of dental implant treatment is not a single flat number. At RedCity Dental, dental implants start from ₹18,000 per implant, and the total then depends on the number of missing teeth, the anatomical location, bone density, and the type of custom crown chosen.\n\nKey factors that influence overall implant treatment:\n• **Number of Missing Teeth:** Replacing a single molar requires one implant and crown. Replacing an entire arch can often be done with 4 to 6 implants supporting a full fixed bridge.\n• **Preparatory Procedures:** If a tooth has been missing for years, jawbone naturally recedes. Bone grafting or a sinus lift may be needed to build a stable foundation.\n• **Crown Material:** The visible tooth attached to the implant can be Porcelain-Fused-to-Metal (PFM, from ₹2,000) or high-strength Monolithic Zirconia (from ₹4,000)."
+        heading: "What is included in the price?",
+        body: `
+A finished implant tooth has three parts:
+• the **implant,** a titanium post in the jawbone
+• the **abutment,** a small connector
+• the **crown,** the tooth you see
+
+RedCity's starting price covers all three. Whenever you read an implant price, check which of the three it includes. The price of the post alone is not the price of a finished tooth.
+`,
       },
       {
-        "heading": "What a complete implant treatment involves",
-        "body": "Full implant care includes diagnostic imaging, surgical fixture placement, the healing period during which the titanium post integrates with the jawbone, and the final custom crown.\n\nTreatment is organized into clear clinical stages:\n1. **Examination:** An in-person check-up (₹300) and a look at the bone and nerve positions on an X-ray.\n2. **Surgical Placement:** The titanium post is placed in the jawbone under local anaesthesia.\n3. **Healing Phase:** The bone cells naturally integrate with the titanium surface over 3 to 4 months.\n4. **Custom Restorative Crown:** Impressions or digital scans are taken to craft a custom crown that matches your natural bite and tooth shade."
+        heading: "What can change the price?",
+        body: `
+No one can give you an exact figure before looking in your mouth, because these things vary from person to person.
+`,
+        table: {
+          caption: "What changes the cost of dental implant treatment",
+          columns: ["What", "Why it matters", "How you find out"],
+          rows: [
+            ["Number of implants", "Each implant is priced separately. Several missing teeth in a row may not need one each", "The examination"],
+            ["Implant option", "Options carry a 5-year, 10-year or lifetime warranty", "Each option is priced in your estimate"],
+            ["Bone graft or sinus lift", "Needed when the bone is too thin. It adds a procedure and 4 to 6 months of healing", "An X-ray or scan"],
+            ["The crown", "The material and the position of the tooth", "Agreed with you before it is made"],
+            ["Treatment needed first", "Gum disease, decay or a broken root is dealt with before an implant", "The examination"],
+          ],
+        },
       },
       {
-        "heading": "Getting an accurate, transparent estimate",
-        "body": "Because treatment must be tailored to individual bone volume and bite alignment, general price quotes online cannot predict your specific clinical needs. An examination is the only way to receive an itemized, transparent plan.\n\nRedCity Dental gives you a written, itemised estimate before treatment starts. Contact our clinic at 47 A/1 South Model Gram, Ludhiana (near South Model Town) at +91 76268 58230."
-      }
-    ]
+        heading: "What are the stages, and how long do they take?",
+        body: `
+1. **Examination and plan.** Your gums and bone are checked, and you get a written plan with costs.
+2. **Placing the implant,** with local anaesthetic.
+3. **Healing at home.** The bone needs about 3 to 4 months to join with the implant.
+4. **Fitting the crown,** after impressions are taken at an earlier visit.
+
+Plan on at least four visits. A bone graft first adds 4 to 6 months. Longer treatment can be [paid for in stages](/cost-and-payment).
+`,
+      },
+      {
+        heading: "How to read a written estimate",
+        body: `
+Before you agree, your estimate should tell you:
+• how many implants you will have, and which option
+• whether the abutment and the crown are included
+• what has to happen first, such as a graft or gum treatment, and what that costs
+• how long the warranty lasts, and [what it doesn't cover](/policies)
+• when each payment is due
+
+Take it home and think it over. A planned implant isn't an emergency.
+`,
+      },
+      {
+        heading: "What if an implant is more than you want to spend?",
+        body: `
+• **A bridge** is priced per crown, from ${pfm} (PFM) or ${zirconia} (zirconia) per tooth. [Implant or bridge](/blog/dental-implants-vs-bridges) compares the two.
+• **A removable denture** can replace one tooth or many without surgery. See [dentures and bridges](/services/dentures-bridges).
+• **A clip-on denture** needs only two to four implants for a whole jaw. See [snap-on dentures](/blog/snap-on-dentures-overdentures).
+
+Tell the dentist what you can spend. It is a normal thing to say, and it helps them show you the options that fit.
+`,
+      },
+    ],
   },
   {
-    "slug": "veneers-vs-crowns",
-    "title": "Veneers vs. Crowns: What's the Difference?",
-    "metaDescription": "Veneers and crowns solve different problems. Here's how they differ, and how a dentist decides which one fits a given tooth.",
-    "relatedService": "veneers",
-    "sections": [
+    slug: "veneers-vs-crowns",
+    title: "Veneers or Crowns: What's the Difference?",
+    metaDescription:
+      "A veneer covers only the front of a tooth and changes how it looks. A crown covers the whole tooth and protects a weak one. How to tell which you need.",
+    answer:
+      "A veneer is a thin shell on the front of a tooth. It changes how a healthy tooth looks. A crown covers the whole tooth and protects one that is weak, broken or has had a root canal. If the tooth is strong, think veneer. If it is damaged, think crown. Both usually remove some enamel, which doesn't grow back.",
+    relatedService: "veneers",
+    sections: [
       {
-        "heading": "Coverage area and purpose",
-        "body": "A porcelain veneer is an ultra-thin ceramic shell bonded only to the front visible surface of a tooth, primarily for cosmetic changes. A dental crown is a full-coverage cap that encircles the entire tooth to restore strength after structural damage or root canal therapy.\n\nHow the two restorations differ:\n• **Enamel Preparation:** Veneers are conservative, requiring only 0.3 mm to 0.5 mm of enamel reduction from the front surface. Crowns require reshaping 1.5 mm to 2.0 mm all around the tooth to create space for the material thickness.\n• **Tooth Preservation:** Veneers preserve the majority of your natural tooth structure. Crowns are reserved for teeth that have already lost significant natural structure from decay, large fillings, or fractures.\n• **Chewing Surface:** Veneers leave the back chewing surface untouched. Crowns cover the entire biting surface to protect against heavy chewing forces."
+        heading: "Veneer and crown, side by side",
+        body: `
+The two look alike once they are in place. What they do for the tooth is quite different.
+`,
+        table: {
+          caption: "Dental veneers and crowns compared",
+          columns: ["Compare", "Veneer", "Crown"],
+          rows: [
+            ["What it covers", "The front of the tooth", "The whole tooth"],
+            ["What it is for", "Shape, small gaps, and stains that whitening doesn't shift", "Strength: big cavities, cracks, or after a root canal"],
+            ["How much tooth is removed", "A thin layer from the front", "The tooth is shaped on all sides"],
+            ["Does it protect a weak tooth?", "No", "Yes"],
+            ["How long it lasts", "Often 10 to 15 years", "Often 5 to 15 years"],
+            ["Can it be undone?", "Usually not", "No"],
+            ["Price at RedCity", "Quoted after an examination", `From ${pfm} (PFM) or ${zirconia} (zirconia) per tooth`],
+          ],
+          note: "How long each lasts is from the Cleveland Clinic.",
+        },
       },
       {
-        "heading": "When veneers are recommended",
-        "body": "Porcelain veneers are typically advised for structurally sound teeth that have stubborn fluorosis stains, minor enamel chipping, slight gaps (diastemas), or uneven front tooth shapes.\n\nCosmetic indications for custom veneers:\n• **Deep Discoloration:** High-grade dental fluorosis or medication staining that does not respond to chemical teeth whitening.\n• **Minor Alignment & Spacing:** Closing small gaps between front incisors without prolonged orthodontic treatment.\n• **Incisal Edge Wear:** Restoring youthful length to front teeth that have become worn or chipped along the biting edges."
+        heading: "When does a veneer make sense?",
+        body: `
+• A healthy front tooth is chipped, short or uneven.
+• There are small gaps between your front teeth.
+• Stains, such as [fluorosis](/blog/dental-fluorosis-treatment-punjab), haven't lifted with whitening.
+
+If the change you want is small, [bonding](/blog/composite-bonding-vs-porcelain-veneers) may do it with little or no enamel removed.
+`,
       },
       {
-        "heading": "When a crown is clinically necessary",
-        "body": "A full crown is necessary when a tooth has lost significant structure from deep decay, large old fillings, root canal therapy, or severe night grinding.\n\nAt RedCity Dental, crown materials include:\n• **Porcelain-Fused-to-Metal (PFM):** Combines an inner metal coping with tooth-colored porcelain exterior, starting from ₹2,000 per tooth.\n• **Monolithic Zirconia:** A metal-free, high-strength milled ceramic that prevents dark metal lines at the gumline, starting from ₹4,000 per tooth."
+        heading: "When does a crown make sense?",
+        body: `
+• A back tooth has had a root canal.
+• A large filling has broken, or there is more filling than tooth.
+• The tooth is cracked.
+• Grinding has worn the tooth down.
+
+A crown isn't a beauty treatment for a healthy tooth. It takes away far more of the tooth than a veneer does, and what is removed can't be put back.
+`,
       },
       {
-        "heading": "Personalized smile evaluation in Ludhiana",
-        "body": "Choosing between a veneer and a crown requires assessing tooth strength, bite dynamics, and enamel thickness. Dr. Arvind Sahu (MDS Prosthodontics) personally conducts all cosmetic evaluations at RedCity Dental in South Model Gram, Ludhiana. Call +91 76268 58230."
-      }
-    ]
+        heading: "How is the choice made?",
+        body: `
+Your dentist looks at how much healthy tooth is left, how your teeth meet, whether you grind them, and what you would like to change. Decay and gum disease are treated first.
+
+Ask to see the plan and its cost in writing, and ask what happens if you do nothing. For a healthy tooth that is only a little uneven, doing nothing is a reasonable choice too.
+
+If you do need a crown, the next question is the material: [zirconia or PFM](/blog/zirconia-vs-pfm-crowns).
+`,
+      },
+    ],
   },
   {
-    "slug": "root-canal-aftercare-tips",
-    "title": "10 Tips for a Smooth Recovery After a Root Canal",
-    "metaDescription": "Practical aftercare tips for the days following root canal treatment, to keep recovery comfortable and protect the treated tooth.",
-    "relatedService": "root-canal-treatment",
-    "sections": [
+    slug: "root-canal-aftercare-tips",
+    title: "After a Root Canal: What to Eat, Avoid and Watch For",
+    metaDescription:
+      "What to expect after a root canal: how long it stays sore, what to eat, how to protect the tooth until the crown is on, and the signs that need a call.",
+    answer:
+      "Expect to be numb for a few hours and tender for a few days. Don't eat until the numbness has gone, then keep to soft food on the other side. Brush as usual. Don't chew hard food on the tooth until its final filling or crown is on. Call your dentist if the pain or swelling gets worse instead of better.",
+    relatedService: "root-canal-treatment",
+    sections: [
       {
-        "heading": "In the first 24 to 48 hours",
-        "body": "Avoid chewing on the treated side until the local anaesthesia wears off completely, choose soft foods for the first two days, and take any prescribed medication on schedule.\n\nKey steps for initial comfort:\n1. **Protect Numb Tissue:** Local anaesthetic takes 2 to 4 hours to clear. Avoid chewing prematurely to prevent accidentally biting your lip, cheek, or tongue.\n2. **Eat Soft Foods:** Opt for soft meals such as khichdi, curd rice, daliya, and room-temperature soups for the first 24 to 48 hours.\n3. **Take Prescribed Medication:** Mild tenderness around the tooth root is normal for a few days while surrounding tissues heal. Take recommended anti-inflammatory medicine as directed.\n4. **Gentle Saline Rinses:** Rinse your mouth with warm salt water (half a teaspoon of salt in a glass of warm water) 2 to 3 times a day to soothe gum margins."
+        heading: "The first day",
+        body: `
+Your lip, cheek and tongue can stay numb for several hours after the treatment.
+
+• Wait for the feeling to come back before you eat, or have anything hot, so you don't bite or burn yourself.
+• Take paracetamol or ibuprofen as the packet says, if you can normally take them. Take any medicine you were prescribed exactly as written.
+• Start with soft food: khichdi, daliya, curd rice, dal, eggs or lukewarm soup.
+`,
       },
       {
-        "heading": "Protecting the tooth long-term",
-        "body": "An uncapped root-canal-treated tooth becomes more brittle over time. Booking your crown appointment within 10 to 14 days protects the tooth against vertical fractures under chewing pressure.\n\nLong-term care habits:\n5. **Get Your Crown on Time:** Back molars endure high chewing forces. A protective crown (from ₹2,000 for PFM and from ₹4,000 for Zirconia) shields the remaining tooth structure.\n6. **Maintain Daily Oral Hygiene:** Brush twice daily and floss gently around the treated area.\n7. **Avoid Very Hard Foods:** Do not chew ice, hard candies, or bone fragments directly on a recently treated tooth.\n8. **Attend Scheduled Follow-Ups:** Periodic dental visits allow your dentist to monitor bone healing around the tooth root."
+        heading: "The first two weeks",
+        body: `
+Some soreness is normal, especially when you press on the tooth. It should get a little better each day. The NHS says swelling and soreness should settle within a couple of weeks.
+
+• Chew on the other side until the final filling or crown is on.
+• Brush twice a day and clean between your teeth, including around the treated tooth.
+• If the gum is sore, rinse gently with warm salt water: half a teaspoon of salt in a glass of water.
+• Keep ice, hard sweets, supari and bones away from that tooth, and don't open packets with it.
+`,
       },
       {
-        "heading": "When to contact your dentist",
-        "body": "Contact your dentist promptly if pain increases rather than subsides after three days, if visible swelling develops, or if a temporary filling becomes dislodged.\n\n9. **Persistent Soreness or Swelling:** Mild soreness should ease steadily; increasing discomfort warrants a quick clinical check.\n10. **Temporary Seal Dislodged:** If your temporary filling falls out before your crown appointment, have it resealed promptly to keep bacteria out of the canals.\n\nPatients in South Model Gram, Model Town, Pakhowal Road, and Sarabha Nagar can reach RedCity Dental at +91 76268 58230 for follow-up care."
-      }
-    ]
+        heading: "Until the crown is on",
+        body: `
+A temporary filling is soft, and it isn't made to last. A back tooth that has had a root canal has also lost much of its inside, so one hard bite can split it. That is why the crown usually follows about 10 to 14 days later.
+
+If the temporary filling comes out, have it replaced soon, because bacteria can get back into an open tooth.
+
+At RedCity Dental, crowns start from ${pfm} (PFM) or ${zirconia} (zirconia) per tooth. [Zirconia or PFM](/blog/zirconia-vs-pfm-crowns) explains the difference.
+`,
+      },
+      {
+        heading: "When should you call the dentist?",
+        body: `
+Call if:
+• the pain is getting worse after the first three days
+• swelling appears or grows
+• your bite feels high, so that tooth touches before the others
+• the temporary filling or crown comes loose
+• you get a rash or another reaction to a medicine
+
+If RedCity did the treatment, say which tooth it was and when it was done. If swelling is spreading to your eye or neck, or it is hard to breathe or swallow, go to a hospital emergency department instead.
+`,
+      },
+      {
+        heading: "How long will the tooth last?",
+        body: `
+With a good seal, a crown where it is needed and normal daily care, a tooth can last for many years after a root canal. The American Dental Association says it can last a lifetime.
+
+The tooth can still decay at the edges of the crown, so clean it like your other teeth and have it looked at every six months.
+`,
+      },
+    ],
   },
   {
-    "slug": "what-is-laser-dentistry",
-    "title": "What Is Laser Dentistry, and Is It Right for You?",
-    "metaDescription": "An overview of laser dentistry — what it's typically used for, how it differs from traditional instruments, and how to know if it applies to your treatment.",
-    "relatedService": "laser-dentistry",
-    "sections": [
+    slug: "what-is-laser-dentistry",
+    title: "What Is Laser Dentistry, and When Does It Help?",
+    metaDescription:
+      "A dental laser is a tool for treating gums and other soft tissue. What it can and can't do, how it feels, and why most dental work doesn't need one.",
+    answer:
+      "A dental laser uses focused light to treat soft tissue, mostly gums. It seals small blood vessels as it works, so there is usually less bleeding and often no need for stitches. It is one tool among several. Most dental work, including fillings, crowns and routine cleaning, is done without one.",
+    relatedService: "laser-dentistry",
+    sections: [
       {
-        "heading": "How dental lasers work",
-        "body": "Laser dentistry uses focused light energy instead of traditional mechanical instruments for specific soft-tissue procedures, primarily involving the gums and mucosal linings.\n\nKey features of dental laser applications:\n• **Targeted Light Energy:** Concentrated wavelengths interact specifically with soft gum tissue, allowing precise contouring.\n• **Simultaneous Coagulation:** The laser energy seals tiny blood vessels as it works, resulting in minimal bleeding and clear visibility during treatment.\n• **Reduced Disruption:** Because there is no mechanical friction or vibration, surrounding tissues experience less surgical disruption."
+        heading: "How does a dental laser work?",
+        body: `
+The laser sends a narrow beam of light to a small spot. The light turns to heat, and the tissue there is removed or sealed. Different lasers are made for different jobs: some work on gums, others on teeth.
+
+The area is numbed when it needs to be. You and everyone else in the room should wear eye protection while the laser is on.
+`,
       },
       {
-        "heading": "Common clinical applications for soft tissue",
-        "body": "Dental lasers are commonly utilized for cosmetic gum contouring (gingivectomy), frenectomies, and sanitizing inflamed periodontal pockets around teeth.\n\nSpecific uses include:\n• **Cosmetic Gum Contouring:** Reshaping uneven gum lines to balance a 'gummy smile' and expose natural tooth structure.\n• **Frenum Release (Frenectomy):** Releasing tight tissue bands under the tongue or upper lip with minimal bleeding.\n• **Periodontal Decontamination:** Helping reduce bacterial deposits within deep gum pockets alongside standard scaling."
+        heading: "What is it used for?",
+        body: `
+Dentists mostly use lasers on soft tissue:
+• **Reshaping gums** that are uneven or cover too much of the teeth.
+• **Releasing a tight band** of tissue under the tongue or lip.
+• **Trimming the gum flap** over a wisdom tooth that has room to come through.
+• **Helping to treat gum disease,** alongside a proper cleaning and not instead of it.
+• **Removing small sores or growths** in the mouth.
+`,
       },
       {
-        "heading": "Comfort and recovery",
-        "body": "Soft-tissue laser treatments typically require less local anaesthesia, rarely require surgical sutures, and allow gum tissues to recover quickly.\n\nPost-procedure recovery advantages:\n• **Fewer or No Stitches:** Most laser gum reshaping heals cleanly without the need for sutures.\n• **Comfortable Recovery:** Most patients resume their normal routine and light diet on the same day.\n• **Clinical Discretion:** A laser is one clinical tool among several; Dr. Arvind Sahu determines whether a laser-assisted approach applies to your specific case after an in-person evaluation at RedCity Dental in Ludhiana."
-      }
-    ]
+        heading: "Laser or ordinary instruments?",
+        body: `
+Neither is right for everything. The Cleveland Clinic says most dental procedures don't need a laser, and that researchers are still learning where lasers help most.
+`,
+        table: {
+          caption: "Dental laser and ordinary dental instruments compared",
+          columns: ["Compare", "Laser", "Ordinary instruments"],
+          rows: [
+            ["Mostly used on", "Gums and other soft tissue", "Gums, teeth and bone"],
+            ["Bleeding", "Usually little", "Depends on the treatment"],
+            ["Stitches", "Often none", "Sometimes"],
+            ["Soreness afterwards", "Often less, for gum treatment", "Depends on the treatment"],
+            ["Risk to know about", "The heat can harm healthy tissue if it isn't used carefully", "Depends on the treatment"],
+          ],
+        },
+      },
+      {
+        heading: "Is it right for you?",
+        body: `
+Start with the treatment, not the tool. These questions help:
+
+1. What is the problem, and what are the ways to treat it?
+2. Why would a laser suit me better than ordinary instruments?
+3. Does it change the cost, or how long it takes to heal?
+
+[Laser gum treatment at RedCity](/services/laser-dentistry) explains what it is used for here. A check-up is ${checkup}, and any treatment is quoted in writing before it starts.
+`,
+      },
+    ],
   },
   {
-    "slug": "how-to-choose-a-dentist-in-ludhiana",
-    "title": "How to Choose the Right Dentist in Ludhiana",
-    "metaDescription": "What to actually look for when choosing a dentist in Ludhiana — credentials, communication, and follow-up, not just proximity.",
-    "sections": [
+    slug: "how-to-choose-a-dentist-in-ludhiana",
+    title: "How to Choose a Dentist in Ludhiana: A Checklist",
+    metaDescription:
+      "What to check before you choose a dentist: registration number, training, clear options, a written cost and clean instruments. Plus questions to ask.",
+    answer:
+      "Check that the dentist is registered, and ask who will treat you. At the first visit you should hear what was found, what your options are (including waiting) and what each one costs, in writing, before any treatment starts. If it isn't urgent, take your time to decide.",
+    sections: [
       {
-        "heading": "Start with credentials and clinical specialty",
-        "body": "While general dentists (BDS) handle routine preventive care and basic fillings, complex restorative treatments such as implants, crowns, bridges, and full-mouth rehabilitation benefit from an MDS Prosthodontist who has completed 3 years of specialized postgraduate hospital training in tooth replacement.\n\nWhy specialization matters:\n• **Prosthodontic Focus:** Prosthodontics is the recognized dental specialty dedicated exclusively to restoring natural teeth and replacing missing ones.\n• **Bite and Jaw Mechanics:** Proper bite alignment ensures that crowns and bridges feel comfortable, do not chip, and do not cause jaw joint strain.\n• **Registration Details:** Look for verified state dental council credentials. Dr. Arvind Sahu holds BDS and MDS (Prosthodontics & Crown and Bridge), Registration No. 20407A."
+        heading: "Check the registration number",
+        body: `
+Every dentist who practises in India has to be registered. The dentists' code of ethics says the registration number should be displayed in the clinic, and printed on prescriptions, certificates and receipts. If you can't see it, ask.
+
+At RedCity Dental the dentist is ${doctor.name}, ${doctor.credentials}, ${doctor.registration ?? ""}.
+`,
       },
       {
-        "heading": "Evaluate communication and transparent pricing",
-        "body": "A trustworthy clinic explains diagnostic findings clearly, discusses treatment options without pressure, and provides upfront transparent pricing before procedures begin.\n\nImportant transparency standards:\n• **Clear Diagnostics:** Look for clinics that review digital X-rays with you and explain the diagnosis before recommending treatment.\n• **Published Fees:** At RedCity Dental, check-ups are ₹300, cleanings are ₹1,000, crowns start from ₹2,000 for PFM and from ₹4,000 for Zirconia, and dental implants start from ₹18,000 per implant.\n• **Direct Doctor Review:** Confirm that your case will be evaluated and treated by the qualified doctor personally rather than delegated entirely to rotating assistants."
+        heading: "What do BDS and MDS mean?",
+        body: `
+**BDS** is the degree every dentist holds. It covers check-ups, fillings, cleanings, extractions and most everyday care.
+
+**MDS** is three more years of training in one branch. The branches you are most likely to need:
+• **Prosthodontics:** crowns, bridges, dentures and teeth on implants
+• **Conservative dentistry and endodontics:** fillings and root canals
+• **Orthodontics:** braces and aligners
+• **Periodontics:** gums
+• **Oral and maxillofacial surgery:** buried wisdom teeth and jaw surgery
+• **Paediatric dentistry:** children's teeth
+
+For everyday care, any registered dentist can help you. For complex work, ask about the dentist's training in that kind of treatment.
+`,
       },
       {
-        "heading": "Location and accessible continuity of care",
-        "body": "Dental care often involves follow-up reviews. Choosing a clinic that is easily accessible and provides reliable post-treatment support ensures peace of mind.\n\nLocated at 47 A/1 South Model Gram (near South Model Town), RedCity Dental serves patients across Sarabha Nagar, Civil Lines, and Dugri. Call +91 76268 58230 to schedule your visit."
-      }
-    ]
+        heading: "Questions to ask at the first visit",
+        body: `
+1. What did you find, and can you show me?
+2. What are my options, and what happens if I wait?
+3. How many visits will it take, and who will treat me?
+4. What will it cost in total, and what could change that?
+5. What care will it need afterwards?
+
+You should come away understanding the answers. If you don't, ask again. It is your mouth and your money.
+`,
+      },
+      {
+        heading: "Get the cost in writing",
+        body: `
+The code of ethics asks dentists to make the cost clear before treatment. A useful estimate lists each step and its price, and says what could change it.
+
+These are RedCity's published prices. Everything else is quoted in writing after an examination.
+`,
+        table: {
+          caption: "RedCity Dental's published prices",
+          columns: ["Treatment", "Price"],
+          rows: [
+            ["Check-up", checkup],
+            ["Cleaning (scaling and polishing)", cleaning],
+            ["PFM crown", `From ${pfm} per tooth`],
+            ["Zirconia crown", `From ${zirconia} per tooth`],
+            ["Dental implant", `From ${implant} per implant`],
+          ],
+        },
+      },
+      {
+        heading: "Ask how instruments are cleaned",
+        body: `
+It is a normal question, and any clinic should be able to answer it. You can also see some things for yourself: fresh gloves and a mask, instruments taken from a sealed pack in front of you, and a clean work surface.
+
+[Quality and safety](/quality-and-safety) lists the checks you can ask about.
+`,
+      },
+      {
+        heading: "Think about getting there",
+        body: `
+Root canals, crowns, bridges and implants all take more than one visit. Before you start, check the opening hours, how long the journey takes you, and how to reach the clinic if something feels wrong afterwards. RedCity's hours and map are on [Visit us](/location).
+`,
+      },
+      {
+        heading: "When to slow down",
+        body: `
+Take more time, or ask a second dentist, if:
+• you are pushed to decide today about something that isn't urgent
+• a treatment is named before anyone has examined you
+• you can't get the cost in writing
+• you are promised a result, because no dentist can promise one
+`,
+      },
+    ],
   },
   {
-    "slug": "living-with-dental-implants-long-term",
-    "title": "Life With Dental Implants: Caring for Them Long-Term",
-    "metaDescription": "How dental implants typically hold up over time, and the everyday habits that help keep them functioning well for years.",
-    "relatedService": "dental-implants",
-    "sections": [
+    slug: "living-with-dental-implants-long-term",
+    title: "Looking After Dental Implants for the Long Term",
+    metaDescription:
+      "Implants can't decay, but the gum and bone around them can get infected. How to clean them, what shortens their life, and what check-ups look at.",
+    answer:
+      "An implant can't decay, but the gum and bone around it can become infected, and that can loosen it. Brush twice a day, clean around it every day with a small interdental brush or floss, don't smoke, and have it checked every six months. Call your dentist early if the gum bleeds, swells or hurts.",
+    relatedService: "dental-implants",
+    sections: [
       {
-        "heading": "Daily care and hygiene for implants",
-        "body": "Dental implants cannot develop dental cavities, but the surrounding gum tissue and bone still require diligent daily hygiene to prevent bacterial inflammation known as peri-implantitis.\n\nEveryday maintenance habits:\n• **Thorough Brushing:** Brush twice daily using a soft-bristled toothbrush to clean around the implant crown and gumline.\n• **Interdental Cleaning:** Clean between teeth using dental floss, interdental brushes, or a water flosser to remove food particles from under the contact points.\n• **Non-Abrasive Paste:** Use standard fluoridated toothpaste; avoid overly gritty charcoal pastes that can scratch glazed ceramic surfaces."
+        heading: "How do you clean an implant?",
+        body: `
+• Brush for two minutes, twice a day, with a soft brush and fluoride toothpaste. Make one of those times the last thing at night.
+• Clean around the implant once a day with an interdental brush or floss. Ask your dentist which size fits.
+• If you have a bridge or a full set of teeth on implants, clean underneath as well, where food collects.
+• If you have a clip-on denture, take it out at night and clean both the denture and the parts it clips to.
+`,
       },
       {
-        "heading": "Factors that influence implant longevity",
-        "body": "Long-term implant stability depends on healthy surrounding bone, good oral hygiene, and managing heavy biting forces or grinding habits.\n\nKey factors to monitor:\n• **Night Grinding (Bruxism):** Clenching or grinding teeth during sleep exerts heavy pressure. A custom occlusal night guard helps protect both natural teeth and implant crowns from excessive wear.\n• **General Gum Health:** Untreated gum inflammation elsewhere in the mouth can spread bacteria toward the implant site.\n• **Smoking:** Heavy tobacco use reduces blood circulation to gum tissues and is a known risk factor for bone loss around implants."
+        heading: "What can go wrong?",
+        body: `
+The main thing to look out for is **peri-implantitis,** an infection of the gum and bone around the implant. It starts when plaque builds up, and it may not hurt at first.
+
+Don't wait for your next check-up if you notice:
+• red, sore or swollen gum around the implant
+• bleeding when you clean it
+• pus or a bad taste
+• an implant or crown that feels loose
+`,
       },
       {
-        "heading": "Routine 6-month clinical monitoring in Ludhiana",
-        "body": "Periodic check-ups every 6 months allow your dentist to inspect the implant connection, examine gum margins, and verify stable bone levels on digital X-rays before small issues can progress.\n\nRedCity Dental provides regular check-ups (₹300) and professional ultrasonic cleanings (₹1,000) for implant patients across Model Town, South Model Gram, Pakhowal Road, and Sarabha Nagar. Call +91 76268 58230."
-      }
-    ]
+        heading: "What shortens an implant's life?",
+        body: `
+• **Plaque.** Missed cleaning is where most trouble starts.
+• **Smoking.** It slows healing and makes infection more likely.
+• **Uncontrolled diabetes.** It also slows healing, and it goes hand in hand with gum disease.
+• **Grinding your teeth.** Ask whether you need a night guard.
+• **Biting very hard things,** such as ice, bones or bottle caps. The implant may be fine, but the crown can chip.
+`,
+      },
+      {
+        heading: "How long do implants last?",
+        body: `
+With daily cleaning and regular check-ups, the implant itself can last a lifetime, says the Cleveland Clinic. The crown on it does the chewing and wears sooner: most last around 15 years. When a crown wears out, it can usually be replaced without touching the implant.
+`,
+      },
+      {
+        heading: "What happens at a check-up?",
+        body: `
+The dentist looks at the gum around the implant, checks that nothing is loose and that your bite is even, and takes an X-ray when one is needed to look at the bone.
+
+RedCity's implant warranty depends on these visits. A check-up and professional cleaning at least every ${warrantyCheckupMonths} months keep it valid. It covers failure of the implant, but not breakage, or failure caused by poor cleaning. [The full terms are here](/policies). A check-up is ${checkup} and a cleaning is ${cleaning}.
+`,
+      },
+    ],
   },
   {
-    "slug": "teeth-whitening-myths",
-    "title": "5 Teeth Whitening Myths That Waste Your Money",
-    "metaDescription": "Lemon juice, charcoal, one-size-fits-all kits — a Ludhiana dentist separates whitening facts from the myths that damage enamel or empty wallets.",
-    "relatedService": "teeth-whitening",
-    "sections": [
+    slug: "teeth-whitening-myths",
+    title: "5 Teeth Whitening Myths, and What Actually Works",
+    metaDescription:
+      "Lemon juice, charcoal and salon kits: what they do to your teeth, which stains whitening can't shift, and how long the results last.",
+    answer:
+      "Lemon juice, baking soda scrubs and charcoal don't bleach teeth, and they can wear the enamel away. Bleaching gel from a dentist does lighten natural teeth, but not crowns, veneers or fillings, and the effect fades. Start with a cleaning: it removes surface stains and shows you the real colour of your teeth.",
+    relatedService: "teeth-whitening",
+    sections: [
       {
-        "heading": "Myth 1: Lemon juice or baking soda whiten teeth safely",
-        "body": "Lemon juice is highly acidic and chemically dissolves protective tooth enamel. Baking soda is abrasive. Combining them wears down the white outer enamel layer, exposing the naturally yellow dentine underneath and increasing tooth sensitivity.\n\nWhy home acid remedies harm teeth:\n• **Enamel Erosion:** Acids weaken surface minerals, making teeth thinner and more vulnerable to staining.\n• **Dentine Exposure:** As enamel thins, teeth actually appear darker and more yellow over time."
+        heading: "Myth 1: Lemon juice and baking soda are a safe way to whiten",
+        body: `
+Lemon juice is an acid, and acid softens enamel. Scrubbing with baking soda takes more of it away. As enamel gets thinner, the yellow layer underneath shows through, so teeth can end up looking darker, and they may start to hurt with cold drinks.
+`,
       },
       {
-        "heading": "Myth 2: Charcoal toothpaste is a safe daily whitener",
-        "body": "Activated charcoal is abrasive. Daily scrubbing wears away extrinsic surface stains by physically abrading your tooth enamel rather than chemically lightening the tooth shade.\n\nLong-term consequences of abrasive toothpastes:\n• **Microscopic Scratches:** Abrasives create microscopic surface roughness that attracts food and tea stains more rapidly in the future.\n• **Gum Irritation:** Charcoal particles can lodge under delicate gum margins and cause localized irritation."
+        heading: "Myth 2: Charcoal toothpaste whitens teeth",
+        body: `
+The American Dental Association says there is no evidence that charcoal products are safe or effective for teeth. A gritty paste may rub off some surface stain, but it can rub off enamel too. A normal fluoride toothpaste is the safer everyday choice.
+`,
       },
       {
-        "heading": "Myth 3: All tooth discoloration responds to whitening",
-        "body": "Whitening gels only lift extrinsic organic stains from foods, tea, and coffee. Intrinsic discoloration caused by childhood fluorosis, dead pulp, or old fillings does not change shade with standard bleaching gels and requires composite bonding or porcelain veneers.\n\nClinical diagnosis comes first:\n• **Fluorosis Staining:** Common in parts of Punjab with high groundwater fluoride, requiring microabrasion, bonding, or veneers.\n• **Restorations Do Not Bleach:** Existing tooth-colored fillings, crowns, and veneers will not change color with whitening gels."
+        heading: "Myth 3: Whitening works on every stain",
+        body: `
+Bleaching works on natural teeth, and on some stains better than others.
+`,
+        table: {
+          caption: "Which tooth stains bleaching can lighten",
+          columns: ["What you see", "Does bleaching help?"],
+          rows: [
+            ["Yellowing from age, tea, coffee or tobacco", "Usually, yes"],
+            ["Brown stains", "Sometimes, but less well"],
+            ["Grey teeth, or stains from a medicine", "Often not"],
+            ["White or brown fluorosis marks", "Sometimes, often along with another treatment"],
+            ["One dark tooth after a knock or a root canal", "Ordinary whitening usually doesn't. The tooth needs its own treatment"],
+            ["Crowns, veneers, fillings and dentures", "No. They keep the colour they were made in"],
+          ],
+        },
       },
       {
-        "heading": "Myth 4: Over-the-counter kits are just as safe as in-clinic care",
-        "body": "Professional whitening uses custom gum barriers to protect delicate mucosal tissue from chemical irritation. One-size-fits-all trays often leak bleaching gel onto the gums, causing painful soft-tissue burns."
+        heading: "Myth 4: A salon or online kit is just as safe",
+        body: `
+The NHS says a kit from a dentist, or treatment at a dental surgery, is the safest way to whiten teeth. The bleach is strong. A tray that doesn't fit lets it leak onto the gums, and bleach on a tooth with decay or a crack can hurt.
+
+Whitening isn't for everyone. It isn't done for under-18s, or when the teeth or gums are unhealthy, and it isn't recommended during pregnancy or breastfeeding.
+`,
       },
       {
-        "heading": "Myth 5: Whitening results are permanent",
-        "body": "No whitening treatment lasts permanently. Regular consumption of tea, coffee, and turmeric (haldi) gradually introduces new surface pigments over 12 to 24 months.\n\nRoutine professional cleanings (₹1,000 at RedCity Dental) help keep teeth clean and bright. Book an assessment with Dr. Arvind Sahu at 47 A/1 South Model Gram, Ludhiana by calling +91 76268 58230."
-      }
-    ]
+        heading: "Myth 5: The results last for good",
+        body: `
+They fade. The NHS says the effect may last around three years if you follow your dentist's advice. Tea, coffee, haldi and tobacco bring stains back sooner.
+`,
+      },
+      {
+        heading: "What should you do first?",
+        body: `
+Have a check-up and a cleaning. Tartar and surface stain often make teeth look yellower than they are, and you may be happy with the colour underneath.
+
+At RedCity a check-up is ${checkup} and a cleaning is ${cleaning}. Whitening is quoted in writing after the check-up. [Teeth whitening](/services/teeth-whitening) explains how it is done.
+`,
+      },
+    ],
   },
   {
-    "slug": "denture-care-guide",
-    "title": "How to Care for Your Dentures: A Practical Daily Guide",
-    "metaDescription": "Daily cleaning, overnight storage, and the warning signs of a worn denture — practical denture care advice from a Ludhiana prosthodontist.",
-    "relatedService": "dentures-bridges",
-    "sections": [
+    slug: "denture-care-guide",
+    title: "How to Clean and Look After Your Dentures",
+    metaDescription:
+      "How to clean dentures, why to take them out at night, how long they last, and the signs that yours need adjusting, relining or replacing.",
+    answer:
+      "Rinse your dentures after meals, and brush them morning and evening with a soft brush and mild soap, not toothpaste. Take them out at night and keep them in water. Brush your gums and tongue too. If a denture rocks, rubs or needs more and more paste to stay in, have it adjusted.",
+    relatedService: "dentures-bridges",
+    sections: [
       {
-        "heading": "Daily cleaning done properly",
-        "body": "Rinse dentures under water after meals and brush them daily using a soft denture brush and mild non-abrasive soap or denture cleanser—never regular abrasive toothpaste, which scratches acrylic resin.\n\nPractical cleaning tips:\n• **Clean Over a Basin of Water:** Clean dentures over a water-filled sink or folded towel; dropping acrylic onto hard porcelain tiles often cracks the base.\n• **Avoid Regular Toothpaste:** Standard whitening toothpastes contain silica particles that scratch acrylic, creating microscopic pores where bacteria and fungi can collect.\n• **Brush Gently:** Use a soft-bristled brush to remove food residue from both the tooth surfaces and the tissue-fitting surface."
+        heading: "How do you clean a denture?",
+        body: `
+1. Put a folded towel or some water in the basin first. Dentures can break if you drop them.
+2. Rinse off loose food.
+3. Brush every side with a soft brush and mild liquid soap, including the side that sits on your gum. Toothpaste is too gritty, and it scratches the plastic.
+4. Rinse well before you put the denture back in.
+5. Brush your gums, your tongue and any natural teeth with a soft brush and fluoride toothpaste.
+
+A denture-cleaning tablet helps with stains. Follow the packet, and ask first if your denture has metal parts. Never use very hot water, because it can bend the plastic.
+`,
       },
       {
-        "heading": "Why dentures must be removed overnight",
-        "body": "Wearing dentures 24 hours a day deprives gum tissues of air and blood circulation, increasing the risk of fungal denture stomatitis. Storing dentures in clean water overnight keeps the acrylic from drying out and warping.\n\nBenefits of overnight removal:\n• **Gum Tissue Rest:** Relieving pressure on the gums allows natural blood flow and tissue recovery while you sleep.\n• **Prevent Warping:** Denture acrylic relies on moisture balance; drying out can cause dimensional distortions that ruin the fit."
+        heading: "Why take them out at night?",
+        body: `
+Your gums need a rest from the pressure. Wearing dentures day and night makes sore patches and infections more likely. Keep them in clean water, because the plastic can warp if it dries out.
+
+There is one exception. If your denture was fitted on the day your teeth were taken out, you may be told to keep it in for the first night. Follow your dentist's instructions.
+`,
       },
       {
-        "heading": "Warning signs that your denture needs professional adjustment",
-        "body": "A denture that rocks while chewing, causes red sore spots on the gums, or requires heavy layers of adhesive paste needs professional evaluation and relining.\n\nWhy dentures become loose over time:\n• **Alveolar Bone Resorption:** Without natural tooth roots, the jawbone ridge naturally shrinks over the years.\n• **Avoid DIY Repairs:** Never bend clasps, file acrylic, or use household adhesives, which contain toxic chemicals.\n• **Professional Relining:** A laboratory reline updates the fitting surface of the denture to match your current gum contours.\n\nDr. Arvind Sahu (MDS Prosthodontics) provides comprehensive denture care and implant overdentures at RedCity Dental in South Model Gram, Ludhiana. Call +91 76268 58230."
-      }
-    ]
+        heading: "Getting used to a new denture",
+        body: `
+• Start with soft food, cut small, and chew on both sides.
+• Read aloud for a few minutes a day. Speech settles with practice.
+• Expect a few sore spots at first. A small adjustment usually fixes them, so don't file the denture yourself.
+• Wear the denture on the day of your adjustment visit, so that the sore spot can be seen.
+`,
+      },
+      {
+        heading: "When does a denture need attention?",
+        body: `
+Have it looked at if:
+• it rocks, clicks or drops when you talk or eat
+• you need more and more paste to hold it
+• it has cracked, or lost a tooth or a clasp. Keep the pieces, and don't use household glue
+• it leaves a sore or red patch that keeps coming back
+
+**Have any mouth sore that lasts more than three weeks examined,** even if you think the denture caused it. It is usually nothing serious, but it needs to be ruled out.
+`,
+      },
+      {
+        heading: "Why do dentures become loose?",
+        body: `
+The jawbone shrinks slowly after teeth are lost, so a denture that fitted well can feel loose a few years later. The Oral Health Foundation says dentures often need replacing every five to eight years. In between, relining can improve the fit: new material is added to the side that sits on your gum.
+
+If a lower denture won't stay still, two or more implants can hold it in place. See [snap-on dentures](/blog/snap-on-dentures-overdentures).
+`,
+      },
+      {
+        heading: "Do you still need check-ups?",
+        body: `
+Yes, even with no natural teeth. The dentist checks the fit, your gums and the rest of your mouth, including early signs of mouth cancer. Bring your dentures with you. A check-up at RedCity is ${checkup}.
+`,
+      },
+    ],
   },
   {
-    "slug": "dental-emergency-first-aid",
-    "title": "Dental Emergency First Aid: What to Do Before You Reach the Clinic",
-    "metaDescription": "Knocked-out tooth, severe toothache, broken tooth, swelling — step-by-step first aid for the minutes before you reach a dentist in Ludhiana.",
-    "relatedService": "emergency-dental-care",
-    "sections": [
+    slug: "dental-emergency-first-aid",
+    title: "Dental Emergency First Aid: What to Do First",
+    metaDescription:
+      "Knocked-out tooth, broken tooth, severe toothache or swelling: what to do in the first minutes, what not to do, and when to go to a hospital instead.",
+    answer:
+      "If an adult tooth is knocked out, hold it by the white part, rinse it gently in milk if it is dirty, put it back in its socket if you can, and get to a dentist straight away. Never put a baby tooth back. Go to a hospital instead if swelling is spreading to the eye or neck, or it is hard to breathe or swallow.",
+    relatedService: "emergency-dental-care",
+    sections: [
       {
-        "heading": "Knocked-out tooth: minutes matter",
-        "body": "Pick the tooth up strictly by the white crown—never touch the root—gently rinse it in cold milk or saline for 10 seconds without scrubbing, place it in cold milk or inside the cheek, and reach a dentist within 60 minutes for the highest chance of successful replantation.\n\nCritical steps for an avulsed tooth:\n• **Do Not Scrub the Root:** The root surface has delicate periodontal ligament cells necessary for reattachment; scrubbing destroys them.\n• **Storage Medium:** Cold pasteurized milk or saline is ideal. Do not store the tooth in dry tissue paper or plain tap water.\n• **Time Window:** Replantation within the first hour gives the highest likelihood of tooth survival."
+        heading: "A knocked-out adult tooth",
+        body: `
+Act within minutes. The sooner the tooth is back in its socket, the better its chances.
+
+1. Pick it up by the white part. Don't touch the root.
+2. If it is dirty, rinse it gently in milk, saline or saliva. Don't scrub it or wrap it in tissue.
+3. Try to put it back into the hole in the gum. If it goes in easily, bite gently on a clean cloth to hold it there.
+4. If it won't go back, keep it in milk. If there is no milk, spit into a clean container and keep it in the saliva.
+5. See a dentist straight away, even if you can't find the tooth.
+`,
       },
       {
-        "heading": "Chipped or broken tooth",
-        "body": "Rinse your mouth gently with warm water, save any broken tooth fragments in a container with milk, and place a small piece of orthodontic wax over sharp edges to prevent cutting your tongue or cheek.\n\nImmediate action steps:\n• **Retrieve Fragments:** Clean fragments can often be bonded back into place using dental composite resin.\n• **Cold Compress:** If there was external impact, apply an ice pack wrapped in a cloth to your cheek for 10 minutes to minimize facial swelling."
+        heading: "A knocked-out baby tooth",
+        body: `
+**Never put a baby tooth back in.** It can damage the adult tooth growing underneath.
+
+Press a clean cloth on the gum if it is bleeding, and take your child to a dentist the same day. Bring the tooth if you find it, so the dentist can check that all of it came out.
+`,
       },
       {
-        "heading": "Severe toothache and pain relief",
-        "body": "Rinse with warm salt water to clear trapped food particles, use dental floss gently, take an approved over-the-counter pain reliever as directed on the package, and never place an aspirin tablet directly against the gum.\n\nWhy aspirin against the gum is dangerous:\n• **Chemical Burns:** Aspirin contains acetylsalicylic acid; placing it against oral mucosa causes painful chemical burns without relieving the nerve pain inside the tooth."
+        heading: "A chipped or broken tooth",
+        body: `
+A small chip usually isn't serious, but have it seen within a day or two. See a dentist the same day if the tooth hurts, is loose, or a large piece has gone.
+
+• Keep any pieces in milk or saliva and bring them. A piece can sometimes be glued back.
+• Rinse your mouth with warm water.
+• Hold a cold pack, wrapped in a cloth, against your cheek if it is swollen.
+• Eat soft food on the other side.
+`,
       },
       {
-        "heading": "Emergency contact in Ludhiana",
-        "body": "Always call the clinic before traveling so the team can prepare for your arrival and guide you through immediate first aid.\n\nFor dental emergencies in South Model Gram, Model Town, Pakhowal Road, and Sarabha Nagar, call RedCity Dental at +91 76268 58230. Located at 47 A/1 South Model Gram, Ludhiana."
-      }
-    ]
+        heading: "Severe toothache",
+        body: `
+• Take paracetamol or ibuprofen as the packet says, if you can normally take them. Children under 16 should not have aspirin.
+• Rinse with warm salt water. Young children shouldn't, because they may swallow it.
+• Eat soft food on the other side, and don't floss around the sore tooth.
+• Never hold an aspirin tablet against the gum. It burns the gum and doesn't reach the nerve.
+
+See a dentist if it lasts more than two days, painkillers don't help, or you have a fever or a swollen cheek or jaw. [Toothache at night](/blog/severe-toothache-relief-at-night) has more on getting through until morning.
+`,
+      },
+      {
+        heading: "A lost filling or crown",
+        body: `
+Keep the crown, and don't fix it back with household glue. Chew on the other side, keep the tooth clean, and have it seen within a few days, or sooner if it hurts.
+`,
+      },
+      {
+        heading: "When should you go to a hospital instead?",
+        body: `
+Go straight to a hospital emergency department, and let someone else drive, if:
+• swelling is spreading to your eye or down your neck
+• it is hard to breathe, swallow or speak
+• you can hardly open your mouth
+• bleeding doesn't stop with firm pressure
+• you hit your head, passed out, or your jaw may be broken
+
+In Punjab, dial 108 for an ambulance, or 112 for any emergency.
+`,
+      },
+      {
+        heading: "Getting to RedCity Dental in an emergency",
+        body: `
+Call before you set out. The clinic can tell you what to do on the way, and when to come. It is open Monday to Saturday, ${hoursOn(1)}, and Sunday, ${hoursOn(0)}.
+
+[Emergency dental care](/services/emergency-dental-care) explains what happens when you arrive, and [Visit us](/location) has the map.
+`,
+      },
+    ],
   },
   {
-    "slug": "childs-first-dental-visit",
-    "title": "Your Child's First Dental Visit: How to Prepare",
-    "metaDescription": "When to schedule a child's first dental visit, what actually happens, and how parents in Ludhiana can set kids up for a lifetime of easy check-ups.",
-    "relatedService": "paediatric-dentistry",
-    "sections": [
+    slug: "childs-first-dental-visit",
+    title: "Your Child's First Dental Visit: When to Go, What Happens",
+    metaDescription:
+      "Take your child to a dentist when the first tooth appears, or by their first birthday. What happens, how to prepare, and how much toothpaste to use.",
+    answer:
+      "Take your child when the first tooth comes through, or by their first birthday. The visit is short. The dentist looks at the teeth and gums, often with your child on your lap, and talks with you about brushing, feeding and sweets. Going before anything hurts makes later visits easier.",
+    relatedService: "paediatric-dentistry",
+    sections: [
       {
-        "heading": "When to schedule the first visit",
-        "body": "Professional guidelines recommend taking a child for their first dental visit when their first baby tooth erupts, or by their first birthday, to ensure teeth are developing normally and catch early feeding-related decay.\n\nWhy early visits are valuable:\n• **Preventing Bottle Caries:** Checking baby teeth early helps identify early enamel demineralization before cavities require treatment.\n• **Familiarization:** Visiting the dental clinic early makes the setting familiar and comfortable rather than an unfamiliar place visited only during emergencies."
+        heading: "What happens at the first visit?",
+        body: `
+• Your child can sit on your lap.
+• The dentist counts the teeth, and looks at the gums and how the teeth are coming in.
+• You can ask about teething, thumb-sucking, night feeds and brushing.
+• Nothing is usually drilled or pulled. If something needs treating, it is explained to you first.
+`,
       },
       {
-        "heading": "What happens during an infant check-up",
-        "body": "The first visit is brief and gentle—often completed with the child sitting on a parent's lap—involving a visual check of teeth, gums, and jaw development, with no drilling or uncomfortable procedures.\n\nWhat the dentist evaluates:\n• **Eruption Pattern:** Checking that milk teeth are emerging in a healthy sequence.\n• **Dietary & Brushing Advice:** Guiding parents on appropriate toothbrush sizes, fluoride toothpaste amounts (a tiny smear under age 3), and nighttime feeding habits."
+        heading: "How do you prepare your child?",
+        body: `
+• Say, "The dentist will count your teeth," and leave it there.
+• Don't say "It won't hurt," or mention injections. A child who wasn't worried may start to be.
+• Never use the dentist as a threat.
+• Choose a time when your child is usually rested and fed, and bring a favourite toy.
+• If you can, let them come along to one of your own check-ups first.
+`,
       },
       {
-        "heading": "How parents can prepare their child",
-        "body": "Keep the visit casual and positive. Tell your child that the doctor is going to 'count their teeth', avoid using words like 'pain' or 'injection', and never use dental visits as a threat for not brushing.\n\nBuilding positive oral health habits:\n• **Positive Language:** Children pick up on parental anxiety. Maintaining a calm, cheerful attitude makes check-ups feel normal and easy.\n• **Regular 6-Month Visits:** Routine check-ups help children grow up without dental phobia.\n\nRedCity Dental welcomes families across Model Town, South Model Gram, Pakhowal Road, and Dugri. Call +91 76268 58230 to schedule your child's visit."
-      }
-    ]
+        heading: "How should you brush at each age?",
+        body: `
+Brush twice a day, once of them last thing at night, with a fluoride toothpaste. Teach your child to spit and not to rinse, so the fluoride stays on the teeth.
+`,
+        table: {
+          caption: "How much toothpaste to use and who brushes, by age",
+          columns: ["Age", "Toothpaste", "Who brushes"],
+          rows: [
+            ["First tooth to 3 years", "A smear", "You do"],
+            ["3 to 6 years", "A pea-sized amount", "You do, or you finish the job"],
+            ["7 years and over", "A pea-sized amount", "Your child, while you keep an eye on it"],
+          ],
+        },
+      },
+      {
+        heading: "What causes decay in small children?",
+        body: `
+Sugar that stays on the teeth. Common causes are a bottle of milk or juice in bed, sweet biscuits through the day, and a dummy dipped in honey or sugar.
+
+Keep sweet things to mealtimes. After the bedtime brush, give only water.
+`,
+      },
+      {
+        heading: "When should you come sooner?",
+        body: `
+Don't wait for the next check-up if you see white, brown or black spots, a swelling or a pimple on the gum, or if your child has pain or has hurt a tooth in a fall.
+
+If an adult tooth is knocked out, [act within minutes](/blog/dental-emergency-first-aid). Never push a baby tooth back in.
+`,
+      },
+      {
+        heading: "How often after that?",
+        body: `
+Every six months suits most children, and your dentist may suggest a different gap. A check-up at RedCity is ${checkup}. [Dentistry for children](/services/paediatric-dentistry) explains sealants, fluoride and fillings.
+`,
+      },
+    ],
   },
   {
-    "slug": "zirconia-vs-pfm-crowns",
-    "title": "Zirconia vs. PFM Crowns for Indian Diets & Heavy Chewing",
-    "metaDescription": "Compare Monolithic Zirconia (from ₹4,000) and PFM crowns (from ₹2,000) for back molars and front teeth — strength with Indian foods, gumline margins, and prosthodontic guidance.",
-    "relatedService": "crowns",
-    "sections": [
+    slug: "zirconia-vs-pfm-crowns",
+    title: "Zirconia or PFM Crown: Strength, Looks and Cost",
+    metaDescription: `Zirconia crowns (from ${zirconia} per tooth) have no metal and no porcelain layer to chip. PFM crowns (from ${pfm}) cost less. Which suits your tooth?`,
+    answer: `Zirconia is a strong, tooth-coloured ceramic with no metal in it. PFM has a metal base under tooth-coloured porcelain. PFM costs less, but the porcelain can chip, and a grey line may show at the gum over the years. At RedCity, PFM crowns start from ${pfm} and zirconia crowns from ${zirconia} per tooth.`,
+    relatedService: "crowns",
+    sections: [
       {
-        "heading": "How Zirconia and PFM crowns differ in structure",
-        "body": "Porcelain-Fused-to-Metal (PFM) crowns combine an inner metal alloy core with an outer layer of tooth-coloured porcelain (starting from ₹2,000 per tooth at RedCity Dental). Monolithic Zirconia crowns are milled from a solid block of ceramic with no internal metal frame (starting from ₹4,000 per tooth).\n\nCore structural differences:\n• **Internal Construction:** PFM relies on two bonded layers—a thin metal cap covered by fragile stacked porcelain. Monolithic Zirconia is solid, uniform ceramic through its entire wall thickness.\n• **Porcelain Chipping Risk:** Under heavy biting pressure, the outer porcelain layer on a PFM crown can chip away, exposing the grey metal underneath. Monolithic Zirconia has no separate outer porcelain veneer layer to peel or delaminate.\n• **Metal Allergy Compatibility:** Zirconia contains no base metal alloys, making it suitable for patients with known nickel or base-metal sensitivities."
+        heading: "Zirconia and PFM, side by side",
+        body: `
+PFM stands for porcelain fused to metal. Both kinds cover the whole tooth, and both are made to match the colour of your other teeth.
+`,
+        table: {
+          caption: "Zirconia and PFM crowns compared",
+          columns: ["Compare", "Zirconia", "PFM"],
+          rows: [
+            ["Made of", "One strong ceramic, no metal", "A metal cap covered in porcelain"],
+            ["Chipping", "Solid zirconia has no outer layer to chip", "The porcelain can chip and show the metal"],
+            ["At the gum line", "Tooth-coloured all the way", "A grey line can show if the gum moves back"],
+            ["Metal allergy", "Contains no metal", "Contains metal, so mention any allergy"],
+            ["The opposite tooth", "Gentle when it is well polished", "Can slowly wear it down"],
+            ["How long it lasts", "Often 5 to 15 years, sometimes longer", "Often 5 to 15 years, sometimes longer"],
+            ["Price at RedCity", `From ${zirconia} per tooth`, `From ${pfm} per tooth`],
+          ],
+          note: "How long crowns last is from the Cleveland Clinic.",
+        },
       },
       {
-        "heading": "Strength under Indian eating and chewing habits",
-        "body": "Everyday North Indian diets put substantial mechanical demands on back molars and root-canal-treated teeth. Regularly biting onto crisp roasted snacks, crunchy nuts, seeds, hard rotis, or fibrous foods generates high chewing stress across crown margins.\n\nHow each material responds to heavy occlusal force:\n• **Monolithic Zirconia Performance:** Precision-milled Zirconia resists surface fracture and structural cracks under heavy molar mastication and unconscious nighttime clenching (bruxism).\n• **Enamel Wear on Opposing Teeth:** When finished with a smooth laboratory polish (rather than rough glaze alone), Zirconia glides gently against opposing natural enamel without excessive wear.\n• **PFM Durability:** PFM crowns provide reliable day-to-day strength supported by the metal substructure, though biting hard objects such as ice, whole betel nuts, or cracked seeds should be avoided to prevent porcelain edge chipping."
+        heading: "Which suits a back tooth?",
+        body: `
+Both work. Back teeth take the force of chewing, so strength matters more than looks. Zirconia suits people who grind their teeth, because there is no porcelain layer to chip. PFM is a sound choice when cost matters and the tooth doesn't show when you smile.
+`,
       },
       {
-        "heading": "Why gums can show a dark line around older PFM crowns",
-        "body": "Even when a PFM crown fits cleanly at placement, slight natural gum maturation over 5 to 10 years can subtly expose the tooth-crown junction.\n\nGumline appearance over time:\n• **Metal Collar Visibility:** Because PFM crowns carry an opaque metal base at the collar edge, minor gum recession reveals a thin dark-grey shadow along the margin.\n• **Natural Gumline Blend With Zirconia:** Because Zirconia is tooth-coloured through its entire structure, the margin stays naturally ivory even if gums recede slightly later in life.\n• **Light Translucency:** For front incisors and canines, ceramic Zirconia lets natural light pass softly into the tooth, avoiding the flat opaque appearance that can occur when metal blocks light."
+        heading: "Which suits a front tooth?",
+        body: `
+Zirconia is often chosen, because there is no metal to show at the gum. Other ceramics are sometimes used where a see-through edge matters. Ask to see the shade against your own teeth before the crown is made.
+`,
       },
       {
-        "heading": "Cost comparison and choosing the right crown in Ludhiana",
-        "body": "Neither crown material fits every tooth automatically; the right selection balances tooth position, remaining natural tooth wall thickness, and biting forces.\n\nClinical guidelines Dr. Arvind Sahu reviews with patients:\n• **When PFM (from ₹2,000/tooth) Fits Well:** Hidden upper or lower back molars where aesthetic light translucency is secondary, or when matching existing functional crowns on an economical budget.\n• **When Zirconia (from ₹4,000/tooth) Is Advised:** Visible front teeth, premolars, patients with dark metal-margin concerns, heavy chewers, bruxers, and teeth requiring conservative preparation with high fracture resistance.\n• **Transparent Written Estimate:** At RedCity Dental Care & Implant Centre (47 A/1 South Model Gram, Ludhiana, near South Model Town), consultations are ₹300 and Dr. Arvind Sahu (BDS, MDS Prosthodontics & Crown and Bridge, Registration No. 20407A) confirms exact options in writing before work starts. Call +91 76268 58230, or send 3 clear photos of your smile on WhatsApp — Dr. Sahu will personally review your photos and send you a voice message — this is not an automated diagnosis."
-      }
-    ]
+        heading: "What happens at each visit?",
+        body: `
+1. The tooth is checked and shaped, and impressions are taken. You may be given a temporary crown.
+2. The new crown is tried in, and its fit, colour and bite are checked.
+3. It is cemented in place.
+
+Allow two to three weeks. After a root canal, the crown usually goes on about 10 to 14 days later.
+`,
+      },
+      {
+        heading: "How do you make a crown last?",
+        body: `
+• Clean along the gum edge every day. The tooth under a crown can still decay.
+• Don't crack ice, bones or hard supari with it.
+• If you grind your teeth, ask about a night guard.
+• See your dentist if it feels loose or high, or if the gum around it bleeds.
+`,
+      },
+    ],
   },
   {
-    "slug": "does-teeth-cleaning-damage-enamel",
-    "title": "Does Scaling Damage Enamel or Loosen Teeth?",
-    "metaDescription": "Separating dental facts from myths in Punjab: why ultrasonic scaling does not damage enamel or loosen healthy teeth.",
-    "relatedService": "teeth-cleaning",
-    "sections": [
+    slug: "does-teeth-cleaning-damage-enamel",
+    title: "Does Teeth Cleaning (Scaling) Damage Enamel or Loosen Teeth?",
+    metaDescription:
+      "No. Scaling removes hardened tartar, not enamel, and doesn't loosen healthy teeth. Why gaps and sensitivity can appear afterwards, and how long they last.",
+    answer:
+      "No. Scaling takes off tartar, the hard layer that brushing can't shift. It doesn't cut enamel or loosen healthy teeth. Teeth can feel different afterwards because tartar was filling the gaps between them, or holding loose teeth together. Any sensitivity usually settles within a few days.",
+    relatedService: "teeth-cleaning",
+    sections: [
       {
-        "heading": "The common misconception in Punjab",
-        "body": "Professional ultrasonic teeth cleaning does not cut away tooth enamel, create artificial gaps, or loosen healthy teeth. Scaling removes hardened bacterial deposits (calculus or tartar) that cause bleeding gums, chronic bad breath, and underlying bone loss.\n\nWhy the myth persists:\n• **Enamel Hardness:** Tooth enamel is the hardest substance in the human body. Ultrasonic scaling tips are blunt and vibrate against the tooth surface rather than cutting it.\n• **Tartar Accumulation:** Tartar is calcified plaque that clings tightly to teeth. It cannot be removed by home brushing once hardened; only ultrasonic scaling can safely dislodge it."
+        heading: "What does scaling actually do?",
+        body: `
+Plaque is the soft film that forms on teeth every day. Left in place it hardens into tartar, and no toothbrush can take tartar off. Scaling breaks it away with hand instruments, or with a blunt tip that vibrates very fast under a spray of water. The teeth are then polished.
+`,
       },
       {
-        "heading": "How ultrasonic scaling actually works",
-        "body": "Modern cleaning uses blunt tips vibrating at high frequencies accompanied by a fine cooling water spray. The micro-vibrations shatter the hard bonds between tartar and tooth surface, while the water spray rinses away debris without harming enamel."
+        heading: "Why do people say it makes gaps?",
+        body: `
+Tartar can fill the spaces between teeth. When it comes off, you notice gaps that were there all along, or that gum disease had already opened. The cleaning shows the gap. It doesn't make it.
+`,
       },
       {
-        "heading": "Why teeth can feel different after cleaning",
-        "body": "When heavy tartar accumulates over years, it acts as an infected bridge between teeth while silently causing gum recession and bone loss underneath. Removing this tartar reveals the natural spacing between teeth and may cause brief cold sensitivity for a few days while gums heal."
+        heading: "Why can teeth feel loose afterwards?",
+        body: `
+Gum disease slowly destroys the bone that holds teeth in place. When there is a lot of tartar, it can hold loose teeth together like cement, so they feel firmer than they are. Taking it off shows how loose they were. Leaving it on lets the damage carry on.
+`,
       },
       {
-        "heading": "What regular 6-month cleaning prevents",
-        "body": "Leaving tartar uncleaned leads directly to progressive periodontitis, bleeding gums, receding gumlines, and eventual tooth loss. A professional cleaning and polishing session at RedCity Dental is ₹1,000, recommended once every 6 months to preserve natural teeth.\n\nContact RedCity Dental at 47 A/1 South Model Gram, Ludhiana (near South Model Town) at +91 76268 58230 to book your cleaning."
-      }
-    ]
+        heading: "Is it normal for teeth to be sensitive?",
+        body: `
+Yes, for a few days. Cold drinks can sting where tartar used to cover the root, and your gums may feel sore or bleed a little. A toothpaste for [sensitive teeth](/blog/sensitive-teeth-causes-and-relief) helps. Tell your dentist if it hasn't settled within two weeks.
+`,
+      },
+      {
+        heading: "How often do you need a cleaning?",
+        body: `
+Every six months suits most people. You may need it more often if you have gum disease or diabetes, wear braces, or use tobacco. A check-up will tell you whether you need one now.
+
+At RedCity a cleaning is ${cleaning}. [Teeth cleaning](/services/teeth-cleaning) explains the visit step by step.
+`,
+      },
+      {
+        heading: "What if you never have one?",
+        body: `
+Tartar holds bacteria against the gums, so they become red and bleed. Over the years the bone underneath can shrink until teeth loosen. [Bleeding gums](/blog/bleeding-gums-causes-and-treatment) covers the early signs, when it can still be put right.
+`,
+      },
+    ],
   },
   {
-    "slug": "severe-toothache-relief-at-night",
-    "title": "Why Tooth Pain Worsens at Night: Safe Relief & Urgent Signs",
-    "metaDescription": "Understand why toothache throbs at night, safe home steps until morning, remedies that burn gums, and when Ludhiana patients need urgent dental care.",
-    "relatedService": "emergency-dental-care",
-    "sections": [
+    slug: "severe-toothache-relief-at-night",
+    title: "Toothache at Night: What Helps Until Morning",
+    metaDescription:
+      "Why toothache gets worse at night, what you can safely do until morning, home remedies that make it worse, and the signs that can't wait.",
+    answer:
+      "Raise your head on extra pillows, take paracetamol or ibuprofen as the packet says, rinse with warm salt water, and hold a cold pack to your cheek. Then see a dentist, because the pain will come back until its cause is treated. If swelling is spreading, or it is hard to breathe or swallow, go to a hospital now.",
+    relatedService: "emergency-dental-care",
+    sections: [
       {
-        "heading": "Why toothache intensifies when you lie down at night",
-        "body": "Tooth pain often becomes sharper and more rhythmic at night because lying horizontal increases blood flow and fluid pressure within the head and jaw. Inside an inflamed tooth chamber where soft nerve pulp sits encased in rigid dentine walls, extra vascular pressure compresses irritated nerve endings with every heartbeat.\n\nAdditional reasons nighttime discomfort feels worse:\n• **Fewer Distractions:** Without daytime work, conversation, or movement occupying attention, deep dull aches become far more noticeable in quiet darkness.\n• **Nighttime Jaw Clenching:** Unconscious clenching or teeth grinding during light sleep stages stresses cracked teeth, deep decay, or inflamed ligaments around tooth roots.\n• **Impacted Food Debris:** Food packed tightly between teeth or beneath a partially erupted wisdom tooth gum flap swells further after dinner if not gently flushed."
+        heading: "What helps until morning?",
+        body: `
+1. **Raise your head.** Two or three pillows can ease the throbbing.
+2. **Take a painkiller you can normally take,** such as paracetamol or ibuprofen, as the packet says. Children under 16 should not have aspirin. If you are pregnant, take blood thinners, or have asthma or a stomach, kidney or heart problem, ask a doctor or pharmacist before taking ibuprofen.
+3. **Rinse with warm salt water** and spit it out: half a teaspoon of salt in a glass of warm water. Don't give it to young children.
+4. **Hold a cold pack to your cheek,** wrapped in a cloth, for up to 15 minutes at a time.
+5. **Leave the sore tooth alone.** Eat soft food on the other side, avoid anything very hot, cold or sweet, and don't floss around it tonight.
+`,
       },
       {
-        "heading": "Distinguishing nerve sensitivity from deeper infection",
-        "body": "Not every nighttime ache needs the same dental treatment. Identifying how the tooth responds helps your dentist pinpoint whether a simple filling, gum care, or root canal treatment is required.\n\nKey clinical patterns:\n• **Brief Cold Sensitivity:** Sharp twinges lasting only 2 to 5 seconds when sipping cold water often come from exposed root dentine or early decay treatable with a filling.\n• **Spontaneous Throbbing or Lingering Heat Pain:** Deep aching that wakes you from sleep or lingers for minutes after hot chai commonly signals irreversible pulpitis requiring root canal treatment.\n• **Pain When Biting Down or Swollen Gums:** Tenderness on biting paired with localized swelling may reflect infection extending past the root tip into surrounding jawbone or gum tissue."
+        heading: "What makes it worse?",
+        body: `
+• **Aspirin on the gum.** It burns the gum and doesn't reach the nerve.
+• **Heat on a swollen cheek.** Use a cold pack instead.
+• **Undiluted clove oil, or alcohol.** They can burn the gum too.
+• **Leftover antibiotics.** They don't treat the cause of a toothache. Take them only if a dentist or doctor prescribes them for this problem.
+`,
       },
       {
-        "heading": "Safe first-aid steps until you reach the clinic",
-        "body": "Simple mechanical steps help calm inflamed oral tissues overnight until a dental examination identifies and treats the cause directly.\n\nSafe temporary comfort measures:\n1. **Elevate Your Head With Extra Pillows:** Propping your upper body on 2 to 3 pillows encourages venous drainage from the jaw, easing throbbing vascular pressure.\n2. **Warm Salt-Water Rinse:** Dissolve half a teaspoon of table salt in a glass of lukewarm water and swish gently for 30 seconds to clean trapped debris and soothe swollen gums.\n3. **Gentle Flossing:** Slide dental floss carefully beside the sore tooth to dislodge wedged food fibres between teeth.\n4. **External Cold Compress:** Hold an ice pack wrapped in a clean cloth against the outer cheek for 15 minutes at a time to quiet acute inflammation.\n5. **Approved Oral Pain Relievers:** Use standard over-the-counter oral pain relief only as directed on packaging or previously advised by your doctor, avoiding any drug allergies."
+        heading: "When can't it wait until morning?",
+        body: `
+**Go to a hospital emergency department now** if:
+• swelling is spreading to your eye, under your chin or down your neck
+• it is hard to breathe, swallow or speak
+• you can hardly open your mouth
+
+**See a dentist the same day** if the pain wakes you, painkillers don't help, or you have a fever, a swollen cheek or a bad taste in your mouth. RedCity Dental is open Monday to Saturday, ${hoursOn(1)}, and Sunday, ${hoursOn(0)}. A check-up is ${checkup}.
+
+If you have none of these signs, you can send photos of your teeth on WhatsApp first. ${photoReview}
+`,
       },
       {
-        "heading": "Home remedies you should avoid completely",
-        "body": "Several traditional kitchen or pharmacy shortcuts frequently cause secondary mucosal injury that complicates treatment the next morning.\n\nPractices to avoid:\n• **Never Hold Aspirin or Crushed Tablets Against Gums:** Aspirin (acetylsalicylic acid) does not soak through bone into the nerve; it causes painful chemical acid burns and white sloughing ulcers on gum and cheek tissue.\n• **Avoid Hot Water Bottles Over Swelling:** External heat dilates blood vessels and can worsen facial swelling or draw spreading infection into deeper soft tissue spaces.\n• **Never Apply Undiluted Caustic Oils Repeatedly:** Heavy pooling of undiluted clove oil or raw spirits directly onto delicate gum margins irritates soft tissue unnecessarily."
+        heading: "Why does a toothache get worse at night?",
+        body: `
+When you lie flat, more blood flows to your head. The pulp inside a sore tooth sits in a hard shell and has no room to swell, so the extra pressure makes it throb. The house is also quiet, so there is less to take your mind off it. If you clench your teeth in your sleep, a cracked or sore tooth takes the strain.
+`,
       },
       {
-        "heading": "Red flags requiring prompt urgent attention in Ludhiana",
-        "body": "While localized toothache can typically wait safely until morning clinic hours with supportive care, spreading infection requires immediate attention.\n\nWarning signs that need prompt clinical evaluation:\n• Visible cheek, eyelid, or under-chin facial swelling that continues enlarging.\n• Difficulty swallowing saliva, opening your mouth smoothly, or breathing comfortably.\n• High fever alongside severe radiating jaw or ear pain.\n\nRedCity Dental Care & Implant Centre (47 A/1 South Model Gram, Ludhiana, near South Model Town) is open Mon–Sat 10 am–8 pm and Sun 10 am–2 pm, serving patients from Model Town, Sarabha Nagar, Pakhowal Road, and Dugri. Standard consultations are ₹300, and same-day assessment helps stabilize pain promptly. Call +91 76268 58230 before traveling, or send photos on WhatsApp — Dr. Sahu will personally review your photos and send you a voice message — this is not an automated diagnosis."
-      }
-    ]
+        heading: "What can the pain tell you?",
+        body: `
+These are clues, not answers. An examination finds the cause.
+
+• **A quick twinge with cold or sweet things** is often sensitivity or a small cavity.
+• **An ache that lingers after hot tea, or wakes you,** often means the nerve is inflamed. See [signs you might need a root canal](/blog/signs-you-might-need-a-root-canal).
+• **Pain when you bite, with a swollen gum,** can mean an abscess.
+• **Pain at the very back, with a swollen gum,** is often a [wisdom tooth](/blog/wisdom-tooth-impaction-pain-swelling-ludhiana).
+`,
+      },
+    ],
   },
   {
-    "slug": "snap-on-dentures-overdentures",
-    "title": "Loose Lower Dentures? How 2 to 4 Implant Overdentures Help",
-    "metaDescription": "Why lower dentures slip while eating and talking, and how snap-on implant-supported overdentures anchor firmly onto 2 to 4 implants for seniors in Ludhiana.",
-    "relatedService": "dentures-bridges",
-    "sections": [
+    slug: "snap-on-dentures-overdentures",
+    title: "Loose Lower Denture? How Snap-On Implant Dentures Work",
+    metaDescription:
+      "Lower dentures slip because there is little to hold them. How two to four implants and a clip-on denture keep it steady, who it suits and what it costs.",
+    answer: `A snap-on denture (overdenture) clips onto two to four implants in the jaw, so it stays put when you eat and talk. You still take it out to clean it and at night. It is mostly used for lower dentures, which slip more than upper ones. Implants at RedCity start from ${implant} per implant, and the full cost is given in writing.`,
+    relatedService: "dentures-bridges",
+    sections: [
       {
-        "heading": "Why lower dentures loosen over time",
-        "body": "Upper full dentures rest across the broad, stable palate (roof of the mouth), creating natural suction. Lower dentures sit atop a narrow horseshoe-shaped jawbone ridge surrounded by a constantly moving tongue, lips, and floor of the mouth—so even well-made lower dentures often lift or rock while chewing and speaking.\n\nBiological factors behind loose lower plates:\n• **No Palatal Suction:** Without a broad palate surface to seal against, lower acrylic plates rely mainly on muscular control to stay down.\n• **Progressive Jawbone Shrinkage:** Once natural tooth roots are extracted, the alveolar ridge no longer receives chewing stimulation and steadily thins year by year, leaving last year's well-fitted plate wobbling on a flatter gum ridge.\n• **Painful Sore Spots:** Shifting acrylic rubs delicate gum tissue over sharp underlying bone edges, causing mouth ulcers and reliance on sticky denture adhesive pastes."
+        heading: "Why do lower dentures slip?",
+        body: `
+An upper denture rests against the roof of your mouth, which gives it suction. A lower denture has only a narrow ridge to sit on, and your tongue pushes against it all day. The ridge also shrinks over the years after teeth are lost, so even a denture that fitted well works loose.
+`,
       },
       {
-        "heading": "How implant-supported snap-on overdentures work",
-        "body": "An implant-supported overdenture uses 2 to 4 titanium dental implants placed cleanly into the solid bone near the front of the lower jaw. Precision attachments on the implants snap securely into matching retention caps embedded inside the underside of your custom denture.\n\nCore mechanical components:\n• **2-Implant vs. 4-Implant Options:** Many lower jaw cases gain strong day-to-day stability with two well-positioned anterior implants, while four implants or bar attachments may be planned when bone geometry or heavy biting forces call for broader support.\n• **Positive Snap Engagement:** When you press the denture gently into place with both thumbs, precision nylon or locator-style caps click snugly onto the implant abutments—holding the denture steady during meals and laughter.\n• **Removable for Daily Cleaning:** Unlike permanent bridges screwed rigidly onto teeth, you unclip a snap-on overdenture in seconds each night for straightforward hygiene."
+        heading: "Try the simple fix first",
+        body: `
+A loose denture doesn't always need implants. If yours is old, relining it or making a new one may be enough, with far less treatment. Ask about that first. [How to look after your dentures](/blog/denture-care-guide) lists the signs that one needs attention.
+`,
       },
       {
-        "heading": "Eating comfort, bone preservation, and hygiene",
-        "body": "Anchoring a lower denture to implants transforms daily nutrition and social confidence without requiring full-arch fixed bridges on every tooth.\n\nPractical day-to-day benefits:\n• **Steady Eating Function:** Anchored overdentures reduce rocking and tipping when chewing fibrous vegetables, fruits, and rotis, letting older adults enjoy balanced home meals comfortably.\n• **Jawbone Retention Around Implants:** Titanium posts help preserve the height of bone in the front jaw ridge, slowing future denture destabilization.\n• **No Messy Denture Pastes:** Mechanical attachment caps replace daily glue creams, keeping the palate clean and food taste natural.\n• **Simple Nighttime Care:** You remove the overdenture before sleep, brush around the implant abutments gently with a soft toothbrush, clean the denture over water, and let your gums rest overnight."
+        heading: "How does a snap-on denture work?",
+        body: `
+1. Two to four implants are placed in the jaw, usually towards the front.
+2. The bone heals around them for about 3 to 4 months. You can usually wear an adjusted denture in the meantime.
+3. Studs or a bar are fitted to the implants, and matching clips go inside the denture.
+4. You press the denture down until it clicks, and lift it off to clean it.
+`,
       },
       {
-        "heading": "Cost planning and prosthodontic care in Ludhiana",
-        "body": "Because an implant overdenture combines minor oral implant placement with precision removable prosthodontics, balanced bite alignment and jaw ridge height assessment are central to long-term comfort.\n\nAt RedCity Dental Care & Implant Centre (47 A/1 South Model Gram, Ludhiana, near South Model Town), Dr. Arvind Sahu (BDS, MDS Prosthodontics & Crown and Bridge, Registration No. 20407A) plans both the implant positions and custom denture occlusion.\n\nTransparent pricing overview:\n• **Dental Implants:** Starting from ₹18,000 per implant, with final cost depending on the number of implants, implant option (carrying 5-year, 10-year, or lifetime warranty depending on option), attachment components, and bone readiness.\n• **Consultation & Written Estimate:** Check-up fees are ₹300, and full itemized treatment options—including conventional relining, 2-to-4 implant overdentures, and fixed bridges—are given in writing before starting.\n\nCall +91 76268 58230, or send 3 clear photos of your current smile and denture fit on WhatsApp — Dr. Sahu will personally review your photos and send you a voice message — this is not an automated diagnosis."
-      }
-    ]
+        heading: "Ordinary denture, snap-on denture or fixed teeth?",
+        body: `
+All three replace a full row of teeth. What differs is how firmly they hold, and how much treatment they need.
+`,
+        table: {
+          caption: "Three ways to replace all the teeth in one jaw",
+          columns: ["Compare", "Ordinary denture", "Snap-on denture", "Fixed teeth on implants"],
+          rows: [
+            ["Held by", "The gums, and sometimes paste", "Clips on 2 to 4 implants", "Usually 4 to 6 implants"],
+            ["Comes out?", "Yes", "Yes", "No, only a dentist can remove it"],
+            ["When you chew", "Can slip", "Steady", "Feels most like your own teeth"],
+            ["Surgery", "None", "Yes", "Yes"],
+            ["Daily cleaning", "Take it out and brush it", "Take it out and brush it, and clean the studs", "Clean underneath with special brushes"],
+            ["Time to finish", "A few weeks", "Several months", "Several months"],
+          ],
+        },
+      },
+      {
+        heading: "Who does it suit?",
+        body: `
+It can help if your lower denture moves even after relining, if paste no longer holds it, or if you avoid food you like. There is no upper age limit for implants. What matters is enough healthy bone, healthy gums and your general health. Smoking and uncontrolled diabetes slow healing, so mention them.
+`,
+      },
+      {
+        heading: "What does it cost in Ludhiana?",
+        body: `
+At RedCity, implants start from ${implant} per implant. The total depends on how many you need, the implant option, the clips, and whether your present denture can be used. You get it in writing after a check-up, which is ${checkup}.
+
+The clips wear with use and are replaced from time to time. Check-ups and cleanings at least every ${warrantyCheckupMonths} months keep the implant warranty valid.
+`,
+      },
+    ],
   },
   {
-    "slug": "nri-dental-implants-cost-punjab",
-    "title": "Dental Treatment for NRIs Visiting Ludhiana: Planning a 2–3 Week Stay",
-    "metaDescription": "How NRIs from Canada, the UK, US, and Australia plan implants, crowns, and check-ups during a 2 to 3-week Ludhiana visit — scheduling, WhatsApp review, and handover notes.",
-    "relatedService": "dental-implants",
-    "sections": [
+    slug: "nri-dental-implants-cost-punjab",
+    title: "Dental Treatment in Ludhiana for NRIs: Planning and Cost",
+    metaDescription:
+      "What can be finished on a two or three-week visit to Punjab, and what needs two trips: implants, crowns, dentures. Prices, and records to take home.",
+    answer:
+      "On a two or three-week visit you can usually finish a check-up, cleaning, fillings, a root canal and crowns. Implants need two trips, because the bone takes 3 to 4 months to heal before the final teeth go on. Book the examination for your first days in Punjab, not your last week.",
+    relatedService: "dental-implants",
+    sections: [
       {
-        "heading": "Why overseas visitors plan restorative care during Punjab visits",
-        "body": "For Non-Resident Indians (NRIs) living in Canada (Surrey, Brampton, Calgary), the UK, the US, and Australia, scheduling dental care during an annual trip to Ludhiana allows major restorative work—such as dental implants, zirconia crowns, bridges, and dentures—to be planned and supervised directly by an MDS Prosthodontist with transparent Indian fees confirmed in writing beforehand.\n\nPractical priorities for overseas patients:\n• **Specialist Continuity:** Every prosthetic design, crown fit, and bite calibration is carried out directly by Dr. Arvind Sahu (BDS, MDS Prosthodontics & Crown and Bridge, Registration No. 20407A).\n• **Published Starting Fees:** Consultations are ₹300, cleanings are ₹1,000, PFM crowns start from ₹2,000 per tooth, Zirconia crowns start from ₹4,000 per tooth, and dental implants start from ₹18,000 per implant—with full itemized estimates written before starting."
+        heading: "What fits into one visit home?",
+        body: `
+This is a rough guide. Your own plan depends on what the examination finds.
+`,
+        table: {
+          caption: "Which dental treatments fit into a two to three-week visit",
+          columns: ["Treatment", "Time it needs", "One trip?"],
+          rows: [
+            ["Check-up, cleaning, fillings", "1 or 2 visits", "Yes"],
+            ["Root canal", "1 or 2 visits, 7 to 10 days apart if there is an abscess", "Yes"],
+            ["Crown or bridge", "About 3 visits over 2 to 3 weeks", "Yes, if you start in the first days"],
+            ["Dentures", "A few weeks", "Sometimes. Ask before you book your flights"],
+            ["Dental implant", "Placed on one trip, then 3 to 4 months of healing before the crown", "No, two trips"],
+            ["Implant with a bone graft", "Another 4 to 6 months of healing", "No, two or three trips"],
+          ],
+        },
       },
       {
-        "heading": "How a 2- to 3-week Ludhiana schedule typically runs",
-        "body": "Predictable dental care on a fixed return ticket requires front-loading examinations and impressions into your opening days in Punjab rather than waiting until your final week.\n\nTypical trip sequencing:\n1. **Before Flying (WhatsApp Pre-Review):** Send clear bite photos and any recent X-rays from home so appointment days can be reserved early in your stay.\n2. **Days 1–2 (Clinical Exam & Imaging):** An in-person assessment checks bone volume, gum health, and existing teeth, finalizing your itemized written plan.\n3. **Days 3–7 (Treatment Phase):** Extractions, root canal stages, implant placement, or crown preparations are completed during your opening week.\n4. **Weeks 2–3 (Fittings & Healing Checks):** Crowns or provisional restorations are adjusted cleanly and soft-tissue healing is verified comfortably prior to your return flight."
+        heading: "How would a three-week stay run?",
+        body: `
+1. **Before you fly:** send photos of your teeth, any recent X-rays and your travel dates on WhatsApp. ${photoReview}
+2. **Days 1 to 3:** the examination, and a written plan with the cost of each step.
+3. **The first week:** anything that needs time to heal, such as an extraction, a root canal or placing an implant. Teeth are shaped for crowns.
+4. **Weeks 2 and 3:** crowns are fitted and adjusted, and healing is checked.
+
+Keep two or three days clear before your flight, in case something needs adjusting.
+`,
       },
       {
-        "heading": "Handling multi-stage dental implants across two trips",
-        "body": "While crowns and bridges are usually fitted completely within 7 to 14 days, standard titanium implants typically require 3 to 4 months for biological bone integration (osseointegration) before definitive zirconia crowns are fixed.\n\nOptions Dr. Sahu reviews depending on bone quality:\n• **Two-Trip Implant Completion:** Implant fixtures placed safely in Week 1 can heal undisturbed after you fly home, with permanent crowns fabricated on your next Punjab visit—or matched carefully once integrated.\n• **Immediate Provisional Teeth (Selected Cases):** Where jawbone volume and initial implant insertion stability meet strict surgical criteria, non-occluding temporary teeth may be evaluated."
+        heading: "How do implants work over two trips?",
+        body: `
+On the first trip the implant is placed, and it heals after you fly home. On the next trip, at least 3 to 4 months later, the crown is made and fitted. Tell the clinic before you start if your next visit is a year away, so the plan allows for it.
+
+Sometimes a temporary tooth can go on during the first trip. [Same-day teeth](/blog/fast-track-same-day-teeth-nri) explains when that works.
+`,
       },
       {
-        "heading": "Clinical handover records for your dentist back home",
-        "body": "Good overseas care should connect seamlessly with routine check-ups once you return to Surrey, London, or Melbourne.\n\nAsk for these records before departure:\n• **Written Treatment Summary & X-rays:** Copies of your initial and post-treatment radiographs and clinical procedures.\n• **Implant Specifications:** Exact brand family, platform diameter, fixture length, and abutment connection dimensions so your regular dentist back home has compatible maintenance parts."
+        heading: "What does it cost?",
+        body: `
+RedCity's published prices, in rupees:
+• check-up: ${checkup}
+• cleaning: ${cleaning}
+• PFM crown: from ${pfm} per tooth
+• zirconia crown: from ${zirconia} per tooth
+• dental implant: from ${implant} per implant
+
+Everything else is quoted in writing after the examination. If you have dental insurance at home, ask before you travel whether it pays for treatment abroad.
+`,
       },
       {
-        "heading": "Start with a WhatsApp review before your flight to Ludhiana",
-        "body": "Sharing clear teeth photos before boarding helps structure your Week 1 appointments in South Model Gram smoothly around weddings and family events across Punjab.\n\nSend 3 photos of your teeth (front smile, upper arch, lower arch) plus any recent scans on WhatsApp to +91 76268 58230. Dr. Sahu will personally review your photos and send you a voice message — this is not an automated diagnosis. RedCity Dental Care & Implant Centre is located at 47 A/1 South Model Gram, Ludhiana (near South Model Town)."
-      }
-    ]
+        heading: "What records should you take home?",
+        body: `
+Ask for copies before you leave:
+• your X-rays, and a summary of what was done
+• the make and size of any implant, so a dentist at home can look after it
+• your written warranty and its terms
+
+RedCity's implant warranty asks for a check-up and professional cleaning at least every ${warrantyCheckupMonths} months. If you live abroad, ask how that will work for you before treatment starts, and have the answer written on your plan.
+`,
+      },
+      {
+        heading: "What if there isn't enough time?",
+        body: `
+Do the part that can be done well, and finish on the next trip. Treatment squeezed into the last days before a flight leaves no time to put anything right.
+`,
+      },
+    ],
   },
   {
-    "slug": "all-on-4-vs-all-on-6-implants",
-    "title": "All-on-4 vs All-on-6 Full-Arch Implants Explained",
-    "metaDescription": "Comparing All-on-4 and All-on-6 full arch dental implants — bone distribution, bite forces, and prosthodontic planning in Ludhiana.",
-    "relatedService": "dental-implants",
-    "sections": [
+    slug: "all-on-4-vs-all-on-6-implants",
+    title: "All-on-4 or All-on-6: How Many Implants for a Full Arch?",
+    metaDescription:
+      "Both hold a fixed set of teeth on one jaw. What studies found about four implants against six, who may need six, and how the number is decided.",
+    answer:
+      "Both hold a full row of fixed teeth on one jaw: one on four implants, the other on six. Studies find that the implants and the teeth last about equally well with either. Six may help if you grind your teeth, smoke or have softer bone. The right number depends on your bone, your bite and your budget.",
+    relatedService: "dental-implants",
+    sections: [
       {
-        "heading": "How full arch implant restorations work",
-        "body": "When all teeth in an arch are severely damaged or missing, full-arch rehabilitation anchors a complete fixed bridge of teeth onto either four or six strategically placed implants, restoring solid chewing stability without removable plates."
+        heading: "What are All-on-4 and All-on-6?",
+        body: `
+When all the teeth in one jaw are missing or can't be saved, implants can hold a complete row of fixed teeth. You don't take it out. Only a dentist can.
+
+With **All-on-4,** two implants go in the front of the jaw. Two more go further back, set at an angle to reach good bone. With **All-on-6,** two extra implants share the load.
+`,
       },
       {
-        "heading": "When All-on-4 is typically considered",
-        "body": "All-on-4 places two straight anterior implants and two posterior implants tilted up to 45 degrees. Tilting the rear implants utilizes available bone in the front of the jaw while safely avoiding the maxillary sinus in the upper jaw and the mental nerve in the lower jaw, often avoiding bone grafting."
+        heading: "What do the studies say?",
+        body: `
+• A 2026 review of 20 studies found that teeth on four implants lasted about as well as teeth on more than four, over up to 20 years.
+• A study that followed 217 patients for 3 to 13 years found no overall difference between four and six. Six did better on some measures for people who smoke or grind their teeth, have softer bone, or still have natural teeth in the opposite jaw.
+
+Most of these studies look back at old records instead of testing the two side by side, so the evidence isn't strong.
+`,
       },
       {
-        "heading": "Why All-on-6 provides additional support for strong bites",
-        "body": "All-on-6 introduces two additional posterior implants, distributing bite forces across six foundational pillars rather than four. It is frequently considered for patients with broader dental arches, higher bone density, or stronger jaw musculature."
+        heading: "Four or six, side by side",
+        body: `
+Neither number is right for everyone.
+`,
+        table: {
+          caption: "All-on-4 and All-on-6 compared",
+          columns: ["Compare", "Four implants", "Six implants"],
+          rows: [
+            ["May suit", "Little bone at the back of the jaw", "Enough bone further back, grinding, or a strong bite"],
+            ["Bone graft", "Often avoided, because the back implants are angled", "Sometimes needed at the back"],
+            ["Surgery", "Four implants to place", "Six implants to place"],
+            ["Cost", "Usually lower", "Usually higher, with two more implants"],
+            ["Healing before the final teeth", "About 3 to 4 months", "About 3 to 4 months"],
+          ],
+        },
       },
       {
-        "heading": "The prosthodontic difference in full-arch design",
-        "body": "Placing implants is only half the equation; how the final teeth meet (occlusion) determines whether restorations remain comfortable for years. As an MDS Prosthodontist, Dr. Arvind Sahu designs the prosthetic arch from the bite backwards to ensure comfortable chewing.\n\nInitial consultations are ₹300 at RedCity Dental, 47 A/1 South Model Gram, Ludhiana. Call +91 76268 58230."
-      }
-    ]
+        heading: "Why are the final teeth planned first?",
+        body: `
+It helps to start with the teeth and work backwards. Where they need to sit for chewing, for speech and behind your lips decides where the implants go, and so how many are needed. Planning replacement teeth is what a prosthodontist trains in.
+`,
+      },
+      {
+        heading: "What else should you ask about?",
+        body: `
+• **Can any of my teeth be saved?** Ask this before you agree to have them all taken out.
+• **Would a [snap-on denture](/blog/snap-on-dentures-overdentures) do?** It needs two to four implants and comes out for cleaning.
+• **Will I have temporary teeth while I heal?** [Same-day teeth](/blog/fast-track-same-day-teeth-nri) explains when that is possible.
+• **How will I clean underneath?** You will need special brushes, every day.
+
+At RedCity, implants start from ${implant} per implant. A full arch is always quoted in writing after an examination and imaging, because no two plans are the same.
+`,
+      },
+    ],
   },
   {
-    "slug": "composite-bonding-vs-porcelain-veneers",
-    "title": "Composite Bonding vs Porcelain Veneers",
-    "metaDescription": "Comparing composite bonding and porcelain veneers for chips, gaps, and discoloration — tooth preparation, longevity, and maintenance.",
-    "relatedService": "veneers",
-    "sections": [
+    slug: "composite-bonding-vs-porcelain-veneers",
+    title: "Composite Bonding or Porcelain Veneers: How They Compare",
+    metaDescription:
+      "Bonding repairs a chip, often in one visit, with little enamel removed. Porcelain veneers last longer and resist stains, but can't be undone.",
+    answer:
+      "Bonding shapes tooth-coloured resin straight onto the tooth, often in one visit, with little or no enamel removed. It suits small chips and gaps. Porcelain veneers resist stains better and last longer, but some enamel is removed for good. If the change you want is small, it makes sense to start with bonding.",
+    relatedService: "veneers",
+    sections: [
       {
-        "heading": "Direct composite bonding: conservative and single-visit",
-        "body": "Direct composite bonding uses tooth-colored resin applied directly to the tooth and shaped chairside in a single visit. It requires minimal or no enamel preparation, is completely reversible, and offers a practical solution for minor chips or small gaps."
+        heading: "Bonding and veneers, side by side",
+        body: `
+With **bonding,** the dentist adds soft resin to the tooth, shapes it, hardens it with a light and polishes it. **Porcelain veneers** are thin shells made to fit your teeth, and glued on at a later visit.
+`,
+        table: {
+          caption: "Composite bonding and porcelain veneers compared",
+          columns: ["Compare", "Composite bonding", "Porcelain veneers"],
+          rows: [
+            ["Suits", "Small chips and gaps, one or two teeth", "A bigger change in shape or colour, often on several teeth"],
+            ["Visits", "Often one, 30 to 60 minutes a tooth", "Two or more"],
+            ["Enamel removed", "Little or none", "A thin layer, for good"],
+            ["Stains", "Can pick up stains over the years", "Resist stains better"],
+            ["How long it lasts", "About 3 to 10 years before a touch-up or replacement", "Often 10 to 15 years"],
+            ["Can it be undone?", "Usually, yes", "No"],
+            ["Price at RedCity", "Quoted after an examination", "Quoted after an examination"],
+          ],
+          note: "Times and how long each lasts are from the Cleveland Clinic.",
+        },
       },
       {
-        "heading": "Porcelain veneers: aesthetic depth and stain resistance",
-        "body": "Porcelain veneers are custom-crafted ceramic shells bonded to the front surface of teeth. Glazed ceramic closely mimics natural enamel translucency and permanently resists staining from tea, coffee, and turmeric."
+        heading: "When is neither the right first step?",
+        body: `
+• **Only the colour bothers you.** [Whitening](/services/teeth-whitening) may be enough. Do it before bonding or veneers, because resin and porcelain don't change colour later.
+• **Your teeth are clearly crooked.** Moving them is kinder than covering them. See [aligners or braces](/blog/clear-aligners-vs-braces).
+• **You grind your teeth.** Both can chip, so the grinding is dealt with first.
+• **There is decay or gum disease.** That is treated first.
+`,
       },
       {
-        "heading": "Comparing preparation and long-term care",
-        "body": "Composite bonding is completed in one visit and is lower in initial cost, but resin can gradually absorb stains over the years and benefits from periodic polishing. Porcelain veneers require two appointments and a higher initial investment, but maintain their smooth luster and color over the long term."
+        heading: "How do you choose?",
+        body: `
+Ask for both to be quoted in writing, with how many teeth each would cover. Then ask one more thing: "If I start with bonding, can I still have veneers later?" Usually you can. It doesn't work the other way round.
+`,
       },
       {
-        "heading": "How to decide which fits your teeth",
-        "body": "For localized minor chips or single gaps, composite bonding is a gentle first step. For broader smile harmony, permanent color change, or worn enamel, custom porcelain veneers designed by an MDS Prosthodontist provide a predictable outcome.\n\nBook an evaluation with Dr. Arvind Sahu at RedCity Dental in South Model Gram, Ludhiana by calling +91 76268 58230."
-      }
-    ]
+        heading: "How do you make either one last?",
+        body: `
+• Don't bite nails, pens or bottle caps.
+• Cut up hard food and chew it with your back teeth.
+• Go easy on tea, coffee, haldi and tobacco if you have bonding.
+• Brush twice a day with a soft brush, clean between your teeth, and have them checked every six months.
+`,
+      },
+    ],
   },
   {
-    "slug": "single-visit-root-canal",
-    "title": "Single-Sitting vs Multi-Sitting Root Canal",
-    "metaDescription": "Can a root canal be completed in a single appointment? Clinical criteria, rotary instruments, and when two visits are safer.",
-    "relatedService": "root-canal-treatment",
-    "sections": [
+    slug: "single-visit-root-canal",
+    title: "Single-Visit Root Canal: When One Sitting Is Enough",
+    metaDescription:
+      "Can a root canal be finished in one visit? Often, yes. What research says about one visit against two, and when a second visit is the safer choice.",
+    answer:
+      "Often, yes. If the nerve is inflamed but there is no abscess, and the canals can be cleaned and dried fully, a root canal can usually be finished in one visit. With an abscess or swelling, a second visit 7 to 10 days later is the safer choice. A year later, studies find no difference between the two.",
+    relatedService: "root-canal-treatment",
+    sections: [
       {
-        "heading": "How modern instruments make single-sitting treatment possible",
-        "body": "Modern endodontic treatment relies on flexible nickel-titanium (NiTi) rotary instruments, electronic apex locators, and ultrasonic canal irrigation that allow thorough cleaning, disinfection, and sealing of root canals in a single focused appointment when appropriate."
+        heading: "What does the research say?",
+        body: `
+A Cochrane review looked at 47 studies with 5,805 people. A year after treatment, X-rays showed no difference between teeth finished in one visit and teeth treated over several. People treated in a single visit were more likely to have pain in the first week.
+
+So the number of visits doesn't tell you whether the treatment is good. It depends on the tooth.
+`,
       },
       {
-        "heading": "When a single sitting is clinically suitable",
-        "body": "Single-sitting root canal treatment is clinically appropriate for teeth with irreversible pulpitis (nerve inflammation) or cracked teeth where infection has not spread into the surrounding jawbone and the canals can be dried completely during the visit."
+        heading: "One visit or two?",
+        body: `
+Both clean, shape and seal the inside of the tooth. The difference is whether medicine is left inside in between.
+`,
+        table: {
+          caption: "Root canal treatment in one visit and in two compared",
+          columns: ["Compare", "One visit", "Two visits"],
+          rows: [
+            ["Suits", "An inflamed nerve with no abscess", "An abscess, swelling, or fluid that keeps draining"],
+            ["What happens", "Cleaned and sealed on the same day", "Cleaned, medicine left inside for 7 to 10 days, then sealed"],
+            ["Appointments", "One longer one", "Two shorter ones"],
+            ["Pain in the first week", "More likely", "Less likely"],
+            ["Result after a year", "No difference found", "No difference found"],
+          ],
+        },
       },
       {
-        "heading": "When multiple visits remain the safer choice",
-        "body": "If a tooth has an active periapical abscess, continuous fluid drainage through the canal, or visible facial swelling, sealing the tooth immediately is not clinically advisable. In these situations, an antibacterial medicament is placed inside the canal for 7 to 10 days to let the infection subside before final sealing."
+        heading: "How is it decided?",
+        body: `
+No dentist can promise one visit before looking. It depends on:
+• whether there is swelling, or pus draining from the tooth
+• how many canals the tooth has, and how narrow or curved they are
+• whether the canals can be dried fully before they are sealed
+• how long you can comfortably keep your mouth open
+
+You should be told before treatment starts whether one visit or two is planned. That can still change if the infection turns out to be worse than it looked.
+`,
       },
       {
-        "heading": "Why protecting the tooth with a crown matters afterward",
-        "body": "Regardless of whether treatment takes one visit or two, a tooth loses inner hydration after pulp removal and becomes more brittle under heavy chewing. Capping back molars with a crown (from ₹2,000 for PFM and from ₹4,000 for Zirconia at RedCity Dental) is essential to prevent tooth fracture.\n\nConsultation is ₹300. Located at 47 A/1 South Model Gram, Ludhiana. Call +91 76268 58230."
-      }
-    ]
+        heading: "Does the crown need another visit?",
+        body: `
+Yes. The root canal treats the inside of the tooth. A back tooth then usually needs a crown, because it has lost much of its structure and takes the load when you chew. The crown goes on about 10 to 14 days later.
+
+At RedCity, crowns start from ${pfm} (PFM) or ${zirconia} (zirconia) per tooth. The root canal is quoted in writing after a check-up, which is ${checkup}.
+`,
+      },
+      {
+        heading: "What if you're travelling to Ludhiana?",
+        body: `
+Say how far you are coming when you book, so the root canal and the crown can be planned in as few trips as possible. Our [town pages](/areas) show how many trips each treatment usually takes.
+`,
+      },
+    ],
   },
   {
-    "slug": "fast-track-same-day-teeth-nri",
-    "title": "Immediate Loading Implants: Protocol & Timing for Visiting NRIs",
-    "metaDescription": "When can provisional fixed teeth be attached immediately after implant placement? Clinical bone stability criteria, healing phases, and planning for Ludhiana visitors.",
-    "relatedService": "dental-implants",
-    "sections": [
+    slug: "fast-track-same-day-teeth-nri",
+    title: "Same-Day Teeth on Implants: When It Works, When to Wait",
+    metaDescription:
+      "Can a tooth go on the same day as an implant? Sometimes, and it is temporary. What decides it, what you can eat, and how it fits a short visit to Punjab.",
+    answer:
+      "Sometimes. If the implant grips the bone firmly on the day it is placed, a temporary tooth can be fixed to it within days. You eat soft food while the bone heals for 3 to 4 months, and then the final crown is made. If the grip isn't firm enough, waiting is the safer choice.",
+    relatedService: "dental-implants",
+    sections: [
       {
-        "heading": "What immediate loading means clinically",
-        "body": "Immediate loading—sometimes called same-day or fast-track provisional teeth—means attaching fixed temporary teeth onto newly placed titanium implants within days of placement, rather than leaving an empty space or wearing a loose removable plate during the initial 3 to 4 months of bone healing.\n\nImportant clinical distinction:\n• **Provisional vs. Permanent Teeth:** Immediately loaded teeth are made of light, adjustable acrylic or resin to look natural and preserve gum contours while healing—they are NOT yet final heavy-chewing porcelain or zirconia crowns.\n• **Soft-Diet Healing Discipline:** While wearing provisional immediate teeth, chewing hard rotis, sugarcane, nuts, or crusty foods on the implant site must be strictly avoided so micro-movement does not disturb integrating bone cells."
+        heading: "What does \"same-day teeth\" mean?",
+        body: `
+Dentists call it immediate loading. A tooth, or a row of teeth, is fixed to the implant on the day it is placed or soon after, instead of months later.
+
+The tooth you go home with is temporary. It fills the gap and helps the gum keep its shape. The final crown comes later, once the bone has joined with the implant.
+`,
       },
       {
-        "heading": "Strict clinical requirements for patient safety",
-        "body": "Immediate provisionalization cannot be safely used in every tooth or jawbone site. Placing a temporary tooth onto an unstable implant risks micromotion, fibrous encapsulation, and early implant failure.\n\nFactors Dr. Arvind Sahu checks in person before advising immediate loading:\n• **Primary Mechanical Stability:** The titanium implant must achieve high initial torque and tight anchorage within dense jawbone at placement.\n• **Sufficient Bone Volume & Clean Site:** Active pus, severe periapical abscess, or thin bone requiring major grafting normally indicates conventional delayed loading (3 to 4 months undisturbed healing).\n• **Protective Bite Adjustment:** Immediate temporary front crowns are shaped carefully slightly clear of heavy opposing contact in static biting and jaw sliding movements."
+        heading: "Does it work as well as waiting?",
+        body: `
+A Cochrane review of 26 trials compared teeth fitted straight away, early, and after the usual wait. It found no convincing difference in how many implants failed. But the reviewers rated the quality of the evidence as very low, so it doesn't settle the question.
+
+It can work well in the right case. It isn't right for every implant.
+`,
       },
       {
-        "heading": "How visiting NRIs in Ludhiana plan fast-track care",
-        "body": "For visiting NRIs staying in Ludhiana, Model Town, Jagraon, or Phagwara for a tight 14-to-21-day window, coordinating pre-travel exams avoids rushed decisions near flight departure.\n\nTypical 14-to-21-day clinical roadmap:\n1. **Day 1–2 (Assessment & Imaging):** Full clinical examination (₹300), bone density checks, and finalized itemized written fee plan (dental implants from ₹18,000 per implant, with 5-year, 10-year, or lifetime warranty depending on implant option).\n2. **Day 3–5 (Implant Placement Under Local Anaesthesia):** Surgical fixture placement and primary stability verification; provisional teeth crafted and adjusted if clinical criteria are met.\n3. **Days 10–14 (Suture Review & Travel Clearance):** Soft-tissue healing check, occlusion verification, and detailed written clinical handover documentation before flying home.\n4. **3–4 Months Later (Final Crown Stage):** Once bone has firmly integrated, durable zirconia or PFM crowns replace provisional resin either during a follow-up visit or through coordinated records."
+        heading: "What decides it?",
+        body: `
+• **How firmly the implant grips** when it goes in. This can only be judged on the day, so no one can promise it beforehand.
+• **Enough healthy bone,** with no infection.
+• **No large bone graft** at the same time.
+• **Your bite.** The temporary tooth is shaped so that the opposite teeth don't press on it.
+• **Smoking and grinding.** Both add to the risk.
+`,
       },
       {
-        "heading": "Written clinical records and local Ludhiana contact",
-        "body": "Always ask for copies of your treatment notes, radiographs, and the exact make, diameter, and connection platform of every implant placed so any future dentist in Canada, the UK, or Australia can service your restoration effortlessly.\n\nRedCity Dental Care & Implant Centre is at 47 A/1 South Model Gram, Ludhiana (near South Model Town), led by Dr. Arvind Sahu (BDS, MDS Prosthodontics & Crown and Bridge, Registration No. 20407A). Send 3 photos via WhatsApp to +91 76268 58230 before your trip — Dr. Sahu will personally review your photos and send you a voice message — this is not an automated diagnosis."
-      }
-    ]
+        heading: "What can you eat while it heals?",
+        body: `
+Think khichdi, dal, eggs, paneer and soft vegetables. Keep hard rotis, nuts, sugarcane and bones away from that side, because small movements can stop the bone joining with the implant.
+
+Clean around the tooth gently every day, and don't smoke. If it feels loose, call your dentist, and don't push it back yourself.
+`,
+      },
+      {
+        heading: "Can it be done on one trip to Punjab?",
+        body: `
+Not from start to finish. If the implant grips well, you can fly home with a temporary tooth and come back for the final one.
+
+1. **Days 1 to 3:** the examination, imaging and a written plan.
+2. **Days 3 to 7:** the implant is placed, with a temporary tooth if it is firm enough.
+3. **Days 10 to 14:** healing is checked before you fly.
+4. **At least 3 to 4 months later:** the final crown is made and fitted.
+
+[Dental treatment for NRIs](/blog/nri-dental-implants-cost-punjab) covers what else fits into a short stay.
+`,
+      },
+      {
+        heading: "What does it cost?",
+        body: `
+At RedCity, implants start from ${implant} per implant, which covers the implant, the abutment and the crown. Ask whether a temporary tooth is included in your written estimate, because not everyone needs one.
+`,
+      },
+    ],
   },
   {
-    "slug": "dental-membership-vs-insurance",
-    "title": "Dental Membership Plans vs Health Insurance",
-    "metaDescription": "Why standard health insurance in India rarely covers routine dental visits, and how RedCity Dental membership plans provide predictable preventive care.",
-    "relatedService": "cost-and-payment",
-    "sections": [
+    slug: "dental-membership-vs-insurance",
+    title: "Dental Membership or Health Insurance: What Each Covers",
+    metaDescription:
+      "Health insurance in India often leaves out routine dental care. What a clinic membership covers instead, when it pays for itself, and when to skip it.",
+    answer:
+      "They do different jobs. Health insurance is for large hospital bills you can't predict, and many policies leave out routine dental care. A dental membership is a fee paid to one clinic that covers check-ups and lowers what you pay for treatment there. If you only want one check-up a year, you may not need one.",
+    relatedService: "cost-and-payment",
+    sections: [
       {
-        "heading": "The outpatient dental gap in Indian health insurance",
-        "body": "Most commercial health insurance policies in India only cover dental procedures if they require 24-hour hospitalization following accidental trauma. Routine cleanings, X-rays, cavity fillings, root canals, and crowns are classified as outpatient care and excluded from standard policies."
+        heading: "Does health insurance cover dental treatment?",
+        body: `
+Many Indian health policies pay for dental treatment only when an illness or injury makes it necessary, as part of a hospital stay. Arogya Sanjeevani, a standard policy sold by many insurers, works this way. It leaves out outpatient (OPD) treatment, and that is how check-ups, cleanings, fillings and crowns are normally done.
+
+Policies differ, so look in yours for "dental treatment" and "outpatient" (OPD), or ask your insurer:
+• Are fillings, root canals and crowns covered?
+• Is there a waiting period, or a limit for each year?
+• Can I go to any dentist?
+• What papers will you need from the clinic?
+`,
       },
       {
-        "heading": "How in-house clinic plans work",
-        "body": "RedCity Dental's membership plans (Basic from ₹199, Advanced from ₹749, Pro from ₹1,049 and Family with Pro from ₹2,999, for 3 months; see the Prices & plans page) are direct in-house preventive care arrangements. There are no insurance claim forms, pre-authorizations, waiting periods, or claim denials."
+        heading: "What does RedCity's membership cover?",
+        body: `
+You pay for 3, 6 or 12 months. These are the prices for 3 months:
+• **${basic.name},** from ${formatRupees(basic.price[3])}: check-ups included
+• **${advanced.name},** from ${formatRupees(advanced.price[3])}: check-ups and cleanings included
+• **${pro.name},** from ${formatRupees(pro.price[3])}: for people in treatment, or planning more
+• **${family.name},** from ${formatRupees(family.price[3])}: for two adults and two children
+
+Members also pay less for treatment at RedCity. The exact terms are in the table on [prices and plans](/cost-and-payment).
+`,
       },
       {
-        "heading": "How the savings compare with pay-as-you-go visits",
-        "body": "Two check-ups at ₹300 and two cleanings at ₹1,000 cost ₹2,600 a year when paid per visit. An Advanced 12-month membership (₹2,499) includes those visits and routine X-rays, and takes 15% off general treatment and 10% off crowns, bridges, dentures and implants."
+        heading: "Insurance and membership, side by side",
+        body: `
+One doesn't replace the other.
+`,
+        table: {
+          caption: "Health insurance and RedCity Dental's membership compared",
+          columns: ["Compare", "Health insurance", "RedCity membership"],
+          rows: [
+            ["Meant for", "Hospital bills you can't predict", "Dental care you can plan"],
+            ["Check-ups", "Often not covered", "Included in every plan"],
+            ["Cleanings", "Often not covered", `Included in ${advanced.name}, ${pro.name} and ${family.name}`],
+            ["Where you can use it", "Hospitals and clinics your insurer accepts", "RedCity Dental only"],
+            ["Claim forms", "Yes", "None: member prices apply at the visit"],
+            ["Hospital care after an accident", "Often covered. Check your policy", "Not covered"],
+          ],
+        },
       },
       {
-        "heading": "Routine care for individuals and families in Ludhiana",
-        "body": "Enrolling in an in-house plan encourages regular 6-month check-ups, helping catch minor concerns early before they require complex treatment.\n\nLearn more at RedCity Dental, 47 A/1 South Model Gram (near South Model Town), Ludhiana. Call +91 76268 58230."
-      }
-    ]
+        heading: "When does a membership pay for itself?",
+        body: `
+Two check-ups and two cleanings cost ${formatRupees(routineYear)} a year when you pay for each visit. The 12-month ${advanced.name} plan is ${formatRupees(advanced.price[12])} and includes them. So it pays for itself if you come twice a year. If you come once, paying for that visit costs less.
+
+The calculator on [prices and plans](/cost-and-payment) works it out with your own numbers.
+`,
+      },
+      {
+        heading: "When might you not need one?",
+        body: `
+• Your teeth are healthy, and you come in once a year.
+• You are moving away from Ludhiana soon.
+• You need one treatment and nothing else. Ask for its price both ways, with and without a membership.
+`,
+      },
+    ],
   },
   {
-    "slug": "dental-fluorosis-treatment-punjab",
-    "title": "Dental Fluorosis in Punjab: Treating Brown Enamel Stains",
-    "metaDescription": "How groundwater fluoride causes mottled enamel stains in Punjab, why regular whitening fails, and how microabrasion, bonding, and veneers restore smiles.",
-    "relatedService": "veneers",
-    "sections": [
+    slug: "dental-fluorosis-treatment-punjab",
+    title: "Dental Fluorosis in Punjab: Causes and Treatment",
+    metaDescription:
+      "White or brown marks from fluoride in the water: which parts of Punjab are affected, how to protect a child, and what helps, from whitening to veneers.",
+    answer:
+      "Fluorosis is a mark left in the enamel when a child takes in too much fluoride while the teeth are still forming, up to about age eight. It shows as white lines or patches, or brown stains when it is worse. Mild fluorosis doesn't harm the teeth. If the marks bother you, whitening, bonding or veneers can make them less visible.",
+    relatedService: "veneers",
+    sections: [
       {
-        "heading": "Why dental fluorosis is common in Punjab's groundwater belt",
-        "body": "Dental fluorosis occurs when children consume drinking water with elevated fluoride levels while permanent teeth develop beneath the gums. In parts of Punjab where groundwater exceeds permissible limits, excess fluoride alters enamel mineralisation, causing permanent white flecks, chalky streaks, or brownish-yellow surface stains.\n\nKey clinical aspects of fluorosis in Punjab:\n• **Fluoride in Groundwater:** The Central Ground Water Board's profile of Punjab lists parts of Bathinda, Faridkot, Ferozepur, Mansa, Muktsar and Ropar districts with fluoride above 1.5 mg/L, the limit the World Health Organization recommends for drinking water.\n• **Developmental Disruption:** Between birth and age 8, excess circulating fluoride interferes with ameloblast cell activity, causing subsurface enamel hypomineralisation.\n• **Post-Eruptive Staining:** While teeth emerge with chalky white patches, the porous outer enamel gradually absorbs dietary pigments from tea, coffee, and turmeric (haldi), turning into darker brown bands over time.\n• **Preserved Internal Tooth Structure:** Fluorotic enamel is structurally intact beneath the surface, meaning treatment should focus on conservative surface management rather than aggressive tooth cutting."
+        heading: "What causes fluorosis?",
+        body: `
+A little fluoride protects teeth from decay. Too much, while the adult teeth are still forming under a child's gums, leaves marks in the enamel. It usually comes from drinking water that is naturally high in fluoride, or from small children swallowing toothpaste.
+
+You can't get it as an adult. Teeth that are already through can't develop it, and it doesn't spread from tooth to tooth.
+`,
       },
       {
-        "heading": "Why standard chemical teeth whitening fails on fluorosis",
-        "body": "Commercial whitening gels and over-the-counter bleaching products only target extrinsic organic stains from foods and drinks. Because fluorosis is an intrinsic mineralisation defect deep within the enamel matrix, peroxide bleach cannot erase brown streaks and often accentuates the chalky white patches.\n\nWhy conventional whitening is clinically counterproductive:\n• **The Contrast Problem:** Peroxide gels bleach surrounding healthy enamel, frequently making white fluorotic patches appear brighter and more obvious against dark brown spots.\n• **Dangers of DIY Acids and Charcoal:** Many patients try home remedies like lemon juice, baking soda, or abrasive charcoal pastes. These abrasive agents physically abrade porous enamel, exposing sensitive yellow dentine underneath and causing severe tooth sensitivity.\n• **Diagnostic Requirement:** An in-person assessment (₹300), with X-rays where needed, allows Dr. Arvind Sahu to measure the depth of enamel involvement before recommending a restorative approach."
+        heading: "Which parts of Punjab have high fluoride?",
+        body: `
+The Central Ground Water Board lists parts of Bathinda, Faridkot, Ferozepur, Mansa, Muktsar and Ropar districts where groundwater has more than 1.5 mg of fluoride in a litre. That is the most the World Health Organization recommends for drinking water.
+
+It can differ from one borewell to the next, so the only way to know is to have your own water tested. Boiling doesn't take fluoride out. The American Dental Association says almost all reverse osmosis (RO) filters remove most of it when they are working properly.
+`,
       },
       {
-        "heading": "Choosing between microabrasion, composite bonding and veneers",
-        "body": "Treatment for fluorosis depends on the depth of enamel discoloration. Superficial stains respond well to conservative chemical-mechanical microabrasion, shallow pitting is restored with direct composite bonding, and extensive deep brown mottling is predictably masked using custom porcelain veneers.\n\nConservative treatment options:\n• **Enamel Microabrasion (Mild Fluorosis):** A conservative clinical technique using a compound of mild hydrochloric acid and fine pumice. It gently buffs away the outermost 50 to 100 micrometres of discoloured enamel without mechanical drilling, permanently removing superficial brown stains while preserving natural tooth structure.\n• **Direct Composite Edge Bonding (Moderate / Pitted Fluorosis):** When fluorosis presents with localized surface pits or chipping, tooth-coloured resin is layered directly over the defect and sculpted chairside in a single visit, blending seamlessly with surrounding enamel.\n• **Porcelain Veneers (Severe / Mottled Fluorosis):** For teeth with widespread, deep brown staining or extensive surface irregularities, custom ceramic veneers offer the most predictable aesthetic outcome. Ultra-thin glazed ceramic shells are bonded to the front tooth surface, permanently masking discoloration and resisting future tea and turmeric stains.\n• **Protective Crowns (Structurally Weakened Teeth):** When fluorosis has caused severe enamel loss and structural brittleness, full-coverage crowns (from ₹2,000 for PFM and from ₹4,000 for Zirconia) protect the remaining tooth from fracture."
+        heading: "How do you protect a child?",
+        body: `
+• Use a smear of fluoride toothpaste until age 3, and a pea-sized amount from 3 to 6.
+• Do the brushing yourself while they are small, and teach them to spit it out.
+• Don't give fluoride mouthwash to a child under six, or fluoride tablets at any age, unless a dentist has advised it.
+• If you use borewell water, have it tested, above all if you make a baby's formula with it.
+
+Don't stop using fluoride toothpaste. In these amounts it protects children from decay, which does far more harm than mild fluorosis.
+`,
       },
       {
-        "heading": "What to expect during cosmetic fluorosis treatment",
-        "body": "Conservative fluorosis care is structured to preserve as much natural tooth enamel as possible. Treatment begins with diagnostic shade mapping and intraoral photography, followed by the selected minimally invasive procedure, with little to no post-treatment recovery required.\n\nThe clinical treatment pathway:\n1. **Diagnostic Shade Analysis:** High-resolution intraoral assessment identifies whether discoloration is confined to the outer enamel or extends into deeper dentine layers.\n2. **Conservative Enamel Preparation:** For microabrasion or bonding, little to no enamel is removed. For veneers, minimal preparation (0.3 mm to 0.5 mm) is performed under local anaesthesia to maintain tooth vitality.\n3. **Definitive Finishing & Glazing:** Restorations are polished to a high lustre to ensure smooth margins that resist bacterial plaque and everyday food staining.\n4. **Long-Term Preventive Care:** Routine 6-month check-ups (₹300) and professional cleanings (₹1,000) keep restorations clean and monitor gum margin health."
+        heading: "How is fluorosis treated?",
+        body: `
+Fluorosis only needs treating if the marks bother you, or if the enamel is weak. It makes sense to start with the treatment that removes the least tooth.
+`,
+        table: {
+          caption: "Treatment for dental fluorosis, by what the teeth look like",
+          columns: ["What you see", "What can help"],
+          rows: [
+            ["Faint white lines", "Often nothing. They don't harm the tooth"],
+            ["White patches or light brown marks", "Whitening, or polishing away a very thin layer of enamel (microabrasion)"],
+            ["Darker brown stains", "Often two treatments together, such as whitening and then bonding. Sometimes veneers"],
+            ["Pitted or crumbling enamel", "Bonding or veneers, or a crown if the tooth is badly weakened"],
+          ],
+        },
       },
       {
-        "heading": "Consult Dr. Arvind Sahu for fluorosis assessment in Ludhiana",
-        "body": "Fluorosis treatment requires a tailored clinical plan based on your enamel depth, bite alignment, and smile dynamics. At RedCity Dental, Dr. Arvind Sahu (MDS Prosthodontics) personalises every treatment plan using evidence-based protocols to restore natural tooth appearance without unnecessary drilling.\n\nRedCity Dental is located at 47 A/1 South Model Gram, Ludhiana (near South Model Town), serving patients across Model Town, Pakhowal Road, Sarabha Nagar, and Dugri.\n\nIf you would like Dr. Sahu to review your teeth before visiting, you can send 3 clear photos of your smile (front smile, upper teeth, and lower teeth) via WhatsApp to +91 76268 58230. Dr. Sahu will personally review your photos and send you a voice message — this is not an automated diagnosis. Call +91 76268 58230 to book your appointment."
-      }
-    ]
+        heading: "Does whitening work on fluorosis?",
+        body: `
+It can help. A 2018 review looked at six trials with 348 patients. A clear resin that soaks into the marks helped the most, then bleaching, then microabrasion. The reviewers also said the evidence was limited, so nobody can promise a result.
+
+The American Dental Association says brown fluorosis stains may respond better than white ones. White marks can still show less once the rest of the tooth is lighter. Ask what is realistic for your own teeth before you decide.
+`,
+      },
+      {
+        heading: "Is it fluorosis, or something else?",
+        body: `
+Fluorosis usually marks the same teeth on the left and on the right. A white or brown spot on just one tooth, or close to the gum, can be early decay. Decay needs treating, and it needs treating sooner, so have any new spot looked at.
+
+At RedCity a check-up is ${checkup}. Whitening, bonding and [veneers](/services/veneers) are each quoted in writing after it. [Bonding or veneers](/blog/composite-bonding-vs-porcelain-veneers) explains which removes less of the tooth.
+`,
+      },
+    ],
   },
   {
-    "slug": "full-mouth-rehabilitation-tooth-wear-bruxism",
-    "title": "Full-Mouth Rehabilitation for Severe Tooth Wear",
-    "metaDescription": "How chronic night grinding (bruxism) collapses bite height (VDO), and how a prosthodontist rebuilds chewing function, facial proportions, and jaw comfort in stages.",
-    "relatedService": "full-mouth-rehabilitation",
-    "sections": [
+    slug: "full-mouth-rehabilitation-tooth-wear-bruxism",
+    title: "Worn-Down Teeth: Causes and How They're Rebuilt",
+    metaDescription:
+      "Teeth that look short, chip or feel sensitive may be worn by grinding or acid. How to find the cause, slow it down, and what rebuilding them involves.",
+    answer:
+      "Teeth wear down from grinding, from acid in food, drink or reflux, or because missing back teeth leave the front ones to do all the work. The cause comes first, because new teeth wear down the same way. Light wear may only need a night guard. Heavy wear can mean crowns on many teeth, done in stages.",
+    relatedService: "full-mouth-rehabilitation",
+    sections: [
       {
-        "heading": "Understanding tooth wear, bruxism, and bite collapse",
-        "body": "Severe tooth wear occurs when chronic sleep bruxism (clenching and grinding), dietary acid erosion, or missing back teeth systematically wear away protective enamel. As teeth shorten, the lower jaw closes further than normal, causing a loss of Vertical Dimension of Occlusion (collapsed bite height).\n\nKey indicators of occlusal collapse:\n• **Shortened Front Teeth:** Noticeable loss of natural tooth length, chipped biting edges, and a flattened, aged smile line.\n• **Facial Profile Changes:** A sunken lower third of the face, deepening folds around the corners of the mouth, and an older facial appearance resulting from reduced skeletal jaw support.\n• **Jaw Joint & Muscle Fatigue:** Chronic tension headaches in the morning, stiff jaw muscles, and clicking or soreness in the temporomandibular joints (TMJ).\n• **Chewing Inefficiency:** Difficulty chewing fibrous foods because worn, flat biting tables no longer shear food effectively."
+        heading: "How can you tell your teeth are wearing down?",
+        body: `
+• Your front teeth look shorter or flatter than in old photos.
+• The edges look thin, or keep chipping.
+• Teeth look yellower, because the enamel over the darker layer has thinned.
+• Cold, hot or sweet things sting.
+• Your jaw aches or you have a headache when you wake up.
+`,
       },
       {
-        "heading": "Why full-mouth rehabilitation is an MDS Prosthodontic specialty",
-        "body": "Restoring a collapsed bite cannot be treated by simply placing crowns on individual teeth one by one. It requires full-mouth rehabilitation—a comprehensive prosthodontic discipline that re-engineers your entire bite relationship, jaw kinematics, and facial aesthetics into a stable, balanced chewing system.\n\nWhy specialized prosthodontic training is essential:\n• **Specialist Training:** Dr. Arvind Sahu completed three years of intensive postgraduate hospital residency in Prosthodontics & Crown and Bridge, the specialty recognized for complex occlusal reconstruction.\n• **Occlusal Mechanics:** If a crown is placed even half a millimetre too high or incorrectly angled, it can cause severe muscle fatigue, chipped porcelain, or joint dysfunction.\n• **Diagnostic Instrumentation:** Prosthodontic planning utilizes facebow transfers, semi-adjustable articulators, and digital X-rays to map your jaw movements, centric relation, and chewing envelope before any permanent restoration is crafted."
+        heading: "What causes it?",
+        body: `
+**Grinding (bruxism).** Many people clench or grind in their sleep and don't know it. It is linked to stress and anxiety, smoking, alcohol, a lot of caffeine, some medicines and sleep apnoea.
+
+**Acid.** Cold drinks, packaged juice, lemon water, pickles and sour sweets soften enamel. So does stomach acid from reflux or frequent vomiting.
+
+**Missing back teeth.** When there is nothing to chew with at the back, the front teeth take a load they weren't made for.
+
+Many people have more than one of these.
+`,
       },
       {
-        "heading": "The clinical stages of rebuilding your bite",
-        "body": "Full-mouth rehabilitation is carried out in systematic, predictable stages. The newly calculated bite height is first tested and adapted using reversible temporary restorations before any permanent crowns are fabricated, ensuring complete comfort for your jaw joints and muscles.\n\nThe staged clinical protocol:\n1. **Comprehensive Examination & Bite Records:** Clinical evaluation (₹300) and radiographic assessment map remaining tooth structure, pulp vitality, and periodontal bone levels.\n2. **Diagnostic Wax-Up & Trial Phase:** Highly precise diagnostic wax models simulate the restored bite. Patients wear an occlusal appliance or temporary composite overlays for 4 to 8 weeks to confirm jaw joint comfort, relaxed facial muscles, and clear phonetics at the new bite height.\n3. **Definitive Crown & Bridge Fabrication:** Once the bite is clinically verified, individual teeth and bridges are prepared. Back chewing molars are typically restored with high-strength Monolithic Zirconia (from ₹4,000 per tooth) or PFM crowns (from ₹2,000 per tooth) to withstand heavy mastication, while front teeth receive aesthetic ceramic restorations.\n4. **Implant Integration (When Missing Teeth Exist):** If posterior molars were previously lost, dental implants are integrated into the arch to establish solid bilateral posterior support, protecting front teeth from destructive shear forces.\n5. **Protective Night Guard:** A custom-milled hard occlusal night guard is provided to shield the new restorations from unconscious nighttime clenching."
+        heading: "What can you do now?",
+        body: `
+1. Keep sour food and fizzy drinks to mealtimes, and use a straw.
+2. Wait at least an hour after them before you brush, because the enamel is soft.
+3. Ask a dentist whether you need a night guard.
+4. See a doctor about reflux, or if you snore loudly and wake up tired. Those can be signs of sleep apnoea.
+5. Cut down on caffeine, alcohol and tobacco.
+`,
       },
       {
-        "heading": "Materials engineered for high bite forces: Zirconia vs. PFM",
-        "body": "In full-mouth rehabilitation, material selection is critical to prevent future chipping. High-strength Monolithic Zirconia is the material of choice for heavy bruxers because it is milled from a solid ceramic block with no porcelain layer to chip or delaminate.\n\nMaterial comparisons for full-mouth reconstruction:\n• **Monolithic Zirconia (from ₹4,000/tooth):** Offers flexural strength exceeding 1,000 MPa, smoothly polished to be gentle on opposing teeth while completely resisting chipping under heavy chewing forces.\n• **Porcelain-Fused-to-Metal (PFM, from ₹2,000/tooth):** An established, cost-effective option featuring an inner metal core, useful in select posterior segments where high aesthetic translucency is less critical.\n• **Itemized Written Estimates:** Because every rehabilitation requires an individualized combination of crowns, onlays, and potential implants, full-mouth reconstruction costs are explained in a written estimate after clinical examination."
+        heading: "How are worn teeth treated?",
+        body: `
+It depends on how much tooth is left. Not every worn tooth needs a crown.
+`,
+        table: {
+          caption: "How worn teeth are usually treated, by how much they have worn",
+          columns: ["How worn", "What usually helps"],
+          rows: [
+            ["A little, on a few teeth", "Dealing with the cause, a night guard, and check-ups to see whether it is changing"],
+            ["Clearly worn, on some teeth", "Building those teeth up with bonding, fillings or crowns"],
+            ["Most teeth, and the bite has become shorter", "Full mouth rehabilitation: one plan to rebuild the teeth in stages"],
+          ],
+        },
       },
       {
-        "heading": "Planning your rehabilitation with Dr. Arvind Sahu in Ludhiana",
-        "body": "Living with severely worn, chipped, or painful teeth reduces nutrition, comfort, and self-confidence. A structured prosthodontic evaluation provides clarity on how your bite can be restored safely and predictably.\n\nRedCity Dental Care & Implant Centre is conveniently situated at 47 A/1 South Model Gram, Ludhiana (near South Model Town), easily accessible from Model Town Gol Market, Pakhowal Road, Sarabha Nagar, and Dugri.\n\nDr. Arvind Sahu (BDS, MDS Prosthodontics & Crown and Bridge, Reg. No. 20407A) personally conducts every phase of treatment planning. To discuss your case, send 3 clear photos of your bite (front smile, upper chewing surfaces, lower chewing surfaces) on WhatsApp to +91 76268 58230 and Dr. Sahu will reply with a voice message (this is not an automated diagnosis), or call +91 76268 58230 to schedule your in-person consultation."
-      }
-    ]
+        heading: "What happens in a full mouth rehabilitation?",
+        body: `
+1. **Examination and records:** X-rays, photographs and models of your teeth.
+2. **A written plan,** with the stages, the options and the cost.
+3. **Healthy teeth and gums first:** fillings, root canals and gum care.
+4. **A trial of the new bite,** with temporary crowns or a removable appliance, so you can live with it before anything is final.
+5. **The final teeth,** made in sections.
+6. **A night guard and regular check-ups,** to protect them.
+
+With crowns and bridges it often takes several weeks to a few months. It takes longer if you need implants.
+`,
+      },
+      {
+        heading: "What does it cost?",
+        body: `
+There is no single price, because no two plans are the same. Crowns at RedCity start from ${pfm} (PFM) or ${zirconia} (zirconia) per tooth, and you get the whole plan in writing, stage by stage, after an examination. Longer treatment can be paid for in stages.
+
+Ask which stage matters most and what can safely wait. [Full mouth rehabilitation](/services/full-mouth-rehabilitation) explains more.
+`,
+      },
+    ],
   },
   {
-    "slug": "wisdom-tooth-impaction-pain-swelling-ludhiana",
-    "title": "Wisdom Tooth Pain and Swelling: When Is Extraction Needed?",
-    "metaDescription": "What causes sudden wisdom tooth pain and cheek swelling at night, how pericoronitis is treated, and the clinical criteria for surgical extraction in Ludhiana.",
-    "relatedService": "tooth-extraction",
-    "sections": [
+    slug: "wisdom-tooth-impaction-pain-swelling-ludhiana",
+    title: "Wisdom Tooth Pain and Swelling: When Must It Come Out?",
+    metaDescription:
+      "A sore, swollen gum behind the last tooth is often a wisdom tooth with no room. What helps, when it needs removing, and when swelling is an emergency.",
+    answer:
+      "Pain and swelling behind the last tooth often mean a wisdom tooth is only partly through, with food trapped under the gum. Rinse with warm salt water and see a dentist. The tooth usually has to come out if it keeps getting infected or harms the tooth beside it. If it causes no trouble, it can usually stay.",
+    relatedService: "tooth-extraction",
+    sections: [
       {
-        "heading": "Why wisdom tooth pain and swelling flare up at night",
-        "body": "Nighttime wisdom tooth throbbing occurs because lying down increases cranial blood pressure within inflamed jaw tissues. When a partially erupted wisdom tooth develops bacterial infection under its overlying gum flap (pericoronitis), this hydrostatic pressure compresses local nerve fibers, intensifying pain and throbbing.\n\nKey factors behind nighttime wisdom tooth flare-ups:\n• **Lack of Eruption Space:** In modern jaws, there is often insufficient room behind the second molars for third molars (wisdom teeth) to emerge fully upright between ages 17 and 25.\n• **Pericoronal Flap (Operculum):** When a lower wisdom tooth only partially breaches the gumline, a flap of mucosal tissue remains over the chewing surface. Food particles and anaerobic bacteria become trapped underneath, creating an isolated bacterial pocket that home brushing cannot reach.\n• **Biting Trauma at Night:** Involuntary nighttime teeth clenching often causes the opposing upper wisdom tooth to bite directly onto the swollen lower gum flap, aggravating acute inflammation."
+        heading: "When can't it wait?",
+        body: `
+**Go to a hospital emergency department now** if swelling is spreading to your eye, under your chin or down your neck, or it is hard to breathe, swallow or speak.
+
+**See a dentist the same day** if you can't open your mouth fully, have a fever, have a swollen cheek, or can taste pus.
+`,
       },
       {
-        "heading": "Safe nighttime first aid and what you must avoid",
-        "body": "Elevate your head with two to three pillows to lower jaw blood pressure, gently rinse with warm salt water to flush trapped food debris, and take an approved pain reliever as directed. Never apply direct heat to your face or place aspirin on your gums.\n\nSafe emergency comfort measures:\n• **Head Elevation:** Sleeping propped up at a 30 to 45-degree angle promotes venous drainage from the head, significantly relieving throbbing pressure.\n• **Warm Saline Rinses:** Swishing warm salt water (half a teaspoon of salt in a glass of warm water) 3 to 4 times daily soothes inflamed pericoronal tissues and clears loose debris.\n• **Cold Compress:** Apply an ice pack wrapped in a clean cloth to the outer jaw for 15 minutes at a time to reduce acute swelling.\n\nDangerous remedies to strictly avoid:\n• **No Aspirin on the Gum:** Placing an aspirin tablet directly against the painful gum causes a severe chemical acid burn on delicate mucosal tissue without reaching the nerve pain inside the tooth.\n• **No Hot Compresses:** Applying a hot water bottle to a swollen cheek dilates blood vessels and can draw bacterial infection into deep facial tissue spaces."
+        heading: "Why do wisdom teeth hurt?",
+        body: `
+Wisdom teeth are the last to arrive, usually in the late teens or early twenties. Often there isn't enough room, so the tooth gets stuck under the gum or against the tooth in front. Dentists call this an impacted tooth.
+
+When it is only half through, a flap of gum covers part of it. Food and germs collect under the flap, and the gum becomes sore and swollen. This infection is called pericoronitis. With treatment it usually settles within a week or two, but it can come back.
+`,
       },
       {
-        "heading": "Conservative treatment or surgical extraction?",
-        "body": "An inflamed wisdom tooth does not automatically mean immediate extraction. During an acute flare-up, dentists first debride the infection and relieve pain. Once swelling subsides, an in-person exam and an X-ray show whether conservative management or surgical removal is clinically indicated.\n\nHow it is usually managed:\n• **Stage 1: Acute Infection Debridement:** The dentist gently flushes the pocket beneath the operculum with sterile saline and chlorhexidine antiseptic to remove necrotic debris. If systemic symptoms (fever, limited mouth opening, swollen lymph nodes) are present, appropriate oral medication is prescribed. Performing surgical extraction during active, acute infection is generally avoided to prevent spreading bacteria into deeper anatomical spaces.\n• **Stage 2: Conservative Operculectomy (When Space Exists):** If the wisdom tooth is oriented upright and there is sufficient jawbone space for full eruption, the overlying gum flap can be conservatively trimmed (operculectomy) using local anaesthesia or a dental laser, allowing the tooth to function normally.\n• **Stage 3: Clinical Indications for Surgical Extraction:** Extraction is recommended when the tooth is wedged sideways (mesioangular or horizontal impaction), causing decay on the adjacent second molar, recurrent quarterly infections, or when a follicular cyst develops around the impacted crown."
+        heading: "What helps at home?",
+        body: `
+• Rinse with warm salt water three or four times a day.
+• Keep brushing gently at the back with a small, soft brush.
+• Take paracetamol or ibuprofen as the packet says, if you can normally take them.
+• Eat soft food on the other side.
+
+Don't put aspirin on the gum or heat on the swelling, and don't take leftover antibiotics.
+`,
       },
       {
-        "heading": "How the dentist checks the nerve before an extraction",
-        "body": "Lower wisdom tooth roots frequently develop near the Inferior Alveolar Nerve, which provides sensation to your lower lip and chin. An X-ray is essential to map the root curvature, bone density, and precise nerve distance before any procedure.\n\nWhat to expect if the tooth has to come out:\n• **Numbing first:** The area is numbed with a local anaesthetic. You feel pressure and movement; if anything feels sharp, say so and more can be given.\n• **Whole or in pieces:** The tooth may come out in one piece, or be cut into two or three pieces so it needs less room. The gum may be stitched afterwards.\n• **Healing:** Swelling and soreness usually start to ease after a day or two, and can last up to two weeks.\n• **What it costs:** A check-up is ₹300. The extraction fee depends on whether the tooth is straightforward or impacted, and you get it in writing before anything starts."
+        heading: "Does it have to come out?",
+        body: `
+Not always. An examination and an X-ray show where the tooth is lying and how close it is to the nerve.
+`,
+        table: {
+          caption: "When a wisdom tooth is usually removed and when it can stay",
+          columns: ["What the dentist finds", "What usually happens"],
+          rows: [
+            ["No pain, and you can keep it clean", "It stays, and is looked at during check-ups"],
+            ["One sore, swollen gum, with room for the tooth", "The gum is cleaned, and the flap is sometimes trimmed"],
+            ["The gum keeps getting infected", "The tooth is usually taken out"],
+            ["Decay in it, or in the tooth beside it", "It is often taken out"],
+            ["A cyst, or harm to the next tooth's root", "It is taken out"],
+          ],
+        },
       },
       {
-        "heading": "Urgent wisdom tooth consultation in Ludhiana",
-        "body": "Persistent wisdom tooth pain, difficulty swallowing, or progressive facial swelling should never be ignored, as jaw infections can spread into fascial neck spaces. Prompt clinical evaluation ensures comfortable relief and prevents complications.\n\nRedCity Dental Care & Implant Centre is located at 47 A/1 South Model Gram, Ludhiana (near South Model Town), easily accessible from Model Town, Pakhowal Road, Sarabha Nagar, and Civil Lines.\n\nDr. Arvind Sahu (BDS, MDS Prosthodontics, Registration No. 20407A) provides emergency dental care and minor oral surgery. If you are experiencing sudden swelling or pain, call our clinic directly at +91 76268 58230, or send a photo on WhatsApp to +91 76268 58230 and Dr. Sahu will reply with a voice message. This is not an automated diagnosis; severe swelling or fever needs a same-day visit."
-      }
-    ]
+        heading: "What is the removal like?",
+        body: `
+The area is numbed, so you feel pressure but not pain. The NHS says it often takes a few minutes, and up to about 40 if the tooth is awkward. A buried tooth may need a small cut in the gum, or come out in pieces.
+
+As with any operation, there are risks: a painful dry socket, infection, and numbness in the lip, tongue or chin. The numbness usually gets better, but it can last for weeks or months. Ask how close your tooth is to the nerve.
+
+Some buried wisdom teeth are taken out by an oral and maxillofacial surgeon, so ask who will do yours.
+`,
+      },
+      {
+        heading: "How long does it take to heal?",
+        body: `
+Pain and swelling usually start to ease after a day or two, and can last up to two weeks. After a difficult removal you may want one to three days off work.
+
+Eat soft food. For the first few days don't smoke, use a straw or rinse hard, because the blood clot in the socket needs to stay put. [Tooth extraction](/services/tooth-extraction) has the full aftercare. At RedCity a check-up is ${checkup}, and removal is quoted in writing after it.
+`,
+      },
+    ],
   },
   {
-    "slug": "bridal-pre-wedding-smile-makeover-timeline",
-    "title": "Pre-Wedding Smile Planning: A Safe Timeline",
-    "metaDescription": "Clinical timelines for bridal and groom smile makeovers — when to clean, whiten, bond, or veneer before your wedding, and why aggressive drilling must be avoided.",
-    "relatedService": "veneers",
-    "sections": [
+    slug: "bridal-pre-wedding-smile-makeover-timeline",
+    title: "Teeth Before the Wedding: What to Do, and When",
+    metaDescription:
+      "A timeline for getting your teeth ready for a wedding: when to book a check-up, whitening, bonding, veneers and a cleaning, and what to leave alone.",
+    answer:
+      "Have a check-up three to six months before the wedding. That leaves time for anything slow, such as veneers or gum treatment. Do whitening one to two months before, and a cleaning in the last two weeks. Start nothing new in the final week. For many people, a cleaning and perhaps whitening are all they need.",
+    relatedService: "veneers",
+    sections: [
       {
-        "heading": "The danger of last-minute aggressive cosmetic dentistry",
-        "body": "Walking into a dental clinic days before your wedding demanding a rapid smile transformation poses serious clinical risks. Aggressively drilling down healthy teeth for quick crowns can cause irreversible pulpal inflammation, severe cold sensitivity, and painful emergencies right during your wedding ceremonies.\n\nWhy pre-wedding smile planning requires a conservative approach:\n• **The High-Stakes Wedding Season:** Pre-wedding shoots, sangeet celebrations, and wedding receptions across venues on Pakhowal Road, Ferozepur Road, and Grand Trunk Road demand photogenic smiles.\n• **The Biological Cost of Over-Preparation:** Healthy natural enamel is irreplaceable. Removing 1.5 to 2.0 mm of tooth structure for 'rush crowns' risks overheating the dental pulp, causing acute pulpitis that requires root canals.\n• **The Prosthodontic Standard:** At RedCity Dental, Dr. Arvind Sahu prioritizes minimally invasive cosmetic dentistry—conserving natural enamel through safe sequencing, professional stain removal, and non-destructive composite bonding or ultra-thin veneers."
+        heading: "The timeline",
+        body: `
+Work backwards from the first function, not from the wedding day.
+`,
+        table: {
+          caption: "When to do each dental treatment before a wedding",
+          columns: ["When", "What to do", "Why then"],
+          rows: [
+            ["3 to 6 months before", "Check-up. Fillings, gum treatment, crowns or veneers, if you need them", "Leaves time to heal and to adjust things"],
+            ["1 to 2 months before", "Whitening, if you want it", "The colour settles, and any sensitivity passes"],
+            ["2 to 3 weeks after whitening", "Bonding, matched to the new colour", "Resin and porcelain don't change colour later"],
+            ["1 to 2 weeks before", "Cleaning and polishing", "Any soreness in the gums settles in a few days"],
+            ["The last week", "Nothing new", "There would be no time to put a problem right"],
+          ],
+        },
       },
       {
-        "heading": "3 to 6 months before the wedding: Major structural enhancements",
-        "body": "The 3 to 6-month window is ideal for comprehensive cosmetic planning, including orthodontic alignment, cosmetic gum contouring, or custom porcelain veneers. This allows sufficient time for gum maturation, bite verification, and flawless aesthetic integration without rush.\n\nProcedures suited for the 3 to 6-month window:\n• **Porcelain Veneers:** Ultra-thin custom ceramic shells designed to close gaps, correct severe fluorosis staining, or restore uneven tooth lengths. Starting 3 to 6 months ahead ensures ample time for diagnostic smile mock-ups and precise laboratory fabrication.\n• **Cosmetic Gum Recontouring (Gingivectomy):** For a 'gummy smile' or uneven gum margins, soft-tissue laser contouring exposes natural tooth length. Gums require 6 to 8 weeks to fully settle into their final aesthetic contour.\n• **Minor Tooth Alignment:** Short-term clear aligner therapy to correct mild front crowding or rotational irregularities."
+        heading: "What do you actually need?",
+        body: `
+Start with the smallest treatment that gives you what you want.
+
+• **Teeth look dull or yellow:** a cleaning first, then whitening if you still want it.
+• **A small chip or gap:** [bonding](/blog/composite-bonding-vs-porcelain-veneers), often in one visit.
+• **Marks that whitening doesn't shift:** veneers, planned months ahead.
+• **Crooked teeth:** braces or aligners usually take a year or more, so start well ahead, or leave it until after the wedding.
+• **A missing tooth:** a bridge takes about two to three weeks. An implant takes several months, but a temporary tooth can often fill the gap for the photos.
+`,
       },
       {
-        "heading": "4 to 8 weeks before the wedding: Whitening and composite edge bonding",
-        "body": "Four to eight weeks prior to your wedding is the ideal period for in-clinic teeth whitening and conservative composite edge bonding. This window allows any temporary post-whitening sensitivity to resolve completely while teeth stabilize at their permanent natural shade.\n\nSafe mid-timeline enhancements:\n• **Professional In-Office Teeth Whitening:** Uses dentist-supervised bleaching gels with protective gingival barriers to lift organic tea, coffee, and food stains safely. Whitening must be done at least 3 to 4 weeks before any composite bonding, as residual oxygen in enamel inhibits resin bonding.\n• **Direct Composite Edge Bonding:** A conservative, single-sitting procedure where tooth-coloured resin is sculpted onto chipped edges, small gaps (diastemas), or uneven corners. It requires no enamel drilling, preserves natural tooth vitality, and delivers immediate smile balance.\n• **Night Clenching Protection:** With pre-wedding stress, many brides and grooms clench their teeth unconsciously; a simple night guard protects newly restored edges from chipping."
+        heading: "What should you avoid?",
+        body: `
+• **Crowns or veneers in a rush.** Enamel that has been removed doesn't grow back, and a rushed fit is hard to put right.
+• **Salon and online whitening kits.** They can burn the gums. [Whitening myths](/blog/teeth-whitening-myths) explains why.
+• **Whitening for the first time in the final week.** Teeth can be sensitive for a few days.
+`,
       },
       {
-        "heading": "1 to 2 weeks before the wedding: Cleaning, polishing, and safe finishing",
-        "body": "One to two weeks before your big day, treatment should be limited to gentle professional ultrasonic cleaning and polishing (₹1,000 at RedCity Dental). This eliminates plaque and surface stains, ensuring radiant, healthy pink gums and fresh breath for your celebrations.\n\nWhat to do in the final fortnight:\n• **Ultrasonic Scaling & Polishing (₹1,000):** Gently removes tartar and tea/coffee surface stains from around the gumline, allowing gum margins to look healthy and pink in high-definition bridal photography.\n• **Shade Check and Texture Polish:** Final high-gloss buffing of any existing composite bonding or ceramic surfaces.\n\nWhat to strictly avoid in the final 7 days:\n• **No Chemical Bleaching:** Undergoing teeth whitening within 7 days of the ceremony risks sudden shooting sensitivity during cold drinks or ice-cream at receptions.\n• **No Invasive Drilling or New Extractions:** Never attempt irreversible tooth preparation or elective extractions on the eve of wedding festivities."
+        heading: "Looking after your teeth during the functions",
+        body: `
+• Rinse with water after tea, coffee, cola and mithai.
+• Don't open bottles or packets with your teeth.
+• Keep a travel brush and floss in your bag.
+• If you had whitening, go easy on haldi, chai and tobacco in the first days.
+`,
       },
       {
-        "heading": "Plan your wedding smile evaluation in South Model Gram, Ludhiana",
-        "body": "Every smile makeover begins with a clinical assessment to evaluate enamel health, lip dynamics, and realistic timeframes. Dr. Arvind Sahu (MDS Prosthodontics) personalizes pre-wedding dental plans that enhance your natural smile safely and comfortably.\n\nRedCity Dental Care & Implant Centre is conveniently located at 47 A/1 South Model Gram, Ludhiana (near South Model Town), within easy reach of Model Town, Pakhowal Road, Sarabha Nagar, and Ferozepur Road.\n\nStandard consultations are ₹300, cleanings are ₹1,000, and crowns start from ₹2,000 (PFM) and ₹4,000 (Zirconia).\n\nBrides, grooms, and family members can send 3 photos of their smile (front smile, upper teeth, lower teeth) via WhatsApp to +91 76268 58230 before booking a visit. Dr. Sahu will personally review your photos and send you a voice message — this is not an automated diagnosis."
-      }
-    ]
+        heading: "What does it cost?",
+        body: `
+At RedCity a check-up is ${checkup} and a cleaning is ${cleaning}. Whitening, bonding and veneers are quoted in writing after the check-up, so you can decide what fits the wedding budget. Say the wedding date when you book.
+
+Parents can use the same timeline. New dentures or a bridge take a few weeks, so start those early too.
+`,
+      },
+    ],
   },
   {
-    "slug": "guided-dental-implant-surgery",
-    "title": "Guided Dental Implant Surgery vs. Freehand: The Ruler Analogy",
-    "metaDescription": "Understand the difference between freehand and computer-guided dental implant surgery — how 3D CBCT scans, digital planning, and surgical guides improve implant precision.",
-    "relatedService": "dental-implants",
-    "sections": [
+    slug: "guided-dental-implant-surgery",
+    title: "Guided or Freehand Implant Surgery: What's the Difference?",
+    metaDescription:
+      "A surgical guide works like a ruler for placing an implant. What the studies found, when a guide helps most, and when freehand surgery is suitable.",
+    answer:
+      "In guided surgery, a template made from your scan sits over your teeth or gum and steers the drill. In freehand surgery, the dentist places the implant by eye, using the same X-rays or scan to plan it. Guides are more accurate on average, and both work well. A guide helps most when space is tight or several implants are placed together.",
+    relatedService: "dental-implants",
+    sections: [
       {
-        "heading": "The ruler analogy: Guided vs. freehand placement",
-        "body": "To understand the difference between conventional and guided implant placement, consider drawing a straight line on paper. If you draw freehand, you can produce a line that looks reasonably straight, but minor deviations inevitably occur. If you hold a rigid ruler against the paper and guide your pen along its edge, the line is straight, measured, and placed exactly where intended. Guided dental implant surgery functions as that clinical ruler.\n\n![Guided vs. Conventional Dental Implant Placement — The Ruler Analogy](/ai/articles/guided-vs-freehand-implant-ruler.jpg)\n\nIn implant dentistry, sub-millimetre precision matters. A dental implant must be anchored securely within solid jawbone while maintaining a safe distance from vital nerves, blood vessels, sinus cavities, and adjacent tooth roots. Guided surgery translates pre-operative digital scans into physical guidance during the procedure."
+        heading: "Think of a ruler",
+        body: `
+Draw a line by hand and it will be nearly straight. Draw it along a ruler and it goes where you meant it to. A surgical guide does the ruler's job, as the picture above shows.
+
+It matters because an implant has to sit in solid bone, clear of the nerve in the lower jaw, the sinus above the upper teeth and the roots on each side.
+`,
       },
       {
-        "heading": "Understanding conventional freehand implant placement",
-        "body": "In conventional freehand placement, the clinician studies diagnostic 2D X-rays or 3D scans before the procedure and then relies on manual visual judgment and tactile sensation to position the implant during surgery.\n\nHow freehand placement operates in practice:\n• **Mental Spatial Translation:** The dentist evaluates bone contours on a computer screen and mentally projects that three-dimensional plan into the patient's mouth.\n• **Operator-Dependent Alignment:** The entry point, angle, and drilling depth are determined by hand-eye coordination during the osteotomy.\n• **Anatomical Margins:** While experienced clinicians regularly achieve successful integration with freehand methods, published surgical literature documents that positional shifts and minor angulation variances can occur without physical drill stops.\n• **Flap Reflection:** Freehand surgery generally requires reflecting a wider gum flap so the clinician can directly visualize the underlying bone ridge."
+        heading: "How is a guide made?",
+        body: `
+1. A three-dimensional scan shows the height and width of the bone.
+2. A scan or an impression records the teeth and gums.
+3. The final tooth is planned first, and then the implant that will hold it.
+4. A plastic template is made with a sleeve that sets the position, angle and depth of the drill.
+`,
       },
       {
-        "heading": "What computer-guided dental implant surgery involves",
-        "body": "Guided dental implant surgery combines three-dimensional anatomical imaging with computer-aided design and 3D printing to create a custom surgical template before surgery begins.\n\nThe core components of guided surgery:\n1. **3D CBCT Bone Imaging:** A cone-beam computed tomography scan generates a sub-millimetre volumetric map of your jaw, displaying bone height, width, density, the inferior alveolar nerve canal, and maxillary sinus floors.\n2. **Digital Intraoral Optical Scanning:** An optical scanner captures digital impressions of your existing teeth, gums, and bite relationship without messy impression trays.\n3. **Prosthetically Driven 3D Planning:** In specialized planning software, the digital teeth and bone scans are merged. The final crown is designed first in its ideal chewing and aesthetic position, and the underlying implant is planned beneath it to support that exact crown.\n4. **Custom 3D-Printed Surgical Guide:** A rigid, biocompatible surgical template is fabricated with precision titanium drill sleeves. During surgery, this guide rests securely over the teeth and gums, physically directing each drill bit to the predetermined depth, angulation, and coordinate."
+        heading: "What do the studies say?",
+        body: `
+A review published in BDJ Open in 2021 found that both methods gave high success rates. When its studies were combined, 2.25% of implants placed with a guide failed, and 6.42% of those placed freehand.
+
+A larger review in 2025, of 45 studies, found guided placement more accurate. It also said that freehand surgery is still suitable for straightforward cases.
+`,
       },
       {
-        "heading": "Key clinical differences: Freehand vs. guided surgery",
-        "body": "Comparing the two surgical methodologies highlights how digital planning shifts technical decision-making from the operating chair to pre-surgical preparation.\n\nDirect comparison of approaches:\n• **Pre-Operative Planning:** Freehand relies on mental visualization from radiographs; guided surgery utilizes a complete 3D virtual simulation with crown-first design.\n• **Drill Trajectory & Depth:** Freehand relies on manual hand stability; guided surgery employs mechanical stops within metal sleeves that physically prevent over-drilling or angular deviation.\n• **Gum Tissue Management:** Freehand typically requires wider incisions to visualize bone contours; guided surgery often allows minimally invasive micro-incisions or flapless punch techniques when bone volume is sufficient.\n• **Procedural Duration:** Because angles and depths are locked into the guide beforehand, the active surgical stage in guided procedures is often more efficient and streamlined.\n• **Prosthetic Emergence:** Guided placement ensures the implant emerges in the exact centre of the planned crown, facilitating clean screw-retained restorations without awkward angles."
+        heading: "Guided and freehand, side by side",
+        body: `
+Planning and the dentist's training matter with either method.
+`,
+        table: {
+          caption: "Guided and freehand dental implant surgery compared",
+          columns: ["Compare", "Guided", "Freehand"],
+          rows: [
+            ["How the drill is steered", "Through a sleeve in a template", "By the dentist's hand and eye"],
+            ["Accuracy", "Higher on average", "Good in straightforward cases"],
+            ["Preparation", "A scan, a digital plan and time to make the template", "X-rays or a scan, and less waiting"],
+            ["Cut in the gum", "Can sometimes be smaller", "Usually opened enough to see the bone"],
+            ["Changing the plan during surgery", "Harder, because the template is fixed", "Easier"],
+            ["Healing afterwards", "About 3 to 4 months", "About 3 to 4 months"],
+          ],
+        },
       },
       {
-        "heading": "Clinical advantages of digitally guided placement",
-        "body": "Utilizing a custom surgical guide provides tangible clinical benefits, particularly in delicate anatomical areas and complex restorative cases.\n\nPrimary advantages for patients:\n• **Vital Nerve and Sinus Safety:** Digital planning establishes a safety boundary around the inferior alveolar nerve and maxillary sinus, with physical drill stops preventing accidental encroachment.\n• **Reduced Post-Operative Soreness:** When performed flaplessly or with micro-incisions, soft tissue trauma is minimal. Patients experience less swelling, reduced bleeding, and a more comfortable recovery period.\n• **Screw-Retained Crown Alignment:** Implants positioned with digital precision align directly with the chewing surfaces of opposing teeth, enabling screw-retained ceramic crowns that do not require subgingival dental cement.\n• **Predictable Multi-Tooth Alignment:** When placing multiple adjacent implants or planning full-arch restorations, guides ensure every fixture remains parallel for uniform bite force distribution."
+        heading: "When does a guide help most?",
+        body: `
+• The bone is thin, or close to the nerve or the sinus.
+• The gap is narrow, between two natural roots.
+• It is a front tooth, where a small tilt shows.
+• Several implants have to line up under one bridge.
+`,
       },
       {
-        "heading": "Local anaesthesia and what the procedure feels like",
-        "body": "Dental implant placement is carried out under local anaesthesia. The surgical site, surrounding gum tissue, and underlying nerve pathways are numbed completely using standard dental local anaesthetics.\n\nWhat patients experience during the visit:\n• **During Surgery:** You remain awake. You will feel vibration, water spray and firm pressure; if anything feels sharp, tell the dentist and more anaesthetic can be given.\n• **After the Anaesthesia Wears Off:** Mild post-operative tenderness or a dull ache in the gum tissue is normal for 48 to 72 hours. This is manageable with standard oral pain relievers and salt-water rinses.\n• **Healing Timetable:** The titanium implant requires 3 to 4 months of undisturbed healing to fuse solidly with your bone (osseointegration) before the final permanent ceramic crown is attached."
+        heading: "What should you ask?",
+        body: `
+Ask how your implant will be planned, whether a guide would help in your case, and whether it changes the price. At RedCity, whether a surgical guide is used depends on your case, and it is explained to you before you decide.
+
+Implants start from ${implant} per implant, with the full cost in writing after an examination. [What changes the price](/blog/dental-implant-cost-factors) goes through each part.
+`,
       },
-      {
-        "heading": "When is guided implant surgery particularly indicated?",
-        "body": "While straightforward cases with abundant bone can be treated freehand by experienced hands, guided surgery is beneficial in several clinical situations.\n\nSpecific clinical indications:\n• **Proximity to Critical Structures:** When the jawbone ridge has limited height above the lower jaw nerve or beneath the maxillary sinus.\n• **Front Aesthetic Zone:** Where even a single millimetre of facial or lingual deviation changes the gum contour and symmetry of a front tooth.\n• **Tight Interdental Gaps:** Replacing a single missing tooth between closely spaced natural tooth roots where drill clearance is minimal.\n• **Full-Arch Restorations:** Rebuilding an entire upper or lower arch with multiple implants that must seat a rigid cross-arch prosthesis."
-      },
-      {
-        "heading": "How your implant is planned with Dr. Arvind Sahu in Ludhiana",
-        "body": "The clinical outcome of dental implant therapy depends on restorative planning—ensuring the titanium fixture supports a durable, natural-looking crown that balances your bite. Because Dr. Arvind Sahu holds an MDS in Prosthodontics & Crown and Bridge, every implant case at RedCity Dental is planned prosthetically from crown to root.\n\nRedCity Dental Care & Implant Centre is located at 47 A/1 South Model Gram, Ludhiana (near South Model Town), easily accessible from Model Town Gol Market, Pakhowal Road, Sarabha Nagar, Dugri, and Ferozepur Road.\n\nTransparent pricing policy:\n• **Dental Implants:** From ₹18,000 per implant, based on bone anatomy and selected fixture specifications.\n• **Comprehensive Consultation:** ₹300 clinical examination.\n• **Written Itemized Estimates:** You receive an itemized breakdown outlining each stage before treatment begins.\n\nWhether a surgical guide is used depends on your case, and Dr. Sahu explains how your implant will be planned at the consultation. To discuss your missing teeth, send 3 clear photos of your smile via WhatsApp to +91 76268 58230. Dr. Sahu will personally review your photos and send you a voice message — this is not an automated diagnosis."
-      }
-    ]
+    ],
   },
   {
-    "slug": "dental-implants-with-bone-loss",
-    "title": "Dental Implants With Bone Loss: Grafting, Sinus Lifts & Options",
-    "metaDescription": "Can you get dental implants if jawbone has shrunk after missing teeth for years? Learn how bone grafting, sinus lifts, ridge expansion, and tilted implants work.",
-    "relatedService": "dental-implants",
-    "sections": [
+    slug: "dental-implants-with-bone-loss",
+    title: "Can You Have Dental Implants With Bone Loss?",
+    metaDescription:
+      "Often, yes. What bone grafts and sinus lifts are, how many months they add, when an implant can be placed without one, and the alternatives.",
+    answer:
+      "Often, yes. The jawbone shrinks after a tooth is lost, but it can be built up with a bone graft, or the implant can sometimes be placed where enough bone is left. A graft usually adds 4 to 6 months of healing, and a large one can take longer. An examination and imaging show which choices you have.",
+    relatedService: "dental-implants",
+    sections: [
       {
-        "heading": "Why jawbone shrinks after a tooth is missing",
-        "body": "Jawbone relies on everyday chewing pressure transmitted down natural tooth roots to maintain its density and shape. Once a tooth is extracted—or held under a loose removable plate for years—that biological stimulation stops and the supporting bone ridge gradually thins in both height and width (alveolar bone resorption).\n\nCommon reasons patients in Ludhiana present with reduced jawbone:\n• **Long-Standing Missing Teeth:** Bone shrinks steadily in the months and years following an extraction, especially across lower back molars.\n• **Long-Term Loose Dentures:** Conventional dentures rest directly over the gums without stimulating bone underneath, accelerating ridge flattening over time.\n• **Prior Gum Disease or Deep Infection:** Periodontitis and untreated root infections gradually erode the surrounding jawbone wall before the tooth is lost.\n• **Upper Back Sinus Expansion:** After upper molars are removed, the air-filled maxillary sinus cavity gently expands downward, leaving a shallow layer of bone beneath it."
+        heading: "Why does the bone shrink?",
+        body: `
+Chewing on a tooth keeps the bone around it busy. When the tooth is gone, the bone has less to do, and it slowly becomes lower and thinner. Gum disease, a long-standing infection, an injury and years of wearing a loose denture can all take bone away too.
+
+So the longer a gap is left, the less bone there usually is to work with.
+`,
       },
       {
-        "heading": "Why bone loss rarely rules out dental implants permanently",
-        "body": "Having thin or shallow jawbone does not automatically disqualify you from dental implants. Modern implant dentistry includes established ways either to rebuild missing bone foundation first or to utilize dense existing bone in adjacent regions safely.\n\nBefore recommending any procedure, an in-person clinical exam (₹300) and diagnostic radiographs evaluate three critical measurements:\n• **Remaining Bone Height:** Distance between the gum crest and the upper sinus floor or the lower jaw nerve canal.\n• **Bone Width & Ridge Contour:** Whether the ridge is wide enough to encircle a titanium fixture comfortably on both sides.\n• **Bite & Prosthetic Space:** How the eventual replacement crown will align with opposing teeth when chewing."
+        heading: "What are the options?",
+        body: `
+They range from no extra surgery to rebuilding the bone first.
+`,
+        table: {
+          caption: "Options for replacing teeth when there is bone loss",
+          columns: ["Option", "What it means", "Extra time"],
+          rows: [
+            ["A shorter or angled implant", "The implant is placed where there is still enough bone", "Usually none"],
+            ["Bone graft", "Bone or a bone substitute is packed into the thin area, and your own bone grows into it", "Usually 4 to 6 months. A large graft can need 9 to 12"],
+            ["Sinus lift", "The floor of the sinus is raised, and graft is placed under it. It is for upper back teeth", "Usually 4 to 6 months"],
+            ["No implant", "A bridge or a denture, which don't need the same bone", "None"],
+          ],
+        },
       },
       {
-        "heading": "Clinical options: bone grafting, sinus lifts, ridge split, and tilted implants",
-        "body": "The appropriate way to handle limited bone depends strictly on which jaw region is involved and how many teeth are being replaced.\n\nPrimary clinical solutions:\n1. **Localized Bone Grafting:** Mineral bone graft material (covered with a biocompatible collagen barrier membrane when indicated) is placed in narrow or deficient socket defects to encourage your body to regenerate solid new bone over 4 to 6 months. Minor grafting can sometimes be done alongside implant placement, while larger deficits heal first before the implant is seated.\n2. **Maxillary Sinus Lift (Sinus Elevation):** For upper back molars and premolars where bone height beneath the sinus cavity is shallow, the delicate sinus membrane is gently elevated upward and bone graft material is placed underneath, creating stable vertical height for implants.\n3. **Ridge Splitting / Expansion:** When jawbone retains adequate vertical height but has narrowed horizontally into a thin crest, careful surgical expansion gently widens the ridge so an implant fits cleanly between bone walls.\n4. **Tilted & Full-Arch Protocols (All-on-4 / Short or Narrow Fixtures):** For full upper or lower arches, posterior implants can be angled cleanly into stronger bone toward the front of the jaw (avoiding the sinus and lower nerve), often reducing or avoiding extensive block grafting altogether."
+        heading: "What is a bone graft like?",
+        body: `
+It is done under local anaesthetic. The gum is opened, the graft is placed and the gum is stitched over it. Expect some swelling and tenderness, which should go within a week or two. The bone underneath takes months.
+
+The graft works as a scaffold for your own bone to grow into. Once it has healed, the Cleveland Clinic advises having the implant within 6 to 12 months, before the new bone starts to shrink again.
+`,
       },
       {
-        "heading": "Healing times and transparent fee planning in Ludhiana",
-        "body": "When bone preparation is part of your treatment, healing requires patience so the newly built bone matures solidly around the titanium implant before chewing loads begin.\n\nWhat patients should factor into their timeline and estimate:\n• **Staged vs. Single-Stage Healing:** Mild grafts placed together with the implant generally heal over the routine 3-to-4-month integration phase. Separate bone grafts or direct sinus lifts typically heal for 4 to 6 months before final crowns are fabricated.\n• **Starting Implant Cost:** At RedCity Dental, dental implants start from ₹18,000 per implant, with a 5-year, 10-year, or lifetime implant warranty depending on the implant option selected (warranty covers implant failure subject to maintenance check-ups; breakage and hygiene-related failure are excluded).\n• **Itemized Written Estimates:** Because grafting volume, membrane use, and implant numbers vary significantly per patient, Dr. Arvind Sahu provides your full itemized treatment plan and fee breakdown in writing after examination, before any work begins."
+        heading: "What makes a graft more likely to fail?",
+        body: `
+Smoking is a big one. Uncontrolled diabetes and untreated gum disease also slow healing. Tell the dentist about every medicine you take, above all tablets or injections for osteoporosis and blood thinners.
+
+Call your dentist if pain or swelling gets worse after the first week, or if you see pus.
+`,
       },
       {
-        "heading": "Prosthodontic evaluation at RedCity Dental, Ludhiana",
-        "body": "Successful implant care in reduced bone depends equally on careful surgical planning and prosthodontic crown engineering—making sure bite loads distribute evenly across integrated fixtures.\n\nRedCity Dental Care & Implant Centre is located at 47 A/1 South Model Gram, Ludhiana (near South Model Town), convenient to Model Town, Sarabha Nagar, Pakhowal Road, Dugri, and Ferozepur Road. Every plan is designed personally by Dr. Arvind Sahu (BDS, MDS Prosthodontics & Crown and Bridge, Registration No. 20407A).\n\nCall +91 76268 58230 to book a ₹300 clinical assessment, or send 3 clear photos of your teeth plus any previous dental X-rays on WhatsApp. Dr. Sahu will personally review your photos and send you a voice message — this is not an automated diagnosis."
-      }
-    ]
+        heading: "What happens at the examination?",
+        body: `
+1. Your gums and the gap are checked, along with your general health.
+2. An X-ray or scan shows the height and width of the bone, and where the nerve or sinus lies.
+3. You hear which options fit, with the time and the cost of each, in writing.
+
+At RedCity a check-up is ${checkup} and implants start from ${implant} per implant. A graft or sinus lift is listed separately on the estimate, so you can see what it adds.
+`,
+      },
+      {
+        heading: "What if you don't want a graft?",
+        body: `
+That is a reasonable choice. A [bridge or a denture](/services/dentures-bridges) can replace teeth without one. If your lower denture slips, two implants towards the front, where there is often more bone, may be enough to [hold it in place](/blog/snap-on-dentures-overdentures).
+`,
+      },
+    ],
   },
   {
-    "slug": "clear-aligners-vs-braces",
-    "title": "Clear Aligners vs. Metal Braces (And When Veneers Fit Instead)",
-    "metaDescription": "Compare removable clear aligners and fixed braces for working adults in Ludhiana — daily meals, hygiene, comfort, and when orthodontics should precede veneers or bonding.",
-    "relatedService": "veneers",
-    "sections": [
+    slug: "clear-aligners-vs-braces",
+    title: "Clear Aligners or Braces: Which Should You Choose?",
+    metaDescription:
+      "Aligners come out for meals but need 22 hours of wear a day. Braces work all day and suit harder cases. How they compare, and where veneers fit in.",
+    answer:
+      "Clear aligners are hard to see and come out for meals, but they only work if you wear them for at least 22 hours a day. Fixed braces show more, but they work all the time and can suit more difficult movements. An orthodontist, the dentist who specialises in moving teeth, can tell you which will work for yours.",
+    relatedService: "veneers",
+    sections: [
       {
-        "heading": "How clear aligners and traditional fixed braces differ",
-        "body": "Clear aligners use a custom series of removable transparent plastic trays replaced periodically to nudge teeth gently into alignment. Fixed braces use brackets bonded directly onto tooth surfaces connected by an orthodontic archwire that applies continuous controlled force.\n\nCore practical comparisons for adults:\n• **Daytime Visibility:** Transparent aligner trays are discreet during office presentations, business meetings, and social gatherings. Traditional metal brackets are plainly visible when smiling, though tooth-coloured ceramic brackets reduce contrast.\n• **Mealtimes & North Indian Diets:** Aligners are removed completely before eating rotis, nuts, tea, coffee, or turmeric dishes, leaving no dietary restrictions. Fixed braces remain attached during meals, requiring care around hard or sticky foods and careful cleaning after every meal.\n• **Brushing & Flossing Ease:** Because aligner trays slip off, you brush and floss normally around gums and between teeth. Braces require interdental brushes and extra time to clean plaque around brackets and wires."
+        heading: "Aligners and braces, side by side",
+        body: `
+Both move teeth by pressing on them gently for months. Aligners are a series of clear plastic trays. Braces are brackets glued to the teeth and joined by a wire.
+`,
+        table: {
+          caption: "Clear aligners and fixed braces compared",
+          columns: ["Compare", "Clear aligners", "Fixed braces"],
+          rows: [
+            ["How they look", "Hard to see", "Easy to see. Tooth-coloured brackets show less"],
+            ["Eating", "Take them out first, so nothing is off the menu", "Avoid hard and sticky food"],
+            ["Cleaning", "Brush and floss as usual, and clean the trays", "Takes longer, with small brushes around the wire"],
+            ["What it asks of you", "At least 22 hours of wear a day, and a new tray about every week", "Nothing to put in, but careful cleaning"],
+            ["Harder movements", "Possible in many cases, not all", "Often more predictable"],
+            ["Visits", "Check-ups at intervals set by your orthodontist", "Every 6 to 8 weeks to adjust them"],
+            ["Time", "Depends on the case. Not always faster", "Usually 1 to 2 years"],
+            ["Afterwards", "A retainer", "A retainer"],
+          ],
+          note: "From the American Association of Orthodontists and the NHS.",
+        },
       },
       {
-        "heading": "Wear discipline vs. clinical scope",
-        "body": "While clear aligners provide convenience and discretion, treatment success relies heavily on patient compliance—and not every complex bite discrepancy moves identically with removable trays.\n\nFactors that decide which orthodontic path fits:\n• **20-to-22-Hour Daily Commitment:** Clear aligners only apply steady tooth-moving force when worn consistently day and night, removed strictly for eating, hot tea or coffee, and brushing.\n• **Fixed Reliability:** Because braces stay bonded to the teeth around the clock, compliance lapses do not stall progress, making fixed mechanics reliable for severe root rotations, vertical extrusions, or deep bite corrections.\n• **Retention Afterward (Lifelong Habit):** Regardless of whether aligners or braces moved the teeth, gums and ligaments try to rebound slightly afterward—wearing clear retainers at night keeps alignment stable long-term."
+        heading: "Who tends to do well with aligners?",
+        body: `
+People who will really keep them in. If you snack through the day, sip chai for hours or often misplace things, 22 hours is hard to reach, and the teeth stop moving as planned.
+
+Take the trays out for anything except water. Hot tea can bend them, and sugary drinks get trapped against the teeth.
+`,
       },
       {
-        "heading": "Orthodontic alignment vs. grinding teeth for quick crowns or veneers",
-        "body": "When adults with visibly crowded or rotated front teeth ask for fast cosmetic veneers or crowns instead of braces or aligners, prosthodontic safety comes first.\n\nWhy alignment should precede cosmetic restorations when crowding is significant:\n• **Preserving Healthy Tooth Enamel:** Attempting to 'straighten' prominent crooked teeth purely with crowns requires aggressive drilling to pull tooth bulk inward—risking enamel loss, sensitivity, and root canal irritation.\n• **When Veneers and Bonding Fit:** Ultra-thin porcelain veneers and conservative composite bonding address shade stains (like fluorosis), minor edge chipping, slightly short teeth, or small spacing gaps (`diastemas`) on mostly aligned teeth.\n• **Combined Sequencing:** When teeth have substantial crowding, aligning them orthodontically first lets conservative composite bonding or ultra-thin veneers finish shape harmony with minimal or no enamel removal."
+        heading: "Can veneers straighten teeth instead?",
+        body: `
+No. They only change how the front looks. Covering a clearly crooked tooth means cutting away more healthy enamel to make it look straight, and the bite underneath stays as it was.
+
+Veneers or [bonding](/blog/composite-bonding-vs-porcelain-veneers) can suit teeth that are nearly straight, with a small gap or an uneven edge. If your teeth do need moving, moving them first often means less has to be done to them afterwards.
+`,
       },
       {
-        "heading": "Honest evaluation in South Model Gram, Ludhiana",
-        "body": "Determining whether mild front spacing can be improved conservatively with tooth-coloured composite bonding or veneers—or whether formal orthodontic treatment (aligners or braces) is safer first—requires checking tooth alignment, gum health, and your bite in person.\n\nAt RedCity Dental Care & Implant Centre (47 A/1 South Model Gram, Ludhiana, near South Model Town), Dr. Arvind Sahu (BDS, MDS Prosthodontics & Crown and Bridge, Registration No. 20407A) focuses on restorative, implant, and prosthodontic care (cleanings ₹1,000, PFM crowns from ₹2,000, Zirconia crowns from ₹4,000, composite bonding and veneers quoted after examination). During a ₹300 consultation, Dr. Sahu examines your bite honestly—advising if conservative restorative shaping suits your smile or whether orthodontic alignment should be coordinated first.\n\nCall +91 76268 58230 to schedule your visit, or send 3 clear photos of your smile (front smile, upper teeth, lower teeth) via WhatsApp — Dr. Sahu will personally review your photos and send you a voice message — this is not an automated diagnosis."
-      }
-    ]
+        heading: "What has to be healthy first?",
+        body: `
+Decay and gum disease are treated before teeth are moved, because plaque is harder to clean off during treatment. Have a check-up and a cleaning before you start.
+
+At RedCity a check-up is ${checkup} and a cleaning is ${cleaning}. Braces and aligners aren't on RedCity's list of treatments, so ask about them before you travel.
+`,
+      },
+      {
+        heading: "Questions to ask before you start",
+        body: `
+1. Who plans the treatment, and are they an orthodontist?
+2. Will I be examined in person before it starts, and how often after that?
+3. What does the price include: extra trays, broken brackets, the retainer?
+4. How long will I need to wear the retainer?
+
+Have your mouth examined in person before any aligners are made, even if you order them online. X-rays and a look at your gums come first.
+`,
+      },
+    ],
   },
   {
-    "slug": "sensitive-teeth-causes-and-relief",
-    "title": "Sensitive Teeth: Causes, Home Care and When to See a Dentist",
-    "metaDescription": "Why teeth twinge with cold water, hot chai or sweets, what helps at home, and the signs that need a dentist's check — a guide from Dr. Arvind Sahu in Ludhiana.",
-    "relatedService": "root-canal-treatment",
-    "sections": [
+    slug: "sensitive-teeth-causes-and-relief",
+    title: "Sensitive Teeth: Causes, Home Care and When to See a Dentist",
+    metaDescription:
+      "Why teeth sting with cold water, hot chai or sweets, how to use sensitive toothpaste properly, and the signs that mean you should see a dentist.",
+    answer:
+      "Teeth sting with cold, hot or sweet things when the layer under the enamel is exposed, often by hard brushing, acid or shrinking gums. A toothpaste for sensitive teeth, used every day and not rinsed off, helps most people within a few weeks. See a dentist if the pain lingers, stays in one tooth, or hurts when you bite.",
+    relatedService: "root-canal-treatment",
+    sections: [
       {
-        "heading": "What tooth sensitivity is",
-        "body": "Tooth sensitivity is a short, sharp pain when something cold, hot, sweet or acidic touches a tooth: a sip of chilled water in a Ludhiana summer, hot chai in winter, or ice cream. It is common, and it usually means that dentine, the softer layer under the enamel, has been exposed.\n\nHow it happens:\n• **Enamel and gums protect the tooth:** Enamel covers the part of the tooth you can see, and the gum covers the root.\n• **Dentine has tiny channels:** Under the enamel, dentine is full of microscopic tubes that lead towards the nerve inside the tooth.\n• **Exposed dentine lets sensations through:** When enamel wears away or gums shrink back, heat, cold and sweetness travel along those channels to the nerve and cause a quick jolt of pain."
+        heading: "Why do teeth become sensitive?",
+        body: `
+Under the hard enamel is a softer layer called dentine. It is full of tiny channels that lead towards the nerve. When enamel wears away or gums shrink back, cold, heat and sweetness get into those channels, and you feel a quick, sharp jolt.
+`,
       },
       {
-        "heading": "Common causes of sensitive teeth",
-        "body": "Most sensitivity comes from everyday habits that wear enamel or expose the root surface:\n• **Brushing too hard:** Scrubbing with force, or with a hard-bristled brush, wears enamel and pushes gums back.\n• **Acid wear:** Fizzy drinks, fruit juices, citrus fruits such as lemon and orange, and stomach acid from reflux soften enamel over time.\n• **Brushing straight after acidic food or drink:** Enamel softened by acid wears faster if you brush it right away.\n• **Receding gums:** Gums shrink back naturally with age and with gum disease, leaving the root surface uncovered.\n• **Tooth whitening:** Whitening often causes sensitivity, which usually settles once treatment ends.\n\nSensitivity can also be a sign of tooth decay, a cracked tooth, gum problems or infection. That is why sensitivity that does not settle should be checked rather than ignored."
+        heading: "What causes it?",
+        body: `
+• **Brushing too hard,** or with a hard brush. It wears the enamel and pushes the gums back.
+• **Acid.** Fizzy drinks, juice, lemon and stomach acid from reflux soften enamel. Brushing straight afterwards wears it faster.
+• **Shrinking gums,** from gum disease or with age.
+• **Grinding,** which wears down or cracks the teeth.
+• **Whitening.** It often causes sensitivity, which usually settles when the treatment ends.
+
+Decay, a crack or an infection can feel the same at first. That is why sensitivity that doesn't settle needs a check.
+`,
       },
       {
-        "heading": "What you can do at home",
-        "body": "Mild sensitivity often improves with a few changes, kept up for several weeks:\n• **Use a toothpaste for sensitive teeth:** Look for potassium nitrate, potassium citrate or stannous fluoride on the label. These ingredients block the tiny channels in dentine, so the effect builds up with regular use and wears off if you stop.\n• **Spit, don't rinse:** After brushing, spit out the toothpaste but don't rinse with water, so the active ingredient stays on your teeth.\n• **Dab a little on at night:** Rubbing a small amount of sensitive toothpaste onto the sore area before bed, and leaving it there, can help.\n• **Brush gently:** Use a soft brush and small circular movements instead of hard scrubbing.\n• **Wait an hour after acidic food or drink:** Give enamel at least 1 hour to recover before you brush.\n• **Cut down on acidic drinks:** Fewer fizzy drinks, juices and citrus means less acid wearing at your enamel."
+        heading: "What helps at home?",
+        body: `
+1. Use a toothpaste with potassium nitrate, potassium citrate or stannous fluoride. It works slowly, and it wears off if you stop.
+2. Spit after brushing, but don't rinse, so that it stays on your teeth.
+3. At night, rub a little on the sore spot with a clean finger and leave it there.
+4. Use a soft brush and small circles, without pressing.
+5. Wait at least an hour after sour food or fizzy drinks before you brush.
+
+Give it a few weeks.
+`,
       },
       {
-        "heading": "When sensitivity is a sign of something else",
-        "body": "Sensitivity from exposed dentine is a brief twinge that fades within seconds. See a dentist instead of waiting if you notice:\n• **Pain that lingers:** An ache that continues after the cold or hot drink is gone can mean the nerve inside the tooth is affected.\n• **Pain when you bite:** This can point to a cracked tooth, decay or a problem around the root.\n• **Sensitivity in one particular tooth:** It can come from decay or a crack, which need treating rather than masking with toothpaste.\n• **Toothache lasting more than 2 days, or not eased by painkillers:** The NHS advises seeing a dentist in either case.\n• **Swelling, red gums, a bad taste or a high temperature:** These can be signs of infection and need prompt attention.\n• **No change after a few weeks of sensitive toothpaste:** The cause may need treatment rather than home care."
+        heading: "Sensitivity, or something more?",
+        body: `
+How long the pain lasts, and how many teeth it affects, tell you the most.
+`,
+        table: {
+          caption: "Ordinary sensitivity and signs of a bigger problem compared",
+          columns: ["Compare", "Usually just sensitivity", "Needs a check soon"],
+          rows: [
+            ["How long it lasts", "A few seconds", "It lingers after the cold or hot has gone"],
+            ["Where", "Several teeth, near the gum", "One particular tooth"],
+            ["When you bite", "No pain", "It hurts"],
+            ["At night", "You sleep through", "It wakes you"],
+            ["Other signs", "None", "Swelling, a bad taste or a fever"],
+            ["With sensitive toothpaste", "Better in a few weeks", "No change"],
+          ],
+        },
       },
       {
-        "heading": "How a dentist treats sensitive teeth",
-        "body": "Treatment depends on the cause, so the first step is finding it, with an examination and an X-ray if needed. Depending on what is found, a dentist may suggest:\n• **A desensitising treatment:** A desensitising product or fluoride gel applied to the tooth in the clinic, which strengthens enamel and reduces sensation.\n• **Covering worn or damaged areas:** A filling or bonding over worn spots near the gum line, or a crown or inlay where decay or a flaw in the tooth is causing the pain.\n• **Protecting an exposed root:** Where gum has been lost from the root, a gum graft can cover the root and reduce sensitivity.\n• **Root canal treatment, only when needed:** If sensitivity is severe and persistent and other treatments have not helped, root canal treatment may be recommended.\n\nMost sensitive teeth never need a root canal. Root canal treatment is needed only when the nerve is irreversibly inflamed or infected, which is why the right diagnosis comes first."
+        heading: "How does a dentist treat it?",
+        body: `
+First by finding the cause, sometimes with an X-ray. Then, depending on what it is:
+• a fluoride gel or another treatment painted onto the tooth
+• a filling over a worn or decayed spot
+• gum treatment, or sometimes a graft to cover a bare root
+• a night guard, if you grind your teeth
+
+Most sensitive teeth never need a root canal. It is only for a tooth whose nerve is badly inflamed or infected. See [signs you might need one](/blog/signs-you-might-need-a-root-canal).
+
+At RedCity a check-up is ${checkup}, and you hear what was found, your options and the cost before any treatment starts.
+`,
       },
-      {
-        "heading": "Getting sensitive teeth checked in Ludhiana",
-        "body": `If cold water or hot chai makes your teeth twinge, start with a toothpaste for sensitive teeth for a few weeks. If the pain lingers, centres on one tooth or comes with any of the warning signs above, have it checked.\n\nAt RedCity Dental Care & Implant Centre (${business.streetAddress}, ${business.addressLocality}, near South Model Town), ${doctor.name} (${doctor.credentials}, ${doctor.registration ?? ""}) examines the tooth, finds the cause and explains your options, and what each costs, before any treatment starts. A check-up with Dr. Sahu costs ${formatRupees(routineFees.checkup)}.\n\nCall ${business.telephoneDisplay} to book, or send 3 clear photos of your teeth (front smile, upper teeth, lower teeth) on WhatsApp — Dr. Sahu will personally review your photos and send you a voice message — this is not an automated diagnosis.`
-      }
-    ]
+    ],
   },
   {
-    "slug": "bleeding-gums-causes-and-treatment",
-    "title": "Bleeding Gums When You Brush: Causes, Home Care and Treatment",
-    "metaDescription": "Gums that bleed when you brush are usually an early sign of gum disease, and the early stage can be reversed. What causes it, what helps at home and when to see a dentist in Ludhiana.",
-    "relatedService": "teeth-cleaning",
-    "sections": [
+    slug: "bleeding-gums-causes-and-treatment",
+    title: "Bleeding Gums When You Brush: Causes and Treatment",
+    metaDescription:
+      "Gums that bleed when you brush are often an early sign of gum disease, and the early stage can be reversed. What helps at home and when to get help.",
+    answer:
+      "Gums that bleed when you brush are usually an early sign of gum disease, caused by plaque along the gum line. Don't stop brushing there. Clean gently and thoroughly twice a day, and clean between your teeth once a day. If they still bleed after two weeks, see a dentist. The early stage can be reversed.",
+    relatedService: "teeth-cleaning",
+    sections: [
       {
-        "heading": "Why gums bleed when you brush",
-        "body": "Pink on the toothbrush or in the sink after brushing is easy to ignore, because it usually doesn't hurt. But gums that bleed when you brush, floss or bite into something hard, such as an apple, are usually an early warning sign of gum disease.\n\nWhat is happening:\n• **Plaque builds up along the gum line:** Plaque is a sticky layer of bacteria that forms on teeth every day.\n• **The gums get irritated:** If plaque isn't cleaned away, the gums become red, swollen and sore, and bleed easily.\n• **Plaque hardens into tartar:** Over time plaque hardens into tartar (calculus), which a toothbrush cannot remove.\n\nGum disease is very common and often doesn't hurt at first. That is exactly why bleeding is worth acting on: it is often the first sign you get."
+        heading: "Why do gums bleed?",
+        body: `
+Plaque is a sticky film of bacteria that forms on teeth every day. If it stays along the gum line, the gums become red, swollen and quick to bleed. After a while it hardens into tartar, which a toothbrush can't remove.
+
+It often doesn't hurt, and that is why people ignore it.
+`,
       },
       {
-        "heading": "Gingivitis and periodontitis: the two stages",
-        "body": "Gum disease has two main stages, and the difference between them matters:\n• **Gingivitis (early stage):** Red or swollen gums, bleeding when brushing or eating, bad breath or a bad taste in the mouth. Gingivitis can be reversed with good daily cleaning and a professional clean.\n• **Periodontitis (later stage):** If gingivitis isn't treated, it can damage the bone and tissues that hold the teeth in place. The gums can pull away from the teeth, and teeth can become loose or fall out. Periodontitis cannot be reversed, but it can be controlled with the right care.\n\nThe World Health Organization estimates that severe gum disease affects more than 1 billion people worldwide, and names poor oral hygiene and tobacco use as its main risk factors. It also notes a two-way link between diabetes and gum disease."
+        heading: "Two stages of gum disease",
+        body: `
+The first stage can be put right. The second can only be stopped from getting worse, which is why early bleeding is worth acting on.
+`,
+        table: {
+          caption: "Gingivitis and periodontitis compared",
+          columns: ["Compare", "Early (gingivitis)", "Later (periodontitis)"],
+          rows: [
+            ["What you notice", "Red or puffy gums that bleed when you brush", "Gums pulling back, bad breath, gaps, loose teeth"],
+            ["What is affected", "Only the gum", "The gum and the bone that holds the teeth"],
+            ["Can it be reversed?", "Yes", "No, but it can be controlled"],
+            ["What it usually needs", "A cleaning and better daily care", "Deep cleaning under the gums, sometimes over several visits"],
+          ],
+        },
       },
       {
-        "heading": "What helps at home",
-        "body": "Most early gum bleeding improves within a few weeks once plaque is cleaned away properly every day:\n• **Brush twice a day for 2 minutes:** Use a fluoride toothpaste, last thing at night and once more during the day. Angle the brush towards the gum line, where plaque collects.\n• **Keep brushing the gums that bleed:** It is tempting to avoid them, but gentle, thorough cleaning is what lets them heal.\n• **Clean between your teeth every day:** Use floss or interdental brushes. A toothbrush misses the gaps between teeth, which is where gum disease often starts.\n• **Spit, don't rinse:** After brushing, spit out the toothpaste but don't rinse with water, and don't use mouthwash straight after brushing.\n• **Stop smoking or chewing tobacco:** Tobacco is a main risk factor for gum disease. It can also hide the bleeding, so gums look healthier than they are.\n• **Keep diabetes under control:** If you have diabetes, regular dental check-ups matter even more."
+        heading: "What should you do at home?",
+        body: `
+1. Brush for two minutes, twice a day, with a soft brush and fluoride toothpaste. Angle it towards the gum.
+2. Don't skip the places that bleed. Gentle cleaning is what lets them heal.
+3. Clean between your teeth once a day with floss or small interdental brushes.
+4. Spit and don't rinse. Don't use mouthwash straight after brushing.
+5. Stop smoking and chewing tobacco. Tobacco makes gum disease worse, and it can hide the bleeding.
+`,
       },
       {
-        "heading": "When to see a dentist",
-        "body": "See a dentist if your gums bleed when you brush or eat, if they are painful and swollen, or if you have bad breath that doesn't go away. Ask for an urgent appointment if you notice:\n• **Very sore and swollen gums.**\n• **Teeth becoming loose or falling out.**\n• **Ulcers or red patches in your mouth.**\n• **A lump in your mouth or on your lip.**\n\nAlso book a check if bleeding continues after 2 weeks of careful brushing and cleaning between your teeth. Gum disease can be present without obvious warning signs, which is why regular check-ups are recommended even when nothing hurts."
+        heading: "When should you see a dentist?",
+        body: `
+**Book a check-up** if your gums still bleed after two weeks of careful cleaning, are sore or swollen, or if your breath stays bad.
+
+**Ask for an urgent appointment** if a tooth is loose, your gums are very sore and swollen, or you have an ulcer, a lump, or a red patch in your mouth. Have an ulcer or patch that lasts more than three weeks examined, even if it doesn't hurt.
+`,
       },
       {
-        "heading": "How gum disease is treated",
-        "body": "Treatment depends on how far the gum disease has gone. The dentist examines your gums and checks the depth of the spaces between gums and teeth.\n• **Professional cleaning (scaling):** Removes plaque and hardened tartar that brushing can't, above and just below the gum line. Scaling does not damage enamel or loosen healthy teeth.\n• **Cleaning advice for your mouth:** You'll be shown how to clean your teeth and gums, and which interdental brush sizes suit the gaps between your teeth.\n• **Deep cleaning under the gums:** For gum disease that has gone further, cleaning below the gum line, sometimes over several appointments.\n• **Other treatment for serious cases:** Antibiotics, gum surgery or, when a tooth can't be saved, removing it. A missing tooth can later be replaced with a bridge, a denture or a dental implant.\n\nCaught at the gingivitis stage, a clean and better daily care are usually all that's needed."
+        heading: "Who is more at risk?",
+        body: `
+• People with diabetes. The World Health Organization notes a link that runs both ways: each can affect the other.
+• People who smoke or chew tobacco.
+• Pregnant women, whose gums can bleed more easily.
+• People who take certain medicines, including blood thinners. Don't stop a medicine by yourself. Tell your dentist and doctor about the bleeding.
+`,
       },
       {
-        "heading": "Getting bleeding gums checked in Ludhiana",
-        "body": `If your gums bleed, don't ignore it. Brush and clean between your teeth carefully for 2 weeks, and have your gums checked if the bleeding continues or comes with swelling, pain or loose teeth.\n\nAt RedCity Dental Care & Implant Centre (${business.streetAddress}, ${business.addressLocality}, near South Model Town), ${doctor.name} (${doctor.credentials}, ${doctor.registration ?? ""}) checks your gums and explains what they need, and what it costs, before any treatment starts. A check-up costs ${formatRupees(routineFees.checkup)} and a cleaning (scaling and polishing) costs ${formatRupees(routineFees.cleaning)}.\n\nCall ${business.telephoneDisplay} to book, or send 3 clear photos of your teeth and gums (front smile, upper teeth, lower teeth) on WhatsApp — Dr. Sahu will personally review your photos and send you a voice message — this is not an automated diagnosis.`
-      }
-    ]
-  }
+        heading: "How is it treated?",
+        body: `
+The dentist measures the space between your gums and teeth to see how far it has gone. An early case needs scaling, and advice on cleaning. A later one needs deep cleaning, and sometimes surgery or removing a tooth that can't be saved.
+
+Scaling [doesn't damage enamel or loosen healthy teeth](/blog/does-teeth-cleaning-damage-enamel). At RedCity a check-up is ${checkup} and a cleaning is ${cleaning}. Deeper treatment is quoted in writing first.
+`,
+      },
+    ],
+  },
 ];
 
 export function getBlogPostBySlug(slug: string): BlogPost | undefined {
-  return blogPosts.find((p) => p.slug === slug);
+  return blogPosts.find((post) => post.slug === slug);
 }

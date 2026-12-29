@@ -104,6 +104,19 @@ export function buildFaqSchema(faqs: { question: string; answer: string }[]) {
   };
 }
 
+/** The health authorities a page links to, for its structured data. */
+function citations(sources: Source[] = []) {
+  if (!sources.length) return {};
+  return {
+    citation: sources.map((s) => ({
+      "@type": "WebPage",
+      name: s.title,
+      url: s.url,
+      publisher: { "@type": "Organization", name: s.publisher },
+    })),
+  };
+}
+
 export function buildServiceSchemaGraph(service: Service) {
   // How the procedure is done, from the page's own steps (for answer engines).
   const howSteps = service.whatToExpect?.length ? service.whatToExpect : (service.parts?.items ?? []);
@@ -125,6 +138,7 @@ export function buildServiceSchemaGraph(service: Service) {
         dateModified: pageUpdated(`/services/${service.slug}`),
         // Only once Dr. Sahu has read the page (lib/doctor-review.ts).
         ...reviewSchema(`/services/${service.slug}`),
+        ...citations(service.sources?.map((k) => SOURCES[k])),
         publisher: { "@id": `${business.siteUrl}/#dentist` },
         isPartOf: { "@id": `${business.siteUrl}/#website` },
         inLanguage: "en-IN",
@@ -157,6 +171,8 @@ export function buildArticleSchema(post: BlogPost, extra: { image?: string; sour
     "@id": `${url}#article`,
     headline: post.title,
     description: post.metaDescription,
+    // The short answer shown at the top of the article.
+    abstract: post.answer,
     url,
     inLanguage: "en-IN",
     datePublished: publishedDate(post),
@@ -178,16 +194,7 @@ export function buildArticleSchema(post: BlogPost, extra: { image?: string; sour
           },
     publisher: { "@id": `${business.siteUrl}/#dentist` },
     isPartOf: { "@id": `${business.siteUrl}/#website` },
-    ...(extra.sources?.length
-      ? {
-          citation: extra.sources.map((s) => ({
-            "@type": "WebPage",
-            name: s.title,
-            url: s.url,
-            publisher: { "@type": "Organization", name: s.publisher },
-          })),
-        }
-      : {}),
+    ...citations(extra.sources),
   };
 }
 

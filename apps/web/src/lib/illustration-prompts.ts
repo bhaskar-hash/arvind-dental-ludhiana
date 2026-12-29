@@ -436,12 +436,14 @@ export const slots: ImageSlot[] = [
     id: "article-guided-dental-implants",
     group: "articles",
     title: "Guided dental implant surgery vs freehand",
-    where: "Article cover: Guided Dental Implant Surgery vs. Freehand Placement",
+    where: "Article cover: Guided or Freehand Implant Surgery",
     file: "ai/articles/guided-dental-implant-surgery",
-    width: 1024, height: 1024, aspect: "1:1", style: "render",
+    width: 1600, height: 900, aspect: "16:9", style: "render",
+    // Drawn in code on 30 Dec 2026. The earlier picture marked freehand surgery
+    // with a red cross, which the research in the article doesn't support.
     scene:
-      "A clinical comparison infographic showing 3D digital planning, custom clear surgical template guide, and precise prosthetically driven dental implant placement versus freehand placement.",
-    alt: "Illustration demonstrating guided dental implant surgery with 3D digital planning and surgical guide",
+      "Two panels: a line drawn by hand above a drill placed by eye between two teeth, and a line drawn along a ruler above a drill guided by a clear template with a metal sleeve. No text, ticks or crosses.",
+    alt: "A line drawn by hand beside an implant drill placed by eye, and a line drawn along a ruler beside a drill steered by a clear template",
   },
   {
     id: "article-implants-bone-loss",

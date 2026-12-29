@@ -3,8 +3,9 @@ import Link from "next/link";
 /**
  * One table that stays readable on a phone: from `md` up it is an ordinary
  * table; below that each row becomes a card, and each cell shows its column
- * name (from data-label, so the words are not repeated in the HTML). The
- * roles keep it a table for screen readers when CSS changes `display`.
+ * name (from data-label, so the words are not repeated in the HTML). When a
+ * table compares two things, the two sit side by side in the card. The roles
+ * keep it a table for screen readers when CSS changes `display`.
  *
  * The first cell of every row is that row's heading.
  */
@@ -38,6 +39,7 @@ export function PlanTable({
   /** Pages the row headings link to, by heading. */
   links?: Record<string, string | undefined>;
 }) {
+  const sideBySide = table.columns.length === 3 && strong === undefined;
   return (
     <div className={className}>
       <div className="md:overflow-hidden md:rounded-[20px] md:border md:border-brand-line md:bg-white">
@@ -59,12 +61,14 @@ export function PlanTable({
                 <tr
                   key={row[0]}
                   role="row"
-                  className="max-md:block max-md:rounded-[20px] max-md:border max-md:border-brand-line max-md:bg-white max-md:p-5 md:border-t md:border-brand-line"
+                  className={`max-md:rounded-[20px] max-md:border max-md:border-brand-line max-md:bg-white max-md:p-5 md:border-t md:border-brand-line ${
+                    sideBySide ? "max-md:grid max-md:grid-cols-2 max-md:gap-x-5" : "max-md:block"
+                  }`}
                 >
                   <th
                     role="rowheader"
                     scope="row"
-                    className={`align-top font-bold text-brand-ink max-md:block max-md:text-lg max-md:leading-snug md:w-[24%] md:px-5 md:py-4 ${headingFont}`}
+                    className={`align-top font-bold text-brand-ink max-md:col-span-2 max-md:block max-md:text-lg max-md:leading-snug md:w-[24%] md:px-5 md:py-4 ${headingFont}`}
                   >
                     {href ? (
                       <Link
