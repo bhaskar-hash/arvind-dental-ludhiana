@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Icon } from "@/components/Icon";
 import { JsonLd } from "@/components/JsonLd";
 import { Reveal } from "@/components/Reveal";
@@ -7,14 +8,26 @@ import { ConcernGrid, PhotoReviewCta } from "@/components/Sections";
 import { ServiceIcon } from "@/components/ServiceIcon";
 import { business, whatsappLink } from "@/lib/business";
 import { buildDentistSchema } from "@/lib/schema";
+import { ogCard, pageTitle } from "@/lib/seo";
 import { getServiceBySlug, moreServices } from "@/lib/services";
 import { container, eyebrow, h2 } from "@/lib/styles";
+import { opening } from "@/lib/text";
 import { slugify } from "@/lib/treatment-menu";
 
+const title = "Dental Treatments & Services in Ludhiana";
+const description = `Every treatment at ${business.name}, ${business.addressLocality}: implants, root canal, fillings, cleaning, crowns, veneers, dentures, children's and emergency care.`;
+
 export const metadata: Metadata = {
-  title: "Dental Treatments & Services in Ludhiana",
-  description: `Every treatment at ${business.name}, ${business.addressLocality} — implants, root canal, crowns, veneers, whitening, dentures, emergency, kids' dentistry and more.`,
+  title: pageTitle(title),
+  description,
   alternates: { canonical: `${business.siteUrl}/services` },
+  openGraph: {
+    title,
+    description,
+    url: `${business.siteUrl}/services`,
+    type: "website",
+    images: ogCard("services", "Dental treatments at RedCity Dental Care, Ludhiana"),
+  },
 };
 
 /** Every treatment the clinic lists, grouped as in the header's Treatments menu. */
@@ -28,22 +41,14 @@ const GROUPS = [
   {
     id: "treat-and-protect",
     title: "Treat & protect",
-    pages: [
-      "root-canal-treatment",
-      "tooth-fillings",
-      "teeth-cleaning",
-      "tooth-extraction",
-      "laser-dentistry",
-      "paediatric-dentistry",
-      "emergency-dental-care",
-    ],
-    more: ["Routine Check-ups", "Digital Dental X-rays", "Oral Surgery"],
+    pages: ["root-canal-treatment", "tooth-fillings", "teeth-cleaning", "tooth-extraction", "laser-dentistry", "paediatric-dentistry", "emergency-dental-care"],
+    more: ["Routine Check-ups", "Digital Dental X-rays", "Mouth Guards & Night Guards", "Oral Surgery"],
   },
   {
     id: "improve-your-smile",
     title: "Improve your smile",
     pages: ["teeth-whitening", "veneers"],
-    more: ["Smile Makeover", "Dental Bonding", "Teeth Reshaping", "Mouth Guards & Night Guards"],
+    more: ["Smile Makeover", "Dental Bonding", "Teeth Reshaping"],
   },
 ];
 
@@ -52,16 +57,25 @@ export default function ServicesIndexPage() {
     <main>
       <JsonLd data={{ "@context": "https://schema.org", ...buildDentistSchema() }} />
 
-      <section className="bg-brand-warm pb-20 pt-20">
-        <div className={container}>
-          <p className={`hero-in hero-in-1 ${eyebrow}`}>Treatments</p>
-          <h1 className="hero-in hero-in-2 max-w-3xl font-headline text-[clamp(2.4rem,5vw,3.75rem)] font-extrabold leading-[1.05] tracking-[-0.02em]">
-            Every treatment, explained simply
+      <section className="bg-brand-warm pb-16 md:pb-20">
+        <Breadcrumbs
+          width="max-w-6xl"
+          items={[
+            { name: "Home", path: "/" },
+            { name: "Treatments", path: "/services" },
+          ]}
+        />
+        <div className={`${container} mt-6 md:mt-10`}>
+          <h1>
+            <span className={`hero-in hero-in-1 block ${eyebrow}`}>Dental treatments in Ludhiana</span>
+            <span className="sr-only">: </span>
+            <span className="hero-in hero-in-2 block max-w-3xl font-headline text-[clamp(2.4rem,5vw,3.75rem)] font-extrabold leading-[1.05] tracking-[-0.02em]">
+              Every treatment, explained simply
+            </span>
           </h1>
           <p className="hero-in hero-in-3 mt-5 max-w-2xl font-body text-lg text-brand-muted">
-            20+ treatments under one roof, each planned by {business.doctorName},{" "}
-            {business.doctorCredentials}. Start with what&apos;s bothering you, or browse by
-            treatment.
+            20+ treatments under one roof, each planned by {business.doctorName}, {business.doctorCredentials}. Start with what&apos;s bothering you, or browse
+            by treatment.
           </p>
           <div className="mt-12">
             <ConcernGrid />
@@ -75,20 +89,30 @@ export default function ServicesIndexPage() {
             <Reveal>
               <h2 className={h2}>{g.title}</h2>
             </Reveal>
-            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {/* Phones: icon beside the text. Wider: icon on top. */}
+            <div
+              className={`mt-8 grid gap-3 sm:mt-10 sm:grid-cols-2 sm:gap-5 ${
+                g.pages.length + g.more.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"
+              }`}
+            >
               {g.pages.map((slug, i) => {
                 const s = getServiceBySlug(slug);
                 if (!s) return null;
                 return (
                   <Reveal key={slug} delay={i % 3} className="h-full">
-                    <Link href={`/services/${slug}`} className="group flex h-full flex-col rounded-[22px] border border-brand-line bg-white p-7 text-brand-ink hover-lift">
-                      <span className="badge-pop flex h-[60px] w-[60px] items-center justify-center rounded-full bg-brand-red text-white">
-                        <ServiceIcon slug={slug} className="h-7 w-7" />
+                    <Link
+                      href={`/services/${slug}`}
+                      className="group flex h-full gap-4 rounded-[18px] border border-brand-line bg-white p-5 text-brand-ink hover-lift sm:flex-col sm:gap-5 sm:rounded-[22px] sm:p-7"
+                    >
+                      <span className="badge-pop flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-red text-white sm:h-[60px] sm:w-[60px]">
+                        <ServiceIcon slug={slug} className="h-6 w-6 sm:h-7 sm:w-7" />
                       </span>
-                      <span className="mt-5 font-headline text-[22px] font-bold">{s.shortName}</span>
-                      <span className="mt-2 font-body text-[15px] text-brand-muted">{s.intro.split(/(?<=[.?!])\s/).slice(0, 2).join(" ")}</span>
-                      <span className="mt-auto inline-flex items-center gap-2 pt-4 font-body text-[15px] font-semibold text-brand-red">
-                        Learn more <Icon name="arrow" size={16} strokeWidth={2.2} className="transition-transform group-hover:translate-x-1" />
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <span className="font-headline text-[19px] font-bold leading-tight sm:text-[22px]">{s.shortName}</span>
+                        <span className="mt-1.5 font-body text-[15px] text-brand-muted sm:mt-2">{opening(s.intro)}</span>
+                        <span className="mt-auto inline-flex items-center gap-2 pt-3 font-body text-[15px] font-semibold text-brand-red sm:pt-4">
+                          Learn more <Icon name="arrow" size={16} strokeWidth={2.2} className="transition-transform group-hover:translate-x-1" />
+                        </span>
                       </span>
                     </Link>
                   </Reveal>
@@ -100,23 +124,27 @@ export default function ServicesIndexPage() {
                 const slug = slugify(name);
                 return (
                   <Reveal key={name} delay={i % 3} className="h-full">
-                    <div id={slug} className="flex h-full scroll-mt-24 flex-col rounded-[22px] border border-brand-line bg-white p-7 transition-all duration-200 hover:shadow-lg hover:shadow-black/5 hover:-translate-y-1">
-                      <span className="badge-pop flex h-[52px] w-[52px] items-center justify-center rounded-full bg-brand-blush text-brand-red">
-                        <ServiceIcon slug={slug} className="h-6 w-6" />
+                    <div
+                      id={slug}
+                      className="flex h-full scroll-mt-24 gap-4 rounded-[18px] border border-brand-line bg-white p-5 sm:flex-col sm:gap-5 sm:rounded-[22px] sm:p-7"
+                    >
+                      <span className="badge-pop flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-blush text-brand-red sm:h-[60px] sm:w-[60px]">
+                        <ServiceIcon slug={slug} className="h-6 w-6 sm:h-7 sm:w-7" />
                       </span>
-                      <h3 className="mt-5 font-headline text-xl font-bold">{m.name}</h3>
-                      <p className="mt-2 font-body text-[15px] text-brand-muted">{m.body}</p>
-                      <a
-                        href={whatsappLink(`Hi, I'd like to ask about ${m.name.toLowerCase()} at RedCity Dental Care.`)}
-                        className="mt-auto inline-flex items-center gap-2 pt-4 font-body text-[15px] font-semibold text-brand-red"
-                      >
-                        Ask about this <Icon name="arrow" size={16} strokeWidth={2.2} />
-                      </a>
+                      <div className="flex min-w-0 flex-1 flex-col">
+                        <h3 className="font-headline text-[19px] font-bold leading-tight sm:text-xl">{m.name}</h3>
+                        <p className="mt-1.5 font-body text-[15px] text-brand-muted sm:mt-2">{m.body}</p>
+                        <a
+                          href={whatsappLink(`Hi, I'd like to ask about ${m.name.toLowerCase()} at RedCity Dental Care.`)}
+                          className="mt-auto inline-flex items-center gap-2 pt-3 font-body text-[15px] font-semibold text-brand-red sm:pt-4"
+                        >
+                          Ask about this <Icon name="arrow" size={16} strokeWidth={2.2} />
+                        </a>
+                      </div>
                     </div>
                   </Reveal>
                 );
               })}
-
             </div>
           </div>
         </section>

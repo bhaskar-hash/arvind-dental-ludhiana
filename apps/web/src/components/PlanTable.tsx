@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 /**
  * One table that stays readable on a phone: from `md` up it is an ordinary
  * table; below that each row becomes a card, and each cell shows its column
@@ -14,6 +16,9 @@ export interface PlanTableData {
   note?: string;
 }
 
+/** Phones: the column to notice sits right under the heading, with its name on the same line. */
+const strongLabel = "max-md:before:content-[attr(data-label)_':_'] max-md:before:font-normal max-md:before:text-brand-muted";
+
 const label =
   "max-md:before:mb-0.5 max-md:before:block max-md:before:text-xs max-md:before:font-semibold max-md:before:text-brand-muted max-md:before:content-[attr(data-label)]";
 
@@ -22,6 +27,7 @@ export function PlanTable({
   className = "",
   headingFont = "font-headline",
   strong,
+  links,
 }: {
   table: PlanTableData;
   className?: string;
@@ -29,6 +35,8 @@ export function PlanTable({
   headingFont?: string;
   /** Index of a column to make stand out, such as the price. */
   strong?: number;
+  /** Pages the row headings link to, by heading. */
+  links?: Record<string, string | undefined>;
 }) {
   return (
     <div className={className}>
@@ -45,33 +53,47 @@ export function PlanTable({
             </tr>
           </thead>
           <tbody role="rowgroup" className="max-md:flex max-md:flex-col max-md:gap-3">
-            {table.rows.map((row) => (
-              <tr
-                key={row[0]}
-                role="row"
-                className="max-md:block max-md:rounded-[20px] max-md:border max-md:border-brand-line max-md:bg-white max-md:p-5 md:border-t md:border-brand-line"
-              >
-                <th
-                  role="rowheader"
-                  scope="row"
-                  className={`align-top font-bold text-brand-ink max-md:block max-md:text-lg max-md:leading-snug md:w-[24%] md:px-5 md:py-4 ${headingFont}`}
+            {table.rows.map((row) => {
+              const href = links?.[row[0]];
+              return (
+                <tr
+                  key={row[0]}
+                  role="row"
+                  className="max-md:block max-md:rounded-[20px] max-md:border max-md:border-brand-line max-md:bg-white max-md:p-5 md:border-t md:border-brand-line"
                 >
-                  {row[0]}
-                </th>
-                {row.slice(1).map((cell, i) => (
-                  <td
-                    key={i}
-                    role="cell"
-                    data-label={table.columns[i + 1]}
-                    className={`align-top max-md:mt-3 md:px-5 md:py-4 ${cell === "—" ? "max-md:hidden" : "max-md:block"} ${label} ${
-                      strong === i + 1 ? "font-bold text-brand-ink" : "text-brand-ink md:text-brand-muted"
-                    }`}
+                  <th
+                    role="rowheader"
+                    scope="row"
+                    className={`align-top font-bold text-brand-ink max-md:block max-md:text-lg max-md:leading-snug md:w-[24%] md:px-5 md:py-4 ${headingFont}`}
                   >
-                    {cell}
-                  </td>
-                ))}
-              </tr>
-            ))}
+                    {href ? (
+                      <Link
+                        href={href}
+                        className="text-brand-red underline decoration-brand-red/30 underline-offset-4 hover:decoration-brand-red"
+                      >
+                        {row[0]}
+                      </Link>
+                    ) : (
+                      row[0]
+                    )}
+                  </th>
+                  {row.slice(1).map((cell, i) => (
+                    <td
+                      key={i}
+                      role="cell"
+                      data-label={table.columns[i + 1]}
+                      className={`align-top md:px-5 md:py-4 ${cell === "—" ? "max-md:hidden" : "max-md:block"} ${
+                        strong === i + 1
+                          ? `font-bold text-brand-ink max-md:mt-1 max-md:text-base ${strongLabel}`
+                          : `text-brand-ink max-md:mt-3 md:text-brand-muted ${label}`
+                      }`}
+                    >
+                      {cell}
+                    </td>
+                  ))}
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

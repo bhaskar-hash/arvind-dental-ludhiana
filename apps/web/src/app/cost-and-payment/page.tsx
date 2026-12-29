@@ -1,30 +1,55 @@
-import { languageAlternates } from "@/lib/i18n";
-import { LanguageLinks } from "@/components/LanguageLinks";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CtaBand, buttonVariants } from "@redcity/ui";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { DraftBanner } from "@/components/DraftBanner";
 import { FaqAccordion } from "@/components/FaqAccordion";
+import { Icon } from "@/components/Icon";
 import { JsonLd } from "@/components/JsonLd";
+import { LanguageLinks } from "@/components/LanguageLinks";
 import { MembershipPlans } from "@/components/MembershipPlans";
+import { ON_THIS_PAGE_ANCHOR, OnThisPage } from "@/components/OnThisPage";
+import { PlanTable } from "@/components/PlanTable";
 import { Reveal } from "@/components/Reveal";
 import { SavingsCalculator } from "@/components/SavingsCalculator";
+import { PhotoReviewCta } from "@/components/Sections";
 import { business } from "@/lib/business";
-import { formatRupees, payment, priceGuide, pricingApproved } from "@/lib/pricing";
+import { languageAlternates } from "@/lib/i18n";
+import {
+  crownFromFee,
+  formatRupees,
+  implantFromFee,
+  payment,
+  priceGuide,
+  pricingApproved,
+  routineFees,
+  type PriceGuideItem,
+} from "@/lib/pricing";
 import { buildFaqSchema } from "@/lib/schema";
+import { ogCard, pageTitle } from "@/lib/seo";
+import { btn, card, container, eyebrow, h2, lead, narrow } from "@/lib/styles";
+
+const checkup = formatRupees(routineFees.checkup);
+const cleaning = formatRupees(routineFees.cleaning);
+const implant = formatRupees(implantFromFee);
+const pfm = formatRupees(crownFromFee.pfm);
+const zirconia = formatRupees(crownFromFee.zirconia);
+
+const title = "Dental Treatment Cost in Ludhiana: Price List & Plans";
+const description = `Dental prices at RedCity in Ludhiana: check-up ${checkup}, cleaning ${cleaning}, crowns from ${pfm} per tooth, implants from ${implant}. What each includes and what can change it.`;
 
 export const metadata: Metadata = {
-  title: "Dental Prices & Membership Plans",
-  description: `Clear dental prices in ${business.addressLocality}: a price guide, membership plans for 3, 6 or 12 months, and a calculator to see if a membership saves you money.`,
+  title: pageTitle(title),
+  description,
   alternates: { canonical: `${business.siteUrl}/cost-and-payment`, languages: languageAlternates("/cost-and-payment") },
+  openGraph: { title, description, url: `${business.siteUrl}/cost-and-payment`, type: "website", images: ogCard("prices", "Dental prices at RedCity Dental Care, Ludhiana") },
   robots: pricingApproved ? undefined : { index: false, follow: false },
 };
 
-const EYEBROW = "font-body text-brand-red font-bold text-xs tracking-[0.16em] uppercase mb-3";
-const H2 = "font-headline text-3xl sm:text-4xl font-bold leading-tight";
-
 const COST_FAQS = [
+  {
+    question: "What do common dental treatments cost at RedCity?",
+    answer: `A check-up with Dr. Sahu is ${checkup} and a cleaning is ${cleaning}. Crowns start from ${pfm} (PFM) or ${zirconia} (zirconia) per tooth, and dental implants from ${implant} per implant. Fillings, root canals, extractions, dentures and whitening are quoted in writing after an examination.`,
+  },
   {
     question: "Can you tell me the price over the phone?",
     answer:
@@ -41,6 +66,11 @@ const COST_FAQS = [
       "Not necessarily. A PFM crown, for example, is a good, strong choice for back teeth. Dr. Sahu tells you honestly where paying more makes a difference and where it doesn't.",
   },
   {
+    question: "Can I pay in stages?",
+    answer:
+      "Yes, for longer treatment such as implants: you pay at each stage rather than all at once. You can pay by UPI, debit or credit card, or cash.",
+  },
+  {
     question: "Is the membership dental insurance?",
     answer:
       "No. It's a prepaid membership: set visits are included and you pay member prices on treatment. It does not pay for treatment the way insurance does.",
@@ -52,22 +82,60 @@ const COST_FAQS = [
   },
 ];
 
-const PROMISES = [
-  "A written estimate before treatment starts",
-  "Every option explained, with its cost",
-  "Nothing extra without your agreement",
+/** The five prices people ask for most, beside the heading. */
+const AT_A_GLANCE = [
+  { item: "Check-up with Dr. Sahu", price: checkup },
+  { item: "Cleaning", price: cleaning },
+  { item: "PFM crown, per tooth", price: `from ${pfm}` },
+  { item: "Zirconia crown, per tooth", price: `from ${zirconia}` },
+  { item: "Dental implant, each", price: `from ${implant}` },
 ];
 
-const JUMP = [
-  { href: "#prices", label: "Price guide" },
-  { href: "#membership", label: "Membership plans" },
-  { href: "#calculator", label: "Savings calculator" },
-  { href: "#pay", label: "Ways to pay" },
+const STEPS = [
+  {
+    title: "Check-up",
+    price: checkup,
+    body: "Dr. Sahu examines your teeth and gums and tells you what, if anything, needs doing.",
+  },
+  {
+    title: "Written estimate",
+    body: "Every option that could work for you, with what each one costs. Take it home and think it over.",
+  },
+  {
+    title: "You decide",
+    body: "Treatment starts only when you agree the plan and its cost. Nothing extra is done without asking you.",
+  },
 ];
+
+const WAITING = [
+  { when: "Found at a check-up", what: "A small cavity usually needs only a filling.", cost: "One simple repair" },
+  {
+    when: "Left for months",
+    what: "Decay can reach the nerve and cause pain or infection. The tooth may then need a root canal.",
+    cost: "More visits, higher cost",
+  },
+  {
+    when: "After a root canal",
+    what: `A back tooth often needs a crown to protect it, from ${pfm} per tooth*.`,
+    cost: "A crown as well",
+  },
+];
+
+const TOC = [
+  { id: "prices", label: "Price list" },
+  { id: "how-it-works", label: "How it works" },
+  { id: "membership", label: "Membership plans" },
+  { id: "calculator", label: "Savings calculator" },
+  { id: "pay", label: "Ways to pay" },
+  { id: "questions", label: "Questions" },
+];
+
+function priceText(row: PriceGuideItem) {
+  if (row.price === null) return "After examination";
+  return [row.from ? "from" : null, formatRupees(row.price), row.unit].filter(Boolean).join(" ");
+}
 
 export default function CostAndPaymentPage() {
-  const phoneHref = `tel:${business.telephone}`;
-
   return (
     <main>
       <JsonLd data={{ "@context": "https://schema.org", ...buildFaqSchema(COST_FAQS) }} />
@@ -79,275 +147,223 @@ export default function CostAndPaymentPage() {
         </DraftBanner>
       )}
 
-      <Breadcrumbs
-        width="max-w-6xl"
-        items={[
-          { name: "Home", path: "/" },
-          { name: "Cost & Payment", path: "/cost-and-payment" },
-        ]}
-      />
-
       {/* Hero */}
-      <section className="px-6 pt-10 pb-16">
-        <div className="max-w-6xl mx-auto">
-          <p className={EYEBROW}>Cost &amp; payment</p>
-          <h1 className="font-headline text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.05] max-w-3xl">
-            Clear costs, explained <span className="text-brand-red">before you begin.</span>
-          </h1>
-          <p className="font-body text-lg opacity-75 mt-5 max-w-2xl">
-            Know what your treatment costs, see whether a membership would save you money, and
-            choose how to pay, all before anything starts.
-          </p>
-          <LanguageLinks path="/cost-and-payment" className="mt-3" />
-          <ul className="mt-8 grid gap-3 sm:grid-cols-3 max-w-4xl">
-            {PROMISES.map((p) => (
-              <li
-                key={p}
-                className="flex items-center gap-3 rounded-xl border border-black/10 bg-white px-4 py-3 font-body text-sm font-semibold"
-              >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B7A55" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0">
-                  <path d="m5 12 5 5 9-10" />
-                </svg>
-                {p}
-              </li>
-            ))}
-          </ul>
-          <nav aria-label="On this page" className="mt-6 flex flex-wrap gap-2">
-            {JUMP.map((j) => (
-              <a
-                key={j.href}
-                href={j.href}
-                className="inline-flex min-h-[40px] items-center rounded-full bg-brand-red/5 px-4 font-body text-sm font-semibold text-brand-red hover:bg-brand-red/10"
-              >
-                {j.label}
+      <section className="bg-brand-warm pb-14 md:pb-20">
+        <Breadcrumbs
+          width="max-w-6xl"
+          items={[
+            { name: "Home", path: "/" },
+            { name: "Prices & plans", path: "/cost-and-payment" },
+          ]}
+        />
+        <div className={`${container} mt-6 flex flex-wrap items-center gap-10 md:mt-10 md:gap-14`}>
+          <div className="min-w-0 flex-[1_1_480px]">
+            <h1>
+              <span className={`hero-in hero-in-1 block ${eyebrow}`}>Dental treatment costs in Ludhiana</span>
+              <span className="sr-only">: </span>
+              <span className="hero-in hero-in-2 block font-headline text-[clamp(2.3rem,4.6vw,3.6rem)] font-extrabold leading-[1.06] tracking-[-0.02em]">
+                Clear prices, <span className="text-brand-red">before you begin.</span>
+              </span>
+            </h1>
+            <p className="hero-in hero-in-3 mt-5 max-w-[600px] font-body text-[19px] text-brand-muted">
+              See what treatment costs at RedCity, what each price includes, and what can change it. You get a written
+              estimate before anything starts.
+            </p>
+            <LanguageLinks path="/cost-and-payment" className="hero-in hero-in-3 mt-3" />
+            <div className="hero-in hero-in-4 mt-8 flex flex-wrap gap-3">
+              <Link href={business.bookHref} className={btn.primary}>
+                Book a check-up
+              </Link>
+              <a href={`tel:${business.telephone}`} className={btn.outline}>
+                Call {business.telephoneShort}
               </a>
-            ))}
-          </nav>
+            </div>
+          </div>
+          <div className="hero-in hero-in-5 min-w-0 flex-[1_1_360px]">
+            <div className="rounded-[26px] border border-brand-line bg-white p-6 shadow-[0_30px_60px_-32px_rgba(43,10,15,0.4)] sm:p-8">
+              <h2 className="font-headline text-xl font-bold">Prices at a glance</h2>
+              <dl className="mt-4 font-body">
+                {AT_A_GLANCE.map((r) => (
+                  <div key={r.item} className="flex items-baseline justify-between gap-4 border-t border-brand-line py-3.5 first:border-t-0">
+                    <dt className="text-base text-brand-muted">{r.item}</dt>
+                    <dd className="whitespace-nowrap font-headline text-lg font-bold">{r.price}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-3 font-body text-sm text-brand-muted">
+                Everything else is priced after an examination, in writing.
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Price guide */}
-      <section id="prices" className="px-6 py-16 bg-[#fbf6f5] scroll-mt-16">
-        <div className="max-w-6xl mx-auto">
-          <Reveal>
-            <p className={EYEBROW}>Price guide</p>
-            <h2 className={H2}>What common treatments cost</h2>
-            <p className="font-body text-base opacity-75 mt-3 max-w-2xl">
-              Starting prices, what each includes, and what can change it. Where a price
-              depends on what we find, Dr. Sahu quotes it after your examination.
+      <OnThisPage items={TOC} />
+
+      {/* Price list */}
+      <section id="prices" className={`${ON_THIS_PAGE_ANCHOR} py-16 md:py-24`}>
+        <div className={container}>
+          <Reveal className="max-w-[760px]">
+            <p className={eyebrow}>Price list</p>
+            <h2 className={h2}>What common treatments cost</h2>
+            <p className={lead}>
+              Starting prices, what each includes, and what can change it. Choose a treatment to read how it works.
             </p>
           </Reveal>
-          <div className="mt-8 overflow-x-auto rounded-2xl border border-black/10 bg-white">
-            <table className="w-full min-w-[720px] border-collapse text-left font-body text-sm">
-              <thead>
-                <tr className="border-b border-black/10">
-                  <th scope="col" className="px-5 py-4 font-headline text-base">Treatment</th>
-                  <th scope="col" className="px-5 py-4 font-headline text-base">Price</th>
-                  <th scope="col" className="px-5 py-4 font-headline text-base">What&apos;s included</th>
-                  <th scope="col" className="px-5 py-4 font-headline text-base">What can change it</th>
-                </tr>
-              </thead>
-              <tbody>
-                {priceGuide.map((row) => (
-                  <tr key={row.item} className="border-b border-black/5 last:border-0">
-                    <th scope="row" className="px-5 py-4 align-top font-semibold">
-                      {row.item}
-                    </th>
-                    <td className="px-5 py-4 align-top whitespace-nowrap">
-                      {row.price === null ? (
-                        <span className="opacity-60">After examination</span>
-                      ) : (
-                        <>
-                          {row.from ? <span className="opacity-60">from </span> : null}
-                          <span className="font-headline text-base font-bold">
-                            {formatRupees(row.price)}
-                          </span>
-                          {row.unit ? (
-                            <span className="block text-xs opacity-60">{row.unit}</span>
-                          ) : null}
-                        </>
-                      )}
-                    </td>
-                    <td className="px-5 py-4 align-top opacity-75">{row.includes}</td>
-                    <td className="px-5 py-4 align-top opacity-75">{row.varies}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="font-body text-xs opacity-60 mt-3">
-            *Final treatment cost may vary depending on clinical requirements.
-          </p>
+          <PlanTable
+            className="mt-9 font-body md:mt-11"
+            strong={1}
+            links={Object.fromEntries(priceGuide.map((r) => [r.item, r.href]))}
+            table={{
+              caption: "Dental treatment prices at RedCity Dental Care, Ludhiana",
+              columns: ["Treatment", "Price", "What's included", "What can change it"],
+              rows: priceGuide.map((r) => [r.item, priceText(r), r.includes, r.varies]),
+              note: "*Final treatment cost may vary depending on clinical requirements.",
+            }}
+          />
         </div>
       </section>
 
-      {/* Cost of waiting */}
-      <section className="px-6 py-16">
-        <div className="max-w-6xl mx-auto">
-          <Reveal>
-            <p className={EYEBROW}>Prevention pays</p>
-            <h2 className={H2}>Why a check-up costs less than waiting</h2>
+      {/* From check-up to agreed price */}
+      <section id="how-it-works" className={`${ON_THIS_PAGE_ANCHOR} bg-brand-warm py-16 md:py-24`}>
+        <div className={container}>
+          <Reveal className="max-w-[760px]">
+            <p className={eyebrow}>How it works</p>
+            <h2 className={h2}>From check-up to agreed price</h2>
           </Reveal>
-          <ol className="mt-8 grid gap-4 md:grid-cols-3">
-            {[
-              {
-                when: "Found at a check-up",
-                what: "A small cavity usually needs only a filling.",
-                color: "bg-[#0B7A55]",
-                badge: "Simple & Low Cost",
-                badgeColor: "bg-[#0B7A55]/10 text-[#0B7A55]",
-                icon: (
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                    <path d="M12 3.5c-2 0-2.8 1-4.4 1S5 3.8 4.4 5.3C3.6 7.2 4 9.5 4.8 12c.7 2.2.8 5.6 1.7 6.9.7 1 1.6.4 2-1 .4-1.6.6-3.6 1.5-3.6h.1" />
-                    <path d="m9 12 2 2 4-4" strokeWidth={2.4} />
-                  </svg>
-                ),
-              },
-              {
-                when: "Left for months",
-                what: "Decay can reach the nerve and cause pain or infection. The tooth may then need a root canal.",
-                color: "bg-[#D97706]",
-                badge: "Pain & Extra Visits",
-                badgeColor: "bg-[#D97706]/10 text-[#D97706]",
-                icon: (
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                    <path d="M12 9v4M12 17h.01" strokeWidth={2.4} />
-                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
-                  </svg>
-                ),
-              },
-              {
-                when: "After a root canal",
-                what: "A back tooth often needs a crown to protect it, from ₹2,000 per tooth*.",
-                color: "bg-brand-red",
-                badge: "Restoration Needed",
-                badgeColor: "bg-brand-red/10 text-brand-red",
-                icon: (
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                    <path d="M4 9l3 3 5-6 5 6 3-3-1.5 9h-13L4 9Z" />
-                    <path d="M6.5 18h11" strokeWidth={1.2} />
-                  </svg>
-                ),
-              },
-            ].map((s) => (
-              <li key={s.when} className="relative flex flex-col rounded-2xl border border-black/10 bg-white p-6 shadow-sm">
-                <div className="flex items-center justify-between">
-                  <span
-                    className={`flex h-11 w-11 items-center justify-center rounded-xl text-white shadow-sm ${s.color}`}
-                  >
-                    {s.icon}
+          <ol className="mt-9 grid gap-4 md:mt-11 md:grid-cols-3 md:gap-5">
+            {STEPS.map((s, i) => (
+              <li key={s.title} className="rounded-[22px] border border-brand-line bg-white p-6 md:p-[30px]">
+                <span className="flex items-center justify-between">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-red font-body text-lg font-bold text-white">
+                    {i + 1}
                   </span>
-                  <span className={`rounded-full px-2.5 py-1 font-body text-xs font-bold ${s.badgeColor}`}>
-                    {s.badge}
-                  </span>
-                </div>
-                <p className="font-headline text-lg font-bold mt-4">{s.when}</p>
-                <p className="font-body text-sm opacity-75 mt-2">{s.what}</p>
+                  {s.price ? <span className="font-headline text-2xl font-extrabold text-brand-red">{s.price}</span> : null}
+                </span>
+                <h3 className="mt-4 font-headline text-[22px] font-bold">{s.title}</h3>
+                <p className="mt-2 font-body text-base text-brand-muted">{s.body}</p>
               </li>
             ))}
           </ol>
 
-          <p className="font-body text-base opacity-80 mt-6 max-w-2xl">
-            Regular check-ups find problems while they&apos;re small, simpler and cheaper to
-            fix. That&apos;s what our memberships are built around.
-          </p>
+          <div className="mt-14 grid gap-8 md:mt-20 lg:grid-cols-[1fr_1.35fr] lg:gap-14">
+            <Reveal>
+              <h2 className={h2}>Why a check-up costs less than waiting</h2>
+              <p className={lead}>
+                Regular check-ups find problems while they&apos;re small, simpler and cheaper to fix. That&apos;s what our
+                memberships are built around.
+              </p>
+            </Reveal>
+            <ol className="relative flex flex-col gap-7 border-l-2 border-brand-line pl-7">
+              {WAITING.map((s, i) => (
+                <li key={s.when} className="relative">
+                  <span
+                    aria-hidden
+                    className={`absolute -left-[37px] top-1.5 h-4 w-4 rounded-full border-[3px] border-brand-warm ${
+                      ["bg-brand-wa", "bg-brand-gold", "bg-brand-red"][i]
+                    }`}
+                  />
+                  <h3 className="font-headline text-xl font-bold">{s.when}</h3>
+                  <p className="mt-1 font-body text-base text-brand-muted">{s.what}</p>
+                  <p className="mt-1.5 font-body text-[15px] font-semibold">{s.cost}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
       </section>
 
       {/* Membership */}
-      <section id="membership" className="px-6 py-16 bg-[#fbf6f5] scroll-mt-16">
-        <div className="max-w-6xl mx-auto">
-          <Reveal>
-            <p className={EYEBROW}>Membership plans</p>
-            <h2 className={H2}>Regular care for one simple fee</h2>
-            <p className="font-body text-base opacity-75 mt-3 max-w-2xl">
-              Choose 3, 6 or 12 months. Basic and Advanced pay for themselves with the
-              included visits alone; Pro pays off when you&apos;re having treatment. The
-              calculator below shows exactly which suits you.
+      <section id="membership" className={`${ON_THIS_PAGE_ANCHOR} py-16 md:py-24`}>
+        <div className={container}>
+          <Reveal className="max-w-[760px]">
+            <p className={eyebrow}>Membership plans</p>
+            <h2 className={h2}>Regular care for one simple fee</h2>
+            <p className={lead}>
+              Choose 3, 6 or 12 months. Basic and Advanced pay for themselves with the included visits alone; Pro pays off
+              when you&apos;re having treatment. The calculator below shows which suits you.
             </p>
           </Reveal>
-          <div className="mt-8">
+          <div className="mt-9">
             <MembershipPlans />
           </div>
         </div>
       </section>
 
       {/* Calculator */}
-      <section id="calculator" className="px-6 py-16 scroll-mt-16">
-        <div className="max-w-6xl mx-auto">
-          <Reveal>
-            <p className={EYEBROW}>Savings calculator</p>
-            <h2 className={H2}>Will a membership save you money?</h2>
-            <p className="font-body text-base opacity-75 mt-3 max-w-2xl">
-              Tell us who&apos;s covered and the care you expect. We compare every option
-              with paying as you go, and we&apos;ll tell you honestly if a membership
-              isn&apos;t worth it.
+      <section id="calculator" className={`${ON_THIS_PAGE_ANCHOR} bg-brand-warm py-16 md:py-24`}>
+        <div className={container}>
+          <Reveal className="max-w-[760px]">
+            <p className={eyebrow}>Savings calculator</p>
+            <h2 className={h2}>Will a membership save you money?</h2>
+            <p className={lead}>
+              Tell us who&apos;s covered and the care you expect. We compare every option with paying as you go, and
+              we&apos;ll tell you honestly if a membership isn&apos;t worth it.
             </p>
           </Reveal>
-          <div className="mt-8">
+          <div className="mt-9">
             <SavingsCalculator />
           </div>
         </div>
       </section>
 
       {/* Ways to pay */}
-      <section id="pay" className="px-6 py-16 bg-[#fbf6f5] scroll-mt-16">
-        <div className="max-w-6xl mx-auto">
-          <Reveal>
-            <p className={EYEBROW}>Ways to pay</p>
-            <h2 className={H2}>Pay in the way that suits you</h2>
+      <section id="pay" className={`${ON_THIS_PAGE_ANCHOR} py-16 md:py-24`}>
+        <div className={container}>
+          <Reveal className="max-w-[760px]">
+            <p className={eyebrow}>Ways to pay</p>
+            <h2 className={h2}>Pay in the way that suits you</h2>
           </Reveal>
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-2xl bg-white border border-black/10 p-6">
-              <p className="font-headline text-lg font-bold">At the clinic</p>
-              <ul className="mt-3 flex flex-col gap-1.5 font-body text-sm opacity-80">
+          <div className="mt-9 grid gap-5 sm:grid-cols-2 md:mt-11 lg:grid-cols-4">
+            <div className={`${card} p-7`}>
+              <Icon name="card" size={26} strokeWidth={1.8} className="text-brand-red" />
+              <h3 className="mt-4 font-headline text-xl font-bold">At the clinic</h3>
+              <ul className="mt-2 flex flex-col gap-1 font-body text-[15px] text-brand-muted">
                 {payment.methods.map((m) => (
                   <li key={m}>{m}</li>
                 ))}
               </ul>
             </div>
             {payment.stagedPayments ? (
-              <div className="rounded-2xl bg-white border border-black/10 p-6">
-                <p className="font-headline text-lg font-bold">Pay in stages</p>
-                <p className="mt-3 font-body text-sm opacity-80">
-                  For longer treatment like implants, pay at each stage rather than all at
-                  once.
+              <div className={`${card} p-7`}>
+                <Icon name="calendar" size={26} strokeWidth={1.8} className="text-brand-red" />
+                <h3 className="mt-4 font-headline text-xl font-bold">Pay in stages</h3>
+                <p className="mt-2 font-body text-[15px] text-brand-muted">
+                  For longer treatment like implants, pay at each stage rather than all at once.
                 </p>
               </div>
             ) : null}
             {payment.emi ? (
-              <div className="rounded-2xl bg-white border border-black/10 p-6">
-                <p className="font-headline text-lg font-bold">EMI</p>
-                <p className="mt-3 font-body text-sm opacity-80">
-                  Through {payment.emi.partner}, on treatment over{" "}
-                  {formatRupees(payment.emi.minimum)}.
+              <div className={`${card} p-7`}>
+                <Icon name="scale" size={26} strokeWidth={1.8} className="text-brand-red" />
+                <h3 className="mt-4 font-headline text-xl font-bold">EMI</h3>
+                <p className="mt-2 font-body text-[15px] text-brand-muted">
+                  Through {payment.emi.partner}, on treatment over {formatRupees(payment.emi.minimum)}.
                 </p>
               </div>
             ) : null}
-            <div className="rounded-2xl bg-white border border-black/10 p-6">
-              <p className="font-headline text-lg font-bold">Itemised bills</p>
-              <p className="mt-3 font-body text-sm opacity-80">
-                Every bill lists each treatment and its fee, so you know exactly what you paid
-                for.
+            <div className={`${card} p-7`}>
+              <Icon name="receipt" size={26} strokeWidth={1.8} className="text-brand-red" />
+              <h3 className="mt-4 font-headline text-xl font-bold">Itemised bills</h3>
+              <p className="mt-2 font-body text-[15px] text-brand-muted">
+                Every bill lists each treatment and its fee, so you know exactly what you paid for.
               </p>
             </div>
-            <div className="rounded-2xl bg-brand-band text-white p-6">
-              <p className="font-headline text-lg font-bold">Implant warranty</p>
-              <p className="mt-3 font-body text-sm text-white/75">
-                5-year, 10-year or lifetime, depending on your implant option. Covers implant
-                failure; not breakage or failure from poor hygiene.
+            <div className="rounded-[20px] bg-brand-maroon p-7 text-white">
+              <Icon name="shield" size={26} strokeWidth={1.8} className="text-brand-gold" />
+              <h3 className="mt-4 font-headline text-xl font-bold">Implant warranty</h3>
+              <p className="mt-2 font-body text-[15px] text-[#E3D1CE]">
+                5-year, 10-year or lifetime, depending on your implant option. Covers implant failure; not breakage or
+                failure from poor hygiene.
               </p>
-              <Link
-                href="/policies#implant-warranty"
-                className="mt-4 inline-flex font-body text-sm font-semibold text-brand-gold hover:underline"
-              >
-                Read the warranty policy →
+              <Link href="/policies#implant-warranty" className="mt-3 inline-flex font-body text-sm font-semibold text-brand-gold hover:underline">
+                Read the warranty policy
               </Link>
             </div>
           </div>
-          <p className="font-body text-sm opacity-75 mt-6">
+          <p className="mt-6 font-body text-base text-brand-muted">
             Rescheduling, refunds and changes to a treatment plan are covered in our{" "}
-            <Link href="/policies" className="font-semibold text-brand-red hover:underline">
+            <Link href="/policies" className="font-semibold text-brand-red underline underline-offset-2">
               patient policies
             </Link>
             .
@@ -355,36 +371,18 @@ export default function CostAndPaymentPage() {
         </div>
       </section>
 
-      {/* FAQs */}
-      <section className="px-6 py-16">
-        <div className="max-w-3xl mx-auto">
-          <Reveal>
-            <h2 className={H2}>Questions about cost</h2>
-          </Reveal>
-          <div className="mt-6">
+      {/* Questions */}
+      <section id="questions" className={`${ON_THIS_PAGE_ANCHOR} bg-brand-warm py-16 md:py-24`}>
+        <div className={narrow}>
+          <p className={eyebrow}>Before you decide</p>
+          <h2 className={h2}>Questions about cost</h2>
+          <div className="mt-8">
             <FaqAccordion faqs={COST_FAQS} />
           </div>
         </div>
       </section>
 
-      <CtaBand
-        eyebrow="Know before you go"
-        heading="Want to know what your treatment would cost?"
-        subheading="Send 3 photos on WhatsApp: Dr. Sahu will personally review your photos and send you a voice message — this is not an automated diagnosis. Or call to book an examination."
-        action={
-          <div className="flex flex-wrap justify-center gap-3">
-            <a href={business.whatsappUrl} className={buttonVariants({ variant: "gold", size: "lg" })}>
-              WhatsApp us
-            </a>
-            <a
-              href={phoneHref}
-              className={buttonVariants({ variant: "ghost", size: "lg" }) + " border-2 border-white/40"}
-            >
-              Call {business.telephoneDisplay}
-            </a>
-          </div>
-        }
-      />
+      <PhotoReviewCta />
     </main>
   );
 }

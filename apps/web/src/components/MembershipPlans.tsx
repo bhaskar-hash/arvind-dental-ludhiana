@@ -8,16 +8,19 @@ export function TermPicker({
   term,
   onChange,
   label = "Membership length",
+  hint = true,
 }: {
   term: Term;
   onChange: (term: Term) => void;
   label?: string;
+  /** Point out the lowest monthly price. Off where there is no room for it. */
+  hint?: boolean;
 }) {
   const name = useId();
   return (
     <fieldset>
       <legend className="sr-only">{label}</legend>
-      <div className="grid grid-cols-3 gap-1 rounded-2xl bg-black/5 p-1 sm:inline-grid sm:auto-cols-auto">
+      <div className="grid grid-cols-3 gap-1 rounded-2xl bg-brand-blush p-1 sm:inline-grid sm:auto-cols-auto">
         {TERMS.map((t) => {
           const on = term === t;
           return (
@@ -25,8 +28,8 @@ export function TermPicker({
               key={t}
               className={`relative flex min-h-[48px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl px-3 py-1.5 text-center font-body text-sm font-semibold transition-colors focus-within:ring-2 focus-within:ring-brand-gold sm:flex-row sm:gap-2 sm:px-4 ${
                 on
-                  ? "bg-brand-red text-white shadow-md shadow-brand-red/25"
-                  : "text-brand-black/70 hover:text-brand-black"
+                  ? "bg-brand-red text-white"
+                  : "text-brand-muted hover:text-brand-ink"
               }`}
             >
               <input
@@ -38,10 +41,10 @@ export function TermPicker({
                 className="sr-only"
               />
               {t} months
-              {t === 12 ? (
+              {hint && t === 12 ? (
                 <span
                   className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
-                    on ? "bg-white/20 text-white" : "bg-brand-red/10 text-brand-red"
+                    on ? "bg-white/20 text-white" : "bg-white text-brand-red"
                   }`}
                 >
                   Lowest monthly price
@@ -59,7 +62,7 @@ function whatsappFor(planName: string, term: Term) {
   return whatsappLink(`Hi, I'd like to know more about the ${planName} membership for ${term} months.`);
 }
 
-const Check = () => (
+const Check = ({ className }: { className: string }) => (
   <svg
     width="18"
     height="18"
@@ -70,7 +73,7 @@ const Check = () => (
     strokeLinecap="round"
     strokeLinejoin="round"
     aria-hidden
-    className="mt-0.5 shrink-0 text-[#0B7A55]"
+    className={`mt-0.5 shrink-0 ${className}`}
   >
     <path d="m5 12 5 5 9-10" />
   </svg>
@@ -115,13 +118,12 @@ export function MembershipPlans() {
         {plans.map((plan) => {
           const price = plan.price[term];
           const family = plan.id === "family";
+          const muted = family ? "text-[#E3D1CE]" : "text-brand-muted";
           return (
             <article
               key={plan.id}
-              className={`flex flex-col rounded-2xl p-6 ${
-                family
-                  ? "bg-brand-band text-white"
-                  : "bg-white border border-black/10 shadow-lg shadow-black/5"
+              className={`flex flex-col rounded-[22px] p-6 ${
+                family ? "bg-brand-maroon text-white" : "border border-brand-line bg-white"
               }`}
             >
               <span
@@ -132,29 +134,28 @@ export function MembershipPlans() {
                 {PLAN_ICONS[plan.id]}
               </span>
               <h3 className="font-headline text-xl font-bold">{plan.name}</h3>
-              <p className={`font-body text-sm mt-1 ${family ? "text-white/70" : "opacity-60"}`}>
-
+              <p className={`mt-1 font-body text-[15px] ${muted}`}>
                 {plan.suits}
               </p>
 
               <p className="mt-5 font-headline text-4xl font-extrabold leading-none">
                 {formatRupees(price)}
               </p>
-              <p className={`font-body text-sm mt-2 ${family ? "text-white/70" : "opacity-60"}`}>
+              <p className={`mt-2 font-body text-sm ${muted}`}>
                 for {term} months · about {formatRupees(price / term)} a month
               </p>
 
-              <ul className="mt-5 flex flex-col gap-2.5 font-body text-sm">
+              <ul className="mt-5 flex flex-col gap-2.5 font-body text-[15px] leading-snug">
                 {plan.highlights.map((h) => (
                   <li key={h} className="flex gap-2.5">
-                    <Check />
+                    <Check className={family ? "text-brand-gold" : "text-brand-wa"} />
                     <span>{h}</span>
                   </li>
                 ))}
               </ul>
 
               {plan.family ? (
-                <p className="mt-4 font-body text-xs text-white/70">
+                <p className="mt-4 font-body text-sm text-[#E3D1CE]">
                   Extra family member: {formatRupees(plan.family.extraMember[term])} for{" "}
                   {term} months
                 </p>
@@ -165,8 +166,8 @@ export function MembershipPlans() {
                   href={whatsappFor(plan.name, term)}
                   className={`flex min-h-[48px] items-center justify-center rounded-xl px-4 font-body text-sm font-semibold transition-colors ${
                     family
-                      ? "bg-brand-gold text-brand-black hover:bg-brand-gold/90"
-                      : "border-2 border-brand-red text-brand-red hover:bg-brand-red hover:text-white"
+                      ? "bg-brand-gold text-brand-maroon hover:bg-brand-gold-light"
+                      : "border-[1.5px] border-brand-red text-brand-red hover:bg-brand-red hover:text-white"
                   }`}
                 >
                   Ask about {plan.name}
@@ -177,7 +178,7 @@ export function MembershipPlans() {
         })}
       </div>
 
-      <div className="mt-6 flex flex-col gap-1.5 font-body text-xs opacity-60">
+      <div className="mt-6 flex flex-col gap-1.5 font-body text-sm text-brand-muted">
         <p>
           *Larger discounts on crowns, bridges, dentures and implants apply to 6 and
           12-month memberships. Discounts apply to the clinic&apos;s fees; lab work and

@@ -13,7 +13,7 @@ import { OpenStatus } from "@/components/OpenStatus";
 import { areas } from "@/lib/areas";
 import { business, photoReviewUrl } from "@/lib/business";
 import { doctor } from "@/lib/doctor";
-import { formatRupees, implantFromFee, payment, pricingApproved, routineFees } from "@/lib/pricing";
+import { crownFromFee, formatRupees, implantFromFee, payment, pricingApproved, routineFees } from "@/lib/pricing";
 import { buildSiteSchemaGraph } from "@/lib/schema";
 import { languageAlternates } from "@/lib/i18n";
 import { introVideoUrl } from "@/lib/site";
@@ -29,7 +29,7 @@ const TREATMENTS = [
   { slug: "dental-implants", href: "/services/dental-implants", name: "Dental Implants", body: `A fixed, natural-looking replacement for one tooth or many, from ${formatRupees(implantFromFee)} per implant.`, badge: "Up to lifetime warranty*" },
   { slug: "full-mouth-rehabilitation", href: "/services/full-mouth-rehabilitation", name: "Full Mouth Rehabilitation", body: "Rebuilding many worn, broken or missing teeth with one plan." },
   { slug: "root-canal-treatment", href: "/services/root-canal-treatment", name: "Root Canal Treatment", body: "Saving an infected tooth, only when it is truly needed." },
-  { slug: "crowns", href: "/services/crowns", name: "Crowns & Bridges", body: "Zirconia and PFM crowns, from ₹2,000 per tooth*." },
+  { slug: "crowns", href: "/services/crowns", name: "Crowns & Bridges", body: `Zirconia and PFM crowns, from ${formatRupees(crownFromFee.pfm)} per tooth*.` },
   { slug: "veneers", href: "/services/veneers", name: "Veneers & Smile Design", body: "Improving shape, spacing and colour, planned around your face." },
   { slug: "dentures-bridges", href: "/services/dentures-bridges", name: "Dentures & Overdentures", body: "Comfortable, natural-looking replacements for missing teeth." },
 ];
@@ -368,7 +368,7 @@ export default function Home() {
           <div className="mt-11 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {[
               { icon: "receipt" as const, title: "A clear estimate first", body: "Before treatment starts, you'll know your options and what each one costs." },
-              { icon: "scale" as const, title: "Choices explained", body: `Dental implants from ${formatRupees(implantFromFee)} per implant, zirconia crowns from ₹4,000 or PFM from ₹2,000 per tooth*. We explain the difference in strength, look and price.` },
+              { icon: "scale" as const, title: "Choices explained", body: `Dental implants from ${formatRupees(implantFromFee)} per implant, zirconia crowns from ${formatRupees(crownFromFee.zirconia)} or PFM from ${formatRupees(crownFromFee.pfm)} per tooth*. We explain the difference in strength, look and price.` },
               { icon: "card" as const, title: "Easy ways to pay", body: `${payment.methods.map((m) => m.split(" (")[0]).join(", ")}${payment.stagedPayments ? ". Longer treatment can be paid in stages." : "."}` },
             ].map((c) => (
               <div key={c.title} className="rounded-[20px] bg-white p-7">

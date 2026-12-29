@@ -20,6 +20,9 @@ export const TERMS: Term[] = [3, 6, 12];
  */
 export const implantFromFee = 18000;
 
+/** Starting prices per tooth, as published by the clinic. Show them only as "from". */
+export const crownFromFee = { zirconia: 4000, pfm: 2000 };
+
 /** Normal pay-as-you-go fees for routine visits, as approved by Dr. Sahu. */
 export const routineFees = {
   checkup: 300,
@@ -134,6 +137,8 @@ export const plans: Plan[] = [
 
 export interface PriceGuideItem {
   item: string;
+  /** The page that explains this treatment. */
+  href?: string;
   /** Rupees, or null when it can only be quoted after an examination. */
   price: number | null;
   from?: boolean;
@@ -151,6 +156,7 @@ export interface PriceGuideItem {
 export const priceGuide: PriceGuideItem[] = [
   {
     item: "Check-up with Dr. Sahu",
+    href: "/location",
     price: routineFees.checkup,
     includes: "Examination and advice on what, if anything, needs doing",
     varies: "—",
@@ -158,40 +164,46 @@ export const priceGuide: PriceGuideItem[] = [
   // No X-ray row: Dr. Sahu asked on 14 Nov 2026 that X-ray charges not be shown.
   {
     item: "Cleaning (scaling and polishing)",
+    href: "/services/teeth-cleaning",
     price: routineFees.cleaning,
     includes: "Removing tartar and stains from all teeth",
     varies: "Heavy build-up may need a second visit",
   },
   {
     item: "Fillings",
+    href: "/services/tooth-fillings",
     price: null,
     includes: "Tooth-coloured filling of a cavity",
     varies: "Size of the cavity and the material",
   },
   {
     item: "Root canal treatment",
+    href: "/services/root-canal-treatment",
     price: null,
     includes: "Cleaning and sealing the inside of the tooth",
     varies: "Which tooth, how many roots, and whether a crown is needed after",
   },
   {
     item: "Zirconia crown",
-    price: 4000,
+    href: "/services/crowns",
+    price: crownFromFee.zirconia,
     from: true,
     unit: "per tooth",
-    includes: "Metal-free crown with the most natural look",
-    varies: "Clinical requirements",
+    includes: "Metal-free crown in a natural tooth colour",
+    varies: "Any treatment the tooth needs before the crown",
   },
   {
     item: "PFM crown",
-    price: 2000,
+    href: "/services/crowns",
+    price: crownFromFee.pfm,
     from: true,
     unit: "per tooth",
     includes: "Metal base with tooth-coloured porcelain",
-    varies: "Clinical requirements",
+    varies: "Any treatment the tooth needs before the crown",
   },
   {
     item: "Dental implants",
+    href: "/services/dental-implants",
     price: implantFromFee,
     from: true,
     unit: "per implant",
@@ -200,12 +212,21 @@ export const priceGuide: PriceGuideItem[] = [
   },
   {
     item: "Dentures",
+    href: "/services/dentures-bridges",
     price: null,
     includes: "Custom-made complete or partial dentures",
     varies: "Full or partial, and the material",
   },
   {
+    item: "Tooth extraction",
+    href: "/services/tooth-extraction",
+    price: null,
+    includes: "Removing the tooth under local anaesthesia, with aftercare advice",
+    varies: "Whether it lifts out simply or is stuck under the gum",
+  },
+  {
     item: "Teeth whitening",
+    href: "/services/teeth-whitening",
     price: null,
     includes: "Dentist-supervised whitening",
     varies: "Shade change wanted and sensitivity",
@@ -214,8 +235,8 @@ export const priceGuide: PriceGuideItem[] = [
 
 /** Quick-add amounts the calculator offers. Only prices the clinic publishes. */
 export const quickAddMajor = [
-  { label: "Zirconia crown", amount: 4000 },
-  { label: "PFM crown", amount: 2000 },
+  { label: "Zirconia crown", amount: crownFromFee.zirconia },
+  { label: "PFM crown", amount: crownFromFee.pfm },
 ];
 
 /** Accepted payment methods. Add `emi` here if the clinic starts offering EMI. */

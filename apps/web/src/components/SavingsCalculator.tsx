@@ -27,14 +27,14 @@ function Stepper({
 }) {
   const id = useId();
   const btn =
-    "flex h-11 w-11 items-center justify-center rounded-xl border border-black/15 bg-white text-lg font-semibold text-brand-black transition-colors hover:border-brand-red hover:text-brand-red disabled:opacity-30 disabled:hover:border-black/15 disabled:hover:text-brand-black";
+    "flex h-11 w-11 items-center justify-center rounded-xl border border-[#D9CBC8] bg-white text-lg font-semibold text-brand-ink transition-colors hover:border-brand-red hover:text-brand-red disabled:opacity-30 disabled:hover:border-[#D9CBC8] disabled:hover:text-brand-ink";
   return (
     <div className="flex items-center justify-between gap-4">
       <div>
         <p id={id} className="font-body text-sm font-semibold">
           {label}
         </p>
-        {hint ? <p className="font-body text-xs opacity-60">{hint}</p> : null}
+        {hint ? <p className="font-body text-sm text-brand-muted">{hint}</p> : null}
       </div>
       <div role="group" aria-labelledby={id} className="flex items-center gap-3">
         <button
@@ -80,9 +80,9 @@ function RupeeInput({
       <label htmlFor={id} className="font-body text-sm font-semibold">
         {label}
       </label>
-      <p className="font-body text-xs opacity-60">{hint}</p>
-      <div className="mt-2 flex items-center rounded-xl border-[1.5px] border-black/15 bg-white focus-within:border-brand-red focus-within:ring-2 focus-within:ring-brand-red/15">
-        <span className="pl-4 font-body text-base opacity-60" aria-hidden>
+      <p className="font-body text-sm text-brand-muted">{hint}</p>
+      <div className="mt-2 flex items-center rounded-xl border-[1.5px] border-[#D9CBC8] bg-white focus-within:border-brand-red focus-within:ring-2 focus-within:ring-brand-red/15">
+        <span className="pl-4 font-body text-base text-brand-muted" aria-hidden>
           ₹
         </span>
         <input
@@ -134,7 +134,7 @@ export function SavingsCalculator() {
       {/* Inputs */}
       <form
         onSubmit={(e) => e.preventDefault()}
-        className="flex flex-col gap-6 rounded-2xl border border-black/10 bg-white p-6 shadow-lg shadow-black/5"
+        className="flex flex-col gap-6 rounded-[22px] border border-brand-line bg-white p-6"
       >
         <div className="flex flex-col gap-4">
           <p className="font-headline text-lg font-bold">Who&apos;s covered?</p>
@@ -149,12 +149,12 @@ export function SavingsCalculator() {
           />
         </div>
 
-        <div className="flex flex-col gap-3 border-t border-black/10 pt-5">
+        <div className="flex flex-col gap-3 border-t border-brand-line pt-5">
           <p className="font-headline text-lg font-bold">For how long?</p>
-          <TermPicker term={term} onChange={setTerm} label="Period to compare" />
+          <TermPicker term={term} onChange={setTerm} label="Period to compare" hint={false} />
         </div>
 
-        <div className="flex flex-col gap-5 border-t border-black/10 pt-5">
+        <div className="flex flex-col gap-5 border-t border-brand-line pt-5">
           <p className="font-headline text-lg font-bold">What care do you expect?</p>
 
           <label htmlFor={routineId} className="flex cursor-pointer items-start gap-3">
@@ -167,7 +167,7 @@ export function SavingsCalculator() {
             />
             <span className="font-body text-sm">
               <span className="font-semibold">Regular check-ups and cleanings</span>
-              <span className="block text-xs opacity-60">
+              <span className="block text-sm text-brand-muted">
                 Per person: {visits.checkups} check-up{visits.checkups > 1 ? "s" : ""}
                 {visits.cleanings
                   ? `, ${visits.cleanings} cleaning${visits.cleanings > 1 ? "s" : ""}`
@@ -197,7 +197,7 @@ export function SavingsCalculator() {
                   key={q.label}
                   type="button"
                   onClick={() => setMajor(String(toNumber(major) + q.amount))}
-                  className="min-h-[36px] rounded-full border border-brand-red/30 bg-brand-red/5 px-3 font-body text-xs font-semibold text-brand-red hover:bg-brand-red/10"
+                  className="min-h-[36px] rounded-full border border-brand-red/30 bg-white px-3 font-body text-sm font-semibold text-brand-red hover:bg-brand-red/10"
                 >
                   + {q.label} from {formatRupees(q.amount)}
                 </button>
@@ -206,7 +206,7 @@ export function SavingsCalculator() {
                 <button
                   type="button"
                   onClick={() => setMajor("")}
-                  className="min-h-[36px] rounded-full px-3 font-body text-xs font-semibold opacity-60 hover:opacity-100"
+                  className="min-h-[36px] rounded-full px-3 font-body text-xs font-semibold text-brand-muted hover:text-brand-ink"
                 >
                   Clear
                 </button>
@@ -220,19 +220,19 @@ export function SavingsCalculator() {
       <div className="flex flex-col gap-4">
         <div
           aria-live="polite"
-          className={`rounded-2xl p-6 ${
-            best.id === "none" ? "bg-[#F2EFEE] text-brand-black" : "bg-brand-band text-white"
+          className={`rounded-[22px] p-6 ${
+            best.id === "none" ? "border border-brand-line bg-white" : "bg-brand-maroon text-white"
           }`}
         >
           {best.id === "none" ? (
             <>
-              <p className="font-body text-xs font-bold uppercase tracking-[0.14em] opacity-60">
+              <p className="font-body text-xs font-bold uppercase tracking-[0.14em] text-brand-muted">
                 Our honest answer
               </p>
               <p className="mt-2 font-headline text-2xl font-bold">
                 Paying as you go is better value for this.
               </p>
-              <p className="mt-2 font-body text-sm opacity-75">
+              <p className="mt-2 font-body text-[15px] text-brand-muted">
                 A membership wouldn&apos;t save you money on this care. If your needs change,
                 you can join at any time.
               </p>
@@ -245,7 +245,7 @@ export function SavingsCalculator() {
               <p className="mt-2 font-headline text-2xl font-bold">
                 {best.name} saves you {formatRupees(best.saving)}
               </p>
-              <p className="mt-2 font-body text-sm text-white/75">
+              <p className="mt-2 font-body text-[15px] text-[#E3D1CE]">
                 over {term} months, compared with paying as you go for the same care.
               </p>
             </>
@@ -259,7 +259,7 @@ export function SavingsCalculator() {
               <li
                 key={r.id}
                 className={`rounded-2xl border bg-white p-4 ${
-                  isBest ? "border-brand-red ring-2 ring-brand-red/20" : "border-black/10"
+                  isBest ? "border-brand-red ring-2 ring-brand-red/20" : "border-brand-line"
                 }`}
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -273,28 +273,28 @@ export function SavingsCalculator() {
                   </p>
                   <p className="font-headline text-lg font-bold">{formatRupees(r.total)}</p>
                 </div>
-                <div className="mt-2 h-2 rounded-full bg-black/5" aria-hidden>
+                <div className="mt-2 h-2 rounded-full bg-brand-blush" aria-hidden>
                   <div
-                    className={`h-2 rounded-full ${isBest ? "bg-brand-red" : "bg-black/25"}`}
+                    className={`h-2 rounded-full ${isBest ? "bg-brand-red" : "bg-[#C9B9B5]"}`}
                     style={{ width: `${(r.total / maxTotal) * 100}%` }}
                   />
                 </div>
-                <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 font-body text-xs">
-                  <span className="opacity-60">
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 font-body text-sm">
+                  <span className="text-brand-muted">
                     {r.id === "none"
                       ? `Visits ${formatRupees(r.routine)} · Treatment ${formatRupees(r.treatment)}`
                       : `Membership ${formatRupees(r.fees)} · Visits ${formatRupees(r.routine)} · Treatment ${formatRupees(r.treatment)}`}
                   </span>
                   {r.id === "none" ? null : r.saving > 0 ? (
-                    <span className="font-semibold text-[#0B7A55]">
+                    <span className="font-semibold text-brand-wa">
                       Saves {formatRupees(r.saving)}
                     </span>
                   ) : r.saving < 0 ? (
-                    <span className="font-semibold opacity-60">
+                    <span className="font-semibold text-brand-muted">
                       Costs {formatRupees(-r.saving)} more
                     </span>
                   ) : (
-                    <span className="font-semibold opacity-60">Same cost</span>
+                    <span className="font-semibold text-brand-muted">Same cost</span>
                   )}
                 </div>
               </li>
@@ -302,7 +302,7 @@ export function SavingsCalculator() {
           })}
         </ul>
 
-        <p className="font-body text-xs opacity-60">
+        <p className="font-body text-sm text-brand-muted">
           Estimates using the clinic&apos;s standard fees and the member discounts shown above.
           Your actual treatment and its cost are confirmed only after an examination. This is a
           membership plan, not dental insurance.

@@ -8,6 +8,7 @@ import { AiImage, ArticleCover } from "@/components/AiImage";
 import { blogPosts } from "@/lib/blog";
 import { business } from "@/lib/business";
 import { illustration } from "@/lib/illustrations";
+import { crownFromFee, formatRupees } from "@/lib/pricing";
 import { buildFaqSchema } from "@/lib/schema";
 import { btn, container, eyebrow, h2 } from "@/lib/styles";
 
@@ -44,7 +45,7 @@ const FAQ_GROUPS = [
       {
         question: "Can you tell me the price over the phone?",
         answer:
-          "We can share starting prices, for example crowns from ₹2,000 per tooth. An exact figure needs an examination, because it depends on your teeth, gums and bone.",
+          `We can share starting prices, for example crowns from ${formatRupees(crownFromFee.pfm)} per tooth. An exact figure needs an examination, because it depends on your teeth, gums and bone.`,
       },
       {
         question: "Is there a warranty on dental implants?",

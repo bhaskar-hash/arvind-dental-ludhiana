@@ -8,6 +8,7 @@ import { Icon } from "@/components/Icon";
 import { AiImage } from "@/components/AiImage";
 import { ImplantIllustration } from "@/components/ImplantIllustration";
 import { JsonLd } from "@/components/JsonLd";
+import { ON_THIS_PAGE_ANCHOR, OnThisPage } from "@/components/OnThisPage";
 import { PlanTable } from "@/components/PlanTable";
 import { Reveal } from "@/components/Reveal";
 import { DigitalWorkflow, PhotoReviewCta } from "@/components/Sections";
@@ -53,9 +54,6 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
 }
 
 const CHECK = <Icon name="check" size={24} strokeWidth={2.4} className="mt-0.5 shrink-0 text-brand-red" />;
-
-/** Jump-link targets clear the sticky header (and, on wide screens, the "On this page" bar). */
-const ANCHOR = "scroll-mt-20 md:scroll-mt-36";
 
 export default function ServicePage({ params }: { params: { slug: string } }) {
   const service = getServiceBySlug(params.slug);
@@ -222,26 +220,11 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
       </section>
 
       {/* On this page: sticky under the header on wide screens */}
-      {toc.length > 2 ? (
-        <nav aria-label="On this page" className="border-b border-brand-line bg-white md:sticky md:top-[72px] md:z-30">
-          <div className={`${container} flex items-center gap-2 overflow-x-auto py-2.5 [scrollbar-width:none] [mask-image:linear-gradient(to_right,#000_85%,transparent)] md:[mask-image:none]`}>
-            <span className="mr-1 shrink-0 font-body text-xs font-bold uppercase tracking-[0.14em] text-brand-muted">On this page</span>
-            {toc.map((t) => (
-              <a
-                key={t.id}
-                href={`#${t.id}`}
-                className="inline-flex min-h-[38px] shrink-0 items-center rounded-full border border-brand-line px-3.5 font-body text-sm font-semibold text-brand-ink hover:border-brand-red hover:text-brand-red"
-              >
-                {t.label}
-              </a>
-            ))}
-          </div>
-        </nav>
-      ) : null}
+      {toc.length > 2 ? <OnThisPage items={toc} /> : null}
 
       {/* Is this for me? */}
       {service.forYou ? (
-        <section id="is-it-for-me" className={`${ANCHOR} py-16 md:py-24 ${nextBg()}`}>
+        <section id="is-it-for-me" className={`${ON_THIS_PAGE_ANCHOR} py-16 md:py-24 ${nextBg()}`}>
           <div className={`${container} flex flex-wrap items-start gap-12`}>
             <Reveal className="min-w-0 flex-[1_1_380px]">
               <p className={eyebrow}>Is this for me?</p>
@@ -262,7 +245,7 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
 
       {/* Causes (root canal) */}
       {service.reasons ? (
-        <section id="causes" className={`${ANCHOR} py-16 md:py-24 ${nextBg()}`}>
+        <section id="causes" className={`${ON_THIS_PAGE_ANCHOR} py-16 md:py-24 ${nextBg()}`}>
           <div className={container}>
             <Reveal className="max-w-[760px]">
               <p className={eyebrow}>The right diagnosis first</p>
@@ -287,7 +270,7 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
 
       {/* How it's built */}
       {service.parts ? (
-        <section id="how-it-works" className={`${ANCHOR} py-16 md:py-24 ${nextBg()}`}>
+        <section id="how-it-works" className={`${ON_THIS_PAGE_ANCHOR} py-16 md:py-24 ${nextBg()}`}>
           <div className={container}>
             <Reveal className="max-w-[720px]">
               <p className={eyebrow}>{isImplant ? "How an implant is built" : "Step by step"}</p>
@@ -321,7 +304,7 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
       {order.map((id) =>
         id === "steps" ? (
           steps.length ? (
-            <section key={id} id="what-to-expect" className={`${ANCHOR} py-16 md:py-24 ${nextBg()}`}>
+            <section key={id} id="what-to-expect" className={`${ON_THIS_PAGE_ANCHOR} py-16 md:py-24 ${nextBg()}`}>
               <div className={container}>
                 <Reveal className="max-w-[720px]">
                   <p className={eyebrow}>What to expect</p>
@@ -343,7 +326,7 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
           ) : null
         ) : id === "options" ? (
           service.options ? (
-            <section key={id} id="options" className={`${ANCHOR} py-16 md:py-24 ${nextBg()}`}>
+            <section key={id} id="options" className={`${ON_THIS_PAGE_ANCHOR} py-16 md:py-24 ${nextBg()}`}>
               <div className={container}>
                 <Reveal className="max-w-[760px]">
                   <p className={eyebrow}>{service.options.eyebrow ?? "Your options"}</p>
@@ -365,7 +348,7 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
             </section>
           ) : null
         ) : service.comparisonTable ? (
-          <section key={id} id="compare" className={`${ANCHOR} py-16 md:py-24 ${nextBg()}`}>
+          <section key={id} id="compare" className={`${ON_THIS_PAGE_ANCHOR} py-16 md:py-24 ${nextBg()}`}>
             <div className={container}>
               <Reveal className="max-w-[760px]">
                 <p className={eyebrow}>{service.comparisonTable.eyebrow ?? "Compare your choices"}</p>
@@ -415,7 +398,7 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
 
       {/* Cost factors */}
       {service.costFactors ? (
-        <section id="cost" className={`${ANCHOR} py-16 md:py-24 ${nextBg()}`}>
+        <section id="cost" className={`${ON_THIS_PAGE_ANCHOR} py-16 md:py-24 ${nextBg()}`}>
           <div className={container}>
             <Reveal className="max-w-[760px]">
               <p className={eyebrow}>Cost</p>
@@ -441,7 +424,7 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
       ) : null}
 
       {/* FAQs */}
-      <section id="questions" className={`${ANCHOR} py-16 md:py-24 ${nextBg()}`}>
+      <section id="questions" className={`${ON_THIS_PAGE_ANCHOR} py-16 md:py-24 ${nextBg()}`}>
         <div className="mx-auto max-w-3xl px-6">
           <p className={eyebrow}>Questions patients ask</p>
           <h2 className={h2}>{service.shortName} questions</h2>

@@ -1,15 +1,14 @@
 import { business } from "./business";
 import { hoursOn } from "./hours";
-import { formatRupees, implantFromFee, priceGuide, routineFees } from "./pricing";
+import { crownFromFee, formatRupees, implantFromFee, routineFees } from "./pricing";
 import type { SourceKey } from "./sources";
 
 /** Prices always come from pricing.ts, so a change there reaches every page. */
 const checkup = formatRupees(routineFees.checkup);
 const cleaning = formatRupees(routineFees.cleaning);
 const implant = formatRupees(implantFromFee);
-const crownFrom = (item: string) => formatRupees(priceGuide.find((p) => p.item === item)?.price ?? 0);
-const pfm = crownFrom("PFM crown");
-const zirconia = crownFrom("Zirconia crown");
+const pfm = formatRupees(crownFromFee.pfm);
+const zirconia = formatRupees(crownFromFee.zirconia);
 
 export interface ServiceFaq {
   question: string;

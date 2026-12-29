@@ -1,4 +1,4 @@
-import { implantFromFee, routineFees } from "./pricing";
+import { crownFromFee, formatRupees, implantFromFee, routineFees } from "./pricing";
 
 /**
  * Landing pages for paid ads (/lp/<slug>), in the card layout Dr. Sahu sent on
@@ -106,7 +106,7 @@ export const landingPages: LandingPage[] = [
         tag: "Crowns & bridges",
         title: "Zirconia & E-max crowns",
         body: "Tooth-coloured crowns and bridges, priced per tooth.",
-        points: ["Zirconia from ₹4,000", "PFM from ₹2,000"],
+        points: [`Zirconia from ${formatRupees(crownFromFee.zirconia)}`, `PFM from ${formatRupees(crownFromFee.pfm)}`],
         image: "crowns",
       },
       {
