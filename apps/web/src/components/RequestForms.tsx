@@ -340,10 +340,10 @@ export function QuickBookForm({
   );
 }
 
-const ORG_TYPES = ["Company or office", "School", "College or university", "Housing society or other group"];
+const ORG_TYPES = ["Office", "Factory or workshop", "Housing society or other group"];
 
-/** Enquiry for a dental check-up camp at a workplace, school or college. */
-export function CampForm() {
+/** Enquiry for dental check-ups at a workplace (not schools or colleges: see /dental-camps). */
+export function WorkplaceForm() {
   const id = useId();
   const { errors, submit } = useRequest("camp");
 
@@ -357,7 +357,7 @@ export function CampForm() {
             return v ? [`${label}: ${v}`] : [];
           };
           return [
-            "Hi, I'd like to plan a dental camp with RedCity Dental Care.",
+            "Hi, I'd like to plan dental check-ups at our workplace with RedCity Dental Care.",
             `Name: ${d.get("name")}`,
             `Mobile: ${d.get("phone")}`,
             `Organisation: ${String(d.get("org") ?? "").trim() || "not given"} (${d.get("type")})`,
@@ -370,7 +370,7 @@ export function CampForm() {
       }
       className={formShell}
     >
-      <h3 className="font-headline text-[22px] font-bold sm:col-span-2">Plan a dental camp</h3>
+      <h3 className="font-headline text-[22px] font-bold sm:col-span-2">Plan a workplace visit</h3>
       <Field label="Your name" id={`${id}-name`} error={errors.name}>
         <input id={`${id}-name`} name="name" type="text" autoComplete="name" required maxLength={80} aria-invalid={!!errors.name} aria-describedby={errors.name ? `${id}-name-error` : undefined} className={field} />
       </Field>
@@ -401,7 +401,7 @@ export function CampForm() {
       </Field>
       <Consent id={`${id}-consent`} error={errors.consent} />
       <button type="submit" className={submitBtn}>
-        Send camp request
+        Send request
       </button>
       <p className="font-body text-xs text-brand-muted sm:col-span-2">
         This opens WhatsApp with your request ready to send, and we reply with a plan and a

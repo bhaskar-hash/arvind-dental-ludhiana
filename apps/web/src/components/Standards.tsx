@@ -9,8 +9,8 @@ import { container, eyebrow, h2 } from "@/lib/styles";
  * The clinic's published prices as compact rows, read from pricing.ts.
  * X-ray charges are never listed (Dr. Sahu, 14 Nov 2026).
  */
-export function PriceList({ limit }: { limit?: number }) {
-  const rows = limit ? priceGuide.slice(0, limit) : priceGuide;
+export function PriceList({ priced = false }: { /** Only the treatments with a published price. */ priced?: boolean }) {
+  const rows = priced ? priceGuide.filter((r) => r.price !== null) : priceGuide;
   return (
     <ul className="divide-y divide-brand-line overflow-hidden rounded-[20px] border border-brand-line bg-white">
       {rows.map((row) => (

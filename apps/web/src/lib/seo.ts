@@ -52,7 +52,6 @@ export const PAGES_UPDATED = "2026-12-30";
 const PAGE_DATES: Record<string, string> = {
   "/privacy": "2026-10-31",
   "/policies": "2026-11-14",
-  "/dental-camps": "2026-12-21",
 };
 
 export function pageUpdated(path: string) {

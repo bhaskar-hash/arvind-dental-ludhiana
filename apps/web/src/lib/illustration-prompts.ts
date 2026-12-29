@@ -4,7 +4,8 @@
  * source of truth for the website (lib/illustrations.ts), the Antigravity
  * task file (AI_IMAGE_PROMPTS.md, via `node scripts/ai-images.mjs`) and the
  * prompt guide page. The "catalogue" group is artwork for the service
- * catalogue cards and PDF (see CATALOGUE_BRIEF.md); it isn't shown on the site.
+ * catalogue cards and PDF (see CATALOGUE_BRIEF.md); its full-mouth picture is
+ * also on the home page.
  *
  * AI images are ONLY for illustrations and explainers. Never for patients,
  * treatment results, before/afters, Dr. Sahu, the team or the clinic itself
@@ -583,8 +584,21 @@ export const slots: ImageSlot[] = [
       "A calm, honest conversation in a dental surgery: an Indian patient sits upright in the chair, listening, while a dentist shown only from behind points to a dental X-ray on a monitor. The dentist's face is not visible.",
     alt: "Illustration of a dentist explaining an X-ray to a patient",
   },
+  {
+    id: "home-implant",
+    group: "home",
+    title: "The parts of an implant",
+    where: "Home page, Dental implants card",
+    file: "ai/home/implant-parts",
+    // The catalogue picture (cat-implants) with more background at the sides,
+    // so that a wide card shows the whole implant.
+    width: 1600, height: 1200, aspect: "4:3", style: "render",
+    scene:
+      "The three parts of a dental implant floating one above the other: a natural ivory crown, a short connector and a threaded post, on a plain warm cream background.",
+    alt: "The three parts of a dental implant: the crown, the connector and the threaded post",
+  },
 
-  // ── Service catalogue artwork (catalogue cards and PDF, not the website) ──
+  // ── Service catalogue artwork (catalogue cards and PDF; full mouth also on the home page) ──
   // The 8 treatment heroes above are reused for their own catalogue cards.
   {
     id: "cat-implants",
@@ -595,13 +609,13 @@ export const slots: ImageSlot[] = [
     width: 1200, height: 1200, aspect: "1:1", style: "render",
     scene:
       "A single dental implant shown in a clean cross-section of soft pink gum and pale jawbone, standing between two natural teeth: a titanium screw post in the bone, a short abutment, and a natural ivory crown on top. A thin gold ring marks where the crown meets the abutment.",
-    alt: "Illustration of a dental implant with its crown, set in the jawbone between two natural teeth",
+    alt: "The three parts of a dental implant: the crown, the connector and the threaded post",
   },
   {
     id: "cat-full-mouth",
     group: "catalogue",
     title: "Full mouth rehabilitation",
-    where: "Catalogue card and PDF page: Full Mouth Rehabilitation",
+    where: "Home page treatment card; catalogue card and PDF page: Full Mouth Rehabilitation",
     file: "ai/catalogue/full-mouth-rehabilitation",
     width: 1200, height: 1200, aspect: "1:1", style: "render",
     scene:

@@ -246,6 +246,12 @@ export const payment = {
   emi: null as null | { partner: string; minimum: number },
 };
 
+/** The payment methods inside a sentence: "UPI (Google Pay, PhonePe, Paytm), debit and credit cards, or cash". */
+export const payByText = payment.methods
+  .map((m) => (m.startsWith("UPI") ? m : m.charAt(0).toLowerCase() + m.slice(1)))
+  .join(", ")
+  .replace(/, ([^,]*)$/, ", or $1");
+
 export interface CalcInput {
   adults: number;
   children: number;

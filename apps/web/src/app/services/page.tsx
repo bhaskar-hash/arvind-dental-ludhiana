@@ -74,8 +74,8 @@ export default function ServicesIndexPage() {
             </span>
           </h1>
           <p className="hero-in hero-in-3 mt-5 max-w-2xl font-body text-lg text-brand-muted">
-            20+ treatments under one roof, each planned by {business.doctorName}, {business.doctorCredentials}. Start with what&apos;s bothering you, or browse
-            by treatment.
+            Each one is planned by {business.doctorName}, {business.doctorCredentials}. Start with what&apos;s bothering
+            you, or browse by treatment.
           </p>
           <div className="mt-12">
             <ConcernGrid />

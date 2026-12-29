@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon } from "@/components/Icon";
@@ -26,6 +27,14 @@ export function StickyActions() {
   const waUrl = lang ? whatsappLink(WA_MESSAGE[lang]) : business.whatsappUrl;
   const t = LABELS[lang ?? "en"];
   const font = lang === "pa" ? "font-gurmukhi" : "font-body";
+  // The first screen has its own buttons, and the floating one would cover part of it.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 480);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   return (
     <>
       {/* Mobile: full-width bottom action bar */}
@@ -66,7 +75,9 @@ export function StickyActions() {
         target="_blank"
         rel="noopener noreferrer"
         data-placement="floating"
-        className={`fixed bottom-6 right-6 z-50 hidden items-center gap-2 rounded-full bg-brand-wa px-5 py-3 ${font} text-sm font-semibold text-white shadow-lg hover:brightness-110 md:flex`}
+        className={`fixed bottom-6 right-6 z-50 hidden items-center gap-2 rounded-full bg-brand-wa px-5 py-3 ${font} text-sm font-semibold text-white shadow-lg transition-[opacity,visibility] duration-200 hover:brightness-110 md:flex ${
+          scrolled ? "visible opacity-100" : "invisible opacity-0"
+        }`}
       >
         <Icon name="chat" size={18} />
         {t.chat}

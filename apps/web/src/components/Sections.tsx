@@ -6,7 +6,7 @@ import { AiImage } from "@/components/AiImage";
 import { illustration } from "@/lib/illustrations";
 import { digitalWorkflow } from "@/lib/site";
 import { concerns } from "@/lib/treatment-menu";
-import { btn } from "@/lib/styles";
+import { btn, container } from "@/lib/styles";
 
 /**
  * "What brings you in today?" — treatments reached by the patient's concern.
@@ -137,8 +137,8 @@ export function PhotoReviewCta({
   heading?: string;
 }) {
   return (
-    <section id="photo-review" className="scroll-mt-20 bg-brand-red px-6 py-14 md:py-20 text-white sm:py-24">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-12">
+    <section id="photo-review" className="scroll-mt-20 bg-brand-red py-14 text-white md:py-20">
+      <div className={`${container} flex flex-wrap items-center gap-12`}>
         <div className="min-w-0 flex-[1_1_480px]">
           <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 font-body text-xs font-bold uppercase tracking-wider text-white">
             <Icon name="mic" size={14} />

@@ -14,19 +14,20 @@ import {
   rescheduleNoticeHours,
   warrantyCheckupMonths,
 } from "@/lib/policies";
-import { formatRupees, implantFromFee, payment, routineFees } from "@/lib/pricing";
+import { formatRupees, implantFromFee, payByText, payment, routineFees } from "@/lib/pricing";
 import { clinicSafetySteps, generalChecklist, safetyConfirmedOn } from "@/lib/safety";
 import { buildFaqSchema } from "@/lib/schema";
 import { ogCard, pageTitle, pageUpdated } from "@/lib/seo";
 import { btn, container, eyebrow, h1, h2, lead, narrow } from "@/lib/styles";
 
-const TITLE = "Transparent Dental Prices & Safety Checks, Ludhiana";
-const DESCRIPTION = `How RedCity Dental Care works: published fees (check-up ${formatRupees(routineFees.checkup)}, implants from ${formatRupees(implantFromFee)}), a written estimate before treatment, a registered prosthodontist, and the infection-control checks to expect.`;
+const TITLE = "Dental Prices and Safety Checks in Ludhiana";
+const DESCRIPTION = `Published fees (check-up ${formatRupees(routineFees.checkup)}, implants from ${formatRupees(implantFromFee)}), a written estimate first, a registered prosthodontist, and the safety checks to ask about.`;
 
 export const metadata: Metadata = {
   title: pageTitle(TITLE),
   description: DESCRIPTION,
   alternates: { canonical: `${business.siteUrl}/quality-and-safety` },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: `${business.siteUrl}/quality-and-safety`, type: "website", images: ogCard("quality") },
 };
 
 const confirmedSteps = clinicSafetySteps.filter((s) => s.confirmed);
@@ -34,7 +35,7 @@ const confirmedSteps = clinicSafetySteps.filter((s) => s.confirmed);
 const faqs = [
   {
     question: "Will I know the cost before treatment starts?",
-    answer: `Yes. The clinic's fees are published on this website, and after your examination you get a written estimate. Treatment starts only when you agree to it. Payment is by ${payment.methods.join(", ").replace(/, ([^,]*)$/, " or $1")}${payment.stagedPayments ? ", and larger treatment can be paid in stages" : ""}.`,
+    answer: `Yes. The clinic's fees are published on this website, and after your examination you get a written estimate. Treatment starts only when you agree to it. You can pay by ${payByText}${payment.stagedPayments ? ", and longer treatment can be paid in stages" : ""}.`,
   },
   {
     question: "Who will treat me?",
@@ -65,7 +66,7 @@ export default function QualityAndSafetyPage() {
   const checks = [
     { title: "Examination before advice", body: `Treatment is advised only after Dr. Sahu has examined you. A check-up is ${formatRupees(routineFees.checkup)}.` },
     { title: "X-rays only when needed", body: "An X-ray is taken only when it is needed to diagnose." },
-    { title: "Photos reviewed by Dr. Sahu himself", body: "Dr. Sahu will personally review your photos and send you a voice message — this is not an automated diagnosis." },
+    { title: "Photos reviewed by Dr. Sahu", body: "Dr. Sahu will personally review your photos and send you a voice message — this is not an automated diagnosis." },
     { title: "Implant check-ups", body: `An implant needs a check-up every ${warrantyCheckupMonths} months, which also keeps its warranty valid.` },
   ];
 
@@ -100,8 +101,11 @@ export default function QualityAndSafetyPage() {
           ]}
         />
         <div className={`${container} mt-6 md:mt-10`}>
-          <p className={`hero-in hero-in-1 ${eyebrow}`}>Quality & safety</p>
-          <h1 className={`hero-in hero-in-2 ${h1} max-w-4xl`}>The price before the treatment, and checks you can ask about</h1>
+          <h1>
+            <span className={`hero-in hero-in-1 block ${eyebrow}`}>Dental prices and safety checks in {business.addressLocality}</span>
+            <span className="sr-only">: </span>
+            <span className={`hero-in hero-in-2 block ${h1} max-w-3xl`}>Know the price first, and ask about safety</span>
+          </h1>
           <p className={`hero-in hero-in-3 ${lead}`}>
             This page sets out how RedCity works: what you pay, who treats you, what happens before any treatment, and
             what every dental clinic should do to keep you safe.
@@ -217,6 +221,9 @@ export default function QualityAndSafetyPage() {
                 This checklist is from the American Dental Association&apos;s guidance for patients. It applies to any
                 dental clinic, so it is worth knowing wherever you are treated.
               </p>
+              <Link href="/blog/how-to-choose-a-dentist-in-ludhiana" className="mt-5 inline-flex items-center gap-2 font-semibold text-brand-red">
+                What to ask before you choose a dentist <Icon name="arrow" size={16} strokeWidth={2.2} />
+              </Link>
             </div>
           )}
           <div className="rounded-[24px] border border-brand-line bg-white p-6 sm:p-8">

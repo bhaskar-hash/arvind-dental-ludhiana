@@ -34,7 +34,7 @@ const gurmukhiFont = Noto_Sans_Gurmukhi({
 export const metadata: Metadata = {
   metadataBase: new URL(business.siteUrl),
   title: {
-    default: "Dental Implants & Prosthodontics, Ludhiana | RedCity Dental",
+    default: "Dentist in Ludhiana | RedCity Dental Care & Implant Centre",
     template: "%s | RedCity Dental Care",
   },
   description:
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "RedCity Dental Care & Implant Centre",
-    title: "Dental Implants & Prosthodontics, Ludhiana | RedCity Dental",
+    title: "Dentist in Ludhiana | RedCity Dental Care & Implant Centre",
     description:
       "Implants, crowns, dentures, root canals and family dental care with Dr. Arvind Sahu, MDS (Prosthodontics), South Model Gram, Ludhiana.",
     locale: "en_IN",

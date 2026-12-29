@@ -1,17 +1,23 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Reveal } from "@/components/Reveal";
 import { ArticleCover } from "@/components/AiImage";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { JsonLd } from "@/components/JsonLd";
+import { Reveal } from "@/components/Reveal";
 import { ServiceIcon } from "@/components/ServiceIcon";
 import { blogPosts } from "@/lib/blog";
 import { articleTopics, readingMinutes, topicOf } from "@/lib/article-meta";
 import { business } from "@/lib/business";
-import { container, eyebrow } from "@/lib/styles";
+import { pageTitle } from "@/lib/seo";
+import { container } from "@/lib/styles";
+
+const url = `${business.siteUrl}/blog`;
+const DESCRIPTION = `${blogPosts.length} short guides to implants, root canals, dentures, crowns, gum problems, costs and children's teeth, written in plain English with sources.`;
 
 export const metadata: Metadata = {
-  title: "Dental Health Articles",
-  description: `Dental health articles from ${business.name}, ${business.addressLocality}: implants, root canals, dentures, crowns, veneers and children's teeth, explained plainly.`,
-  alternates: { canonical: `${business.siteUrl}/blog` },
+  title: pageTitle("Dental Guides: Treatments, Costs and Care"),
+  description: DESCRIPTION,
+  alternates: { canonical: url },
 };
 
 export default function BlogIndexPage() {
@@ -21,15 +27,40 @@ export default function BlogIndexPage() {
 
   return (
     <main>
-      <section className="bg-brand-warm pb-16 pt-20">
-        <div className={container}>
-          <p className={`hero-in hero-in-1 ${eyebrow}`}>Articles</p>
-          <h1 className="hero-in hero-in-2 max-w-3xl font-headline text-[clamp(2.3rem,4.6vw,3.5rem)] font-extrabold leading-[1.06] tracking-[-0.02em]">
-            Plain-English guides from Dr. Sahu
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          "@id": `${url}#page`,
+          url,
+          name: "Dental guides",
+          description: DESCRIPTION,
+          isPartOf: { "@id": `${business.siteUrl}/#website` },
+          publisher: { "@id": `${business.siteUrl}/#dentist` },
+          mainEntity: {
+            "@type": "ItemList",
+            numberOfItems: blogPosts.length,
+            itemListElement: groups
+              .flatMap((g) => g.posts)
+              .map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.title, url: `${url}/${p.slug}` })),
+          },
+        }}
+      />
+      <section className="bg-brand-warm pb-12 md:pb-16">
+        <Breadcrumbs
+          width="max-w-6xl"
+          items={[
+            { name: "Home", path: "/" },
+            { name: "Articles", path: "/blog" },
+          ]}
+        />
+        <div className={`${container} mt-6 md:mt-10`}>
+          <h1 className="hero-in hero-in-1 max-w-3xl font-headline text-[clamp(2.3rem,4.8vw,3.5rem)] font-extrabold leading-[1.06] tracking-[-0.02em]">
+            Dental guides in plain English
           </h1>
-          <p className="hero-in hero-in-3 mt-5 max-w-2xl font-body text-lg text-brand-muted">
-            Straight answers about treatments, costs and caring for your teeth, from{" "}
-            {business.name} in {business.addressLocality}.
+          <p className="hero-in hero-in-2 mt-5 max-w-2xl text-lg leading-relaxed text-brand-muted">
+            Each one starts with a short answer, then explains the choices, the costs and what to ask. The sources are
+            listed at the end.
           </p>
         </div>
       </section>
