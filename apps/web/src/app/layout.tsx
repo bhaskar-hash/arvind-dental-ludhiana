@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Roboto_Slab, Inter, Noto_Sans_Gurmukhi } from "next/font/google";
 import Script from "next/script";
 import { GA_MEASUREMENT_ID } from "@/lib/gtag";
 import { GOOGLE_ADS_ID, META_PIXEL_ID } from "@/lib/ads";
@@ -9,27 +8,8 @@ import { AnalyticsEvents } from "@/components/AnalyticsEvents";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { StickyActions } from "@/components/StickyActions";
+import { bodyFont, gurmukhiFont, headlineFont, rupeeFont } from "./fonts";
 import "./globals.css";
-
-const headlineFont = Roboto_Slab({
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
-  variable: "--font-headline",
-});
-const bodyFont = Inter({
-  subsets: ["latin"],
-  variable: "--font-body",
-});
-// Neither Inter nor Roboto Slab ship Gurmukhi glyphs, so Dr. Sahu's Punjabi
-// message would otherwise fall back to whatever the OS happens to have.
-const gurmukhiFont = Noto_Sans_Gurmukhi({
-  subsets: ["gurmukhi", "latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-gurmukhi",
-  // Used in a few places only, so it isn't preloaded on every page (it was the
-  // largest font file and competed with the first paint on mobile).
-  preload: false,
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(business.siteUrl),
@@ -69,7 +49,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${headlineFont.variable} ${bodyFont.variable} ${gurmukhiFont.variable} font-body antialiased bg-white text-brand-ink`}
+        className={`${headlineFont.variable} ${rupeeFont.variable} ${bodyFont.variable} ${gurmukhiFont.variable} font-body antialiased bg-white text-brand-ink`}
       >
         <SiteHeader />
         <div id="main-content" tabIndex={-1} className="outline-none">

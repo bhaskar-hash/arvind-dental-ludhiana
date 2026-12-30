@@ -406,7 +406,7 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
       <section id="questions" className={`${ON_THIS_PAGE_ANCHOR} py-16 md:py-24 ${nextBg()}`}>
         <div className="mx-auto max-w-3xl px-6">
           <p className={eyebrow}>Questions patients ask</p>
-          <h2 className={h2}>{service.shortName} questions</h2>
+          <h2 className={h2}>Questions about {service.shortName.toLowerCase().replace("&", "and")}</h2>
           <div className="mt-8">
             <FaqAccordion faqs={service.faqs} />
           </div>

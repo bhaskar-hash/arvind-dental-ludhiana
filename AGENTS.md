@@ -38,6 +38,7 @@ Dr. Arvind Sahu's dental registration depends on these rules. Breaking them can 
 - Treatments (`services.ts`) can have a `timeline`: each visit and the waiting time between visits. Keep its times the same as the rest of the page, the articles and the Punjabi and Hindi pages.
 - `/llms.txt` and `/llms-full.txt` are made from the site's data by `apps/web/src/lib/llms.ts`. Never write them by hand.
 - Share images (`apps/web/public/og/`) are made by `scripts/og-cards.mjs` from each page's own heading and prices.
+- Fonts are the site's own trimmed copies in `apps/web/src/fonts` (see the README there). Don't switch back to `next/font/google`: it broke builds at random and made every page load about 100 KB more.
 
 ## SEO data that lives outside blog.ts
 

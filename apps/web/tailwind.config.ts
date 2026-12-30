@@ -17,7 +17,9 @@ const config: Config = {
         foreground: "var(--foreground)",
       },
       fontFamily: {
-        gurmukhi: ["var(--font-gurmukhi)", "sans-serif"],
+        // The first font that has a letter draws it (see src/app/fonts.ts).
+        gurmukhi: ["var(--font-gurmukhi)", "var(--font-body)", "sans-serif"],
+        headline: ["var(--font-rupee)", "var(--font-headline)", "serif"],
       },
     },
   },

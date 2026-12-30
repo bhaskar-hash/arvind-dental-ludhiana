@@ -71,7 +71,7 @@ export function LocalizedPage({ lang, path }: { lang: Lang; path: LocalizedPath 
   const page = PAGES[lang][path];
   const ui = UI[lang];
   const url = localizedUrl(lang, path);
-  const head = lang === "pa" ? "font-gurmukhi" : "font-headline";
+  const head = lang === "pa" ? "font-gurmukhi" : "font-body";
   const regNo = doctor.registration?.match(/([0-9A-Z]+)$/)?.[1];
 
   const facts = [

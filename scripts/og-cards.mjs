@@ -188,7 +188,7 @@ const mark = readFileSync(join(PUBLIC, "redcity-logo-mark.svg"), "utf8").replace
 
 const page = (card) => `<!doctype html><html lang="${card.lang}"><meta charset="utf-8"><style>
 ${fontFaces}
-:root{--head:${family("headline")};--body:${family("body")};--gur:${family("gurmukhi")}}
+:root{--head:${family("rupee")},${family("headline")};--body:${family("body")};--gur:${family("gurmukhi")}}
 *{box-sizing:border-box;margin:0}
 body{width:1200px;height:630px;overflow:hidden;display:flex;background:#2B0A0F;color:#fff;font-family:var(--body),var(--gur),"Kohinoor Devanagari","Noto Sans Devanagari",sans-serif}
 .text{width:716px;padding:52px 52px 46px 60px;display:flex;flex-direction:column}
