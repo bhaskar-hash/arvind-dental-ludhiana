@@ -29,7 +29,7 @@ Dr. Arvind Sahu's dental registration depends on these rules. Breaking them can 
 - Clinic facts live in `apps/web/src/lib/` (`business.ts`, `doctor.ts`, `hours.ts`, `policies.ts`, `pricing.ts`, `services.ts`). Use them; don't retype them.
 - Quote prices only from `pricing.ts` (`routineFees`, `crownFromFee`, `implantFromFee`, `plans`), through its constants, never as typed numbers. Dental implants: show only "from ₹18,000 per implant" (`implantFromFee`), always as "from". Never add other implant prices, ranges or packages (an earlier agent invented ₹25,000–45,000).
 - Show the doctor's name, qualifications and "Registration No. 20407A" together.
-- Keep the four menu items: Treatments, Prices & plans, About, Visit us.
+- Keep the four menu items: Treatments, Prices & plans, About, Visit us. Their Punjabi and Hindi names are in `apps/web/src/lib/i18n-nav.ts`.
 
 ## Articles and treatment pages
 
@@ -48,7 +48,9 @@ Dr. Arvind Sahu's dental registration depends on these rules. Breaking them can 
 - Safety claims: clinic-specific infection-control steps live in `apps/web/src/lib/safety.ts` and show only when `confirmed: true`, set after Dr. Sahu confirms them. Don't write sterilisation or equipment claims anywhere else.
 - Logo: use the `Logo` / `LogoMark` component (vector). The old PNG with the skyline photo is not used on the site.
 - Visit plans on the town pages, in all three languages: `apps/web/src/lib/area-plans.ts`.
-- Punjabi and Hindi pages: `apps/web/src/lib/i18n.ts` (which pages) and `lib/i18n-content.ts` (text). When an English page's facts change, change its translations too. Same rules apply in every language: no praise words, offers or X-ray charges.
+- Punjabi and Hindi pages, all in `apps/web/src/lib/`: `i18n.ts` (which pages), `i18n-content.ts` (their text), `i18n-treatments.ts` (the list of every treatment), `i18n-nav.ts` (menu and language switch), `i18n-footer.ts`, `i18n-forms.ts` (booking form). When an English page's facts change, change its translations too. Same rules apply in every language: no praise words, offers or X-ray charges.
+- To add a page in Punjabi and Hindi: add its path to `LOCALIZED_PATHS`, its text in both languages, and a route under `app/[lang]`. The sitemap, hreflang links and language switch pick it up by themselves.
+- On English pages, write "ਪੰਜਾਬੀ" in `font-body`. `font-gurmukhi` there makes every visitor download the Punjabi font for one word.
 
 ## Before you push or deploy
 

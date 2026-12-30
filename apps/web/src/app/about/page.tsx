@@ -4,9 +4,11 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { Icon } from "@/components/Icon";
 import { JsonLd } from "@/components/JsonLd";
+import { LanguageLinks } from "@/components/LanguageLinks";
 import { DigitalWorkflow } from "@/components/Sections";
 import { business, photoReviewUrl } from "@/lib/business";
 import { doctor } from "@/lib/doctor";
+import { languageAlternates } from "@/lib/i18n";
 import { formatRupees, routineFees } from "@/lib/pricing";
 import { buildDentistSchema, buildFaqSchema } from "@/lib/schema";
 import { ogCard, pageTitle, pageUpdated } from "@/lib/seo";
@@ -21,7 +23,7 @@ const DESCRIPTION = `Meet ${doctor.name}, ${doctor.credentials}, ${doctor.regist
 export const metadata: Metadata = {
   title: pageTitle(TITLE),
   description: DESCRIPTION,
-  alternates: { canonical: url },
+  alternates: { canonical: url, languages: languageAlternates("/about") },
   openGraph: { title: TITLE, description: DESCRIPTION, url, type: "profile", images: ogCard("about", `${doctor.name}, prosthodontist at ${business.name}`) },
 };
 
@@ -123,6 +125,7 @@ export default function AboutPage() {
             <p className="mt-3.5 text-[17px] font-semibold text-brand-red">{doctor.credentials}</p>
             {doctor.registration ? <p className="mt-1 text-[15px] text-brand-muted">{doctor.registration}</p> : null}
             <p className="hero-in hero-in-3 mt-6 max-w-[36rem] text-lg leading-relaxed text-[#3E3536]">{doctor.intro}</p>
+            <LanguageLinks path="/about" className="mt-4" />
             <div className="hero-in hero-in-4 mt-8 flex flex-wrap gap-3">
               <Link href={business.bookHref} className={btn.primary}>
                 Book a consultation

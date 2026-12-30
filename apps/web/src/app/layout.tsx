@@ -5,6 +5,7 @@ import { GOOGLE_ADS_ID, META_PIXEL_ID } from "@/lib/ads";
 import { business } from "@/lib/business";
 import { defaultOgImage } from "@/lib/seo";
 import { AnalyticsEvents } from "@/components/AnalyticsEvents";
+import { EnglishOnly } from "@/components/EnglishOnly";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { StickyActions } from "@/components/StickyActions";
@@ -55,7 +56,9 @@ export default function RootLayout({
         <div id="main-content" tabIndex={-1} className="outline-none">
           {children}
         </div>
-        <SiteFooter />
+        <EnglishOnly>
+          <SiteFooter />
+        </EnglishOnly>
         <StickyActions />
         <AnalyticsEvents />
         {GA_MEASUREMENT_ID ? (

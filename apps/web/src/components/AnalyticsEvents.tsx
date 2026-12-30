@@ -25,7 +25,7 @@ export function AnalyticsEvents() {
     const bookPath = business.bookHref.split("#")[0];
     const placementOf = (a: HTMLAnchorElement) =>
       a.dataset.placement ??
-      (a.closest('nav[aria-label="Quick actions"]')
+      (a.closest('[data-bar="sticky"]')
         ? "sticky_bar"
         : a.closest("header")
           ? "header"
@@ -59,7 +59,7 @@ export function AnalyticsEvents() {
         }
         gtagEvent({ action: "whatsapp_click", params });
         trackLead("whatsapp");
-      } else if (href === business.bookHref || href.startsWith(`${bookPath}#book`)) gtagEvent({ action: "book_click", params });
+      } else if (href === business.bookHref || href.startsWith(`${bookPath}#book`) || /^\/(pa|hi)\/location#book/.test(href)) gtagEvent({ action: "book_click", params });
     };
 
     document.addEventListener("click", onClick);

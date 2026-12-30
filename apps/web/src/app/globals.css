@@ -170,7 +170,8 @@ html {
 .mnav {
   position: fixed; inset: 0; z-index: 39; display: flex; flex-direction: column; overflow-y: auto;
   height: 100vh; height: 100dvh; background: #2B0A0F; color: #FBF6F4;
-  padding: calc(96px + env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom));
+  /* The bottom leaves room for the phone bar (68px), which stays on top of the menu. */
+  padding: calc(96px + env(safe-area-inset-top)) 24px calc(92px + env(safe-area-inset-bottom));
   animation: mnav-fade 160ms ease both;
 }
 .mnav ol { list-style: none; margin: 0; padding: 0; }
@@ -196,4 +197,21 @@ html {
 }
 .site-header.is-scrolled {
   box-shadow: 0 6px 24px -14px rgba(26, 26, 26, 0.4);
+}
+
+/* Punjabi and Hindi pages: shared parts (header, footer, form, phone bar) ask
+   for the English fonts, so point them at the page's own script here. Outside
+   @layer so these win over the Tailwind font classes. */
+:is(main, header, footer, nav):lang(pa) :is(.font-body, .font-headline) {
+  font-family: var(--font-gurmukhi), var(--font-body), sans-serif;
+}
+:is(main, header, footer, nav):lang(hi) .font-headline {
+  font-family: var(--font-body), sans-serif;
+}
+.mnav:lang(pa) ol li a,
+.pill-btn:lang(pa) {
+  font-family: var(--font-gurmukhi), var(--font-body), sans-serif;
+}
+.mnav:lang(hi) ol li a {
+  font-family: var(--font-body), sans-serif;
 }

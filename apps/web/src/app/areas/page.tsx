@@ -67,8 +67,8 @@ export default function AreasPage() {
             RedCity has a single clinic, at {business.streetAddress}, {business.addressLocality}. Choose your town: each page
             has the published prices, the route, and a visit plan for the treatment patients often travel for.
           </p>
-          <p className="mt-3">
-            <Link href="/pa/areas" hrefLang="pa-IN" lang="pa-IN" className="font-gurmukhi text-sm font-semibold text-brand-red underline underline-offset-2">
+          <p className="mt-3 md:hidden">
+            <Link href="/pa/areas" hrefLang="pa-IN" lang="pa-IN" className="font-body text-sm font-semibold text-brand-red underline underline-offset-2">
               ਪੰਜਾਬੀ ਵਿੱਚ ਪੜ੍ਹੋ
             </Link>
             <span className="mx-2 text-brand-line">|</span>
@@ -86,7 +86,7 @@ export default function AreasPage() {
                   <span>
                     <span className="block font-headline text-xl font-bold text-brand-ink">{a.name}</span>
                     <span className="mt-0.5 block font-body text-sm text-brand-muted">
-                      <span className="font-gurmukhi">{a.punjabi}</span> · {a.hindi} · {a.district}
+                      <span lang="pa">{a.punjabi}</span> · {a.hindi} · {a.district}
                     </span>
                     <span className="mt-2.5 block font-body text-[15px] leading-relaxed text-brand-ink">
                       {areaPlan("en", a.slug).summary}

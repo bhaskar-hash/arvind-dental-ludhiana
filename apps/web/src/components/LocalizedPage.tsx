@@ -1,19 +1,24 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { AiImage } from "@/components/AiImage";
+import { PriceTiles } from "@/components/AreaSections";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ClinicPhoto } from "@/components/ClinicPhoto";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { HoursTable } from "@/components/HoursTable";
-import { Icon } from "@/components/Icon";
+import { Icon, type IconName } from "@/components/Icon";
 import { PlanTable } from "@/components/PlanTable";
 import { JsonLd } from "@/components/JsonLd";
+import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { OpenStatus } from "@/components/OpenStatus";
+import { BookingForm } from "@/components/RequestForms";
+import { ServiceIcon } from "@/components/ServiceIcon";
 import { business, whatsappLink } from "@/lib/business";
 import { HOURS_TEXT } from "@/lib/hours";
 import { doctor } from "@/lib/doctor";
 import { areas } from "@/lib/areas";
 import {
+  isLocalizedPath,
   LANG_INFO,
   languageAlternates,
   localizedPath,
@@ -21,7 +26,10 @@ import {
   type Lang,
   type LocalizedPath,
 } from "@/lib/i18n";
+import { AREAS_UI } from "@/lib/i18n-areas";
 import { PAGES, UI } from "@/lib/i18n-content";
+import { BOOKING_TEXT } from "@/lib/i18n-forms";
+import { TREATMENT_GROUPS } from "@/lib/i18n-treatments";
 import { illustration, treatmentHero } from "@/lib/illustrations";
 import { crownFromFee, formatRupees, implantFromFee, routineFees } from "@/lib/pricing";
 import { buildDentistSchema, buildFaqSchema, buildWebSiteSchema } from "@/lib/schema";
@@ -61,11 +69,20 @@ export function localizedMetadata(lang: Lang, path: LocalizedPath): Metadata {
   };
 }
 
-const SWITCH: { lang: Lang | "en"; name: string; hreflang: string }[] = [
-  { lang: "en", name: "English", hreflang: "en-IN" },
-  { lang: "pa", name: LANG_INFO.pa.name, hreflang: LANG_INFO.pa.hreflang },
-  { lang: "hi", name: LANG_INFO.hi.name, hreflang: LANG_INFO.hi.hreflang },
-];
+/** A treatment's page in this language, or the English one if it isn't translated. */
+function treatmentLink(lang: Lang, path: string) {
+  return isLocalizedPath(path) ? { href: localizedPath(lang, path), english: false } : { href: path, english: true };
+}
+
+/** Icons for the home page's links; treatments use their own (ServiceIcon). */
+const PAGE_ICON: Partial<Record<LocalizedPath, IconName>> = {
+  "/services": "search",
+  "/cost-and-payment": "receipt",
+  "/about": "cap",
+  "/location": "pin",
+};
+
+const IN_ENGLISH: Record<Lang, string> = { pa: "ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ", hi: "अंग्रेज़ी में" };
 
 export function LocalizedPage({ lang, path }: { lang: Lang; path: LocalizedPath }) {
   const page = PAGES[lang][path];
@@ -108,7 +125,7 @@ export function LocalizedPage({ lang, path }: { lang: Lang; path: LocalizedPath 
       buildDentistSchema(),
       buildWebSiteSchema(),
       {
-        "@type": "MedicalWebPage",
+        "@type": path === "/about" ? "ProfilePage" : path === "/services" ? "CollectionPage" : "MedicalWebPage",
         "@id": url,
         url,
         name: page.title,
@@ -120,21 +137,16 @@ export function LocalizedPage({ lang, path }: { lang: Lang; path: LocalizedPath 
         ...reviewSchema(localizedPath(lang, path)),
         translationOfWork: { "@id": localizedUrl("en", path) },
         ...(page.procedure ? { about: { "@type": "MedicalProcedure", name: page.procedure } } : {}),
+        ...(path === "/about" ? { mainEntity: { "@id": `${business.siteUrl}/about#doctor` } } : {}),
       },
       ...(page.faqs?.length ? [buildFaqSchema(page.faqs)] : []),
     ],
   };
 
-  const crumbs =
-    path === "/"
-      ? [
-          { name: "English", path: "/" },
-          { name: page.crumb, path: localizedPath(lang, "/") },
-        ]
-      : [
-          { name: LANG_INFO[lang].name, path: localizedPath(lang, "/") },
-          { name: page.crumb, path: localizedPath(lang, path) },
-        ];
+  const crumbs = [
+    { name: ui.home, path: localizedPath(lang, "/") },
+    { name: page.crumb, path: localizedPath(lang, path) },
+  ];
 
   return (
     <main lang={LANG_INFO[lang].hreflang} className={lang === "pa" ? "font-gurmukhi" : undefined}>
@@ -142,29 +154,17 @@ export function LocalizedPage({ lang, path }: { lang: Lang; path: LocalizedPath 
 
       {/* Hero */}
       <section className="overflow-hidden bg-brand-warm pb-14 md:pb-20">
-        <Breadcrumbs width="max-w-6xl" items={crumbs} />
-        <div className={`${container} mt-4 flex flex-wrap items-center gap-10 md:mt-8 md:gap-14`}>
+        {path === "/" ? null : <Breadcrumbs width="max-w-6xl" items={crumbs} />}
+        <div className={`${container} ${path === "/" ? "pt-6 md:pt-14" : "mt-4 md:mt-8"} flex flex-wrap items-center gap-10 md:gap-14`}>
           <div className="min-w-0 flex-[1_1_520px]">
-            <nav aria-label="Language" className="flex flex-wrap gap-2 font-body text-sm">
-              {SWITCH.map((s) => (
-                <Link
-                  key={s.lang}
-                  href={localizedPath(s.lang, path)}
-                  hrefLang={s.hreflang}
-                  lang={s.hreflang}
-                  aria-current={s.lang === lang ? "page" : undefined}
-                  className="inline-flex min-h-[36px] items-center rounded-full border border-brand-line bg-white px-3.5 font-semibold text-brand-ink hover:border-brand-red aria-[current=page]:border-brand-red aria-[current=page]:text-brand-red"
-                >
-                  {s.name}
-                </Link>
-              ))}
-            </nav>
-            <p className="mt-6 inline-flex items-center gap-1.5 rounded-full border border-brand-line bg-white px-3.5 py-1.5 text-[13px] font-semibold text-brand-ink">
+            <LanguageSwitch look="page" />
+            <p className="mt-6 inline-flex items-center gap-1.5 rounded-full border border-brand-line bg-white px-3.5 py-1.5 text-[13px] font-semibold text-brand-ink md:mt-0">
               <Icon name="pin" size={15} className="text-brand-red" />
               {ui.locationChip}
             </p>
-            <h1 className={`${head} mt-4 max-w-3xl text-[clamp(2rem,5.5vw,3.2rem)] font-bold leading-[1.2] text-brand-ink`}>{page.h1}</h1>
+            <h1 className={`${head} mt-4 max-w-3xl text-balance text-[clamp(2rem,5.5vw,3.2rem)] font-bold leading-[1.2] text-brand-ink`}>{page.h1}</h1>
             <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-brand-muted sm:text-lg">{page.intro}</p>
+            {path === "/" ? <PriceTiles tiles={AREAS_UI[lang].tiles} className="mt-6 max-w-xl" /> : null}
             {page.priceLine ? (
               <p className="mt-5 inline-block rounded-full border border-brand-line bg-white px-4 py-2 text-sm font-semibold text-brand-ink">{page.priceLine}</p>
             ) : null}
@@ -206,6 +206,34 @@ export function LocalizedPage({ lang, path }: { lang: Lang; path: LocalizedPath 
                   ))}
                 </tbody>
               </table>
+            ) : page.concerns ? (
+              <ul className="overflow-hidden rounded-[24px] border border-brand-line bg-white">
+                {page.concerns.map((c) => {
+                  const row = "group flex items-center justify-between gap-4 px-5 py-3.5 hover:bg-brand-warm";
+                  const text = (
+                    <span>
+                      <span className="block text-[17px] font-bold leading-snug text-brand-ink group-hover:text-brand-red">{c.title}</span>
+                      <span className="mt-0.5 block text-[15px] leading-snug text-brand-muted">{c.body}</span>
+                    </span>
+                  );
+                  const to = c.path ? treatmentLink(lang, c.path) : null;
+                  return (
+                    <li key={c.title} className="border-t border-brand-line first:border-t-0">
+                      {to ? (
+                        <Link href={to.href} {...(to.english ? { hrefLang: "en-IN" } : {})} className={row}>
+                          {text}
+                          <Icon name="chevronRight" size={18} className="shrink-0 text-brand-red" />
+                        </Link>
+                      ) : (
+                        <a href={`tel:${business.telephone}`} className={row}>
+                          {text}
+                          <Icon name="phone" size={18} className="shrink-0 text-brand-red" />
+                        </a>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
             ) : picture ? (
               <AiImage
                 image={{ ...picture, alt: page.crumb }}
@@ -219,6 +247,40 @@ export function LocalizedPage({ lang, path }: { lang: Lang; path: LocalizedPath 
           </div>
         </div>
       </section>
+
+      {/* Every treatment, grouped as on the English page */}
+      {path === "/services"
+        ? TREATMENT_GROUPS.map((g, gi) => (
+            <section key={g.id} id={g.id} className={`scroll-mt-20 py-12 md:py-16 ${gi % 2 ? "bg-brand-warm" : ""}`}>
+              <div className={container}>
+                <h2 className={`${head} text-[clamp(1.6rem,3vw,2.2rem)] font-bold leading-snug text-brand-ink`}>{g.heading[lang]}</h2>
+                <ul className={`mt-6 grid gap-3 sm:grid-cols-2 sm:gap-4 ${g.items.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
+                  {g.items.map((item) => {
+                    const to = treatmentLink(lang, item.path);
+                    return (
+                      <li key={item.path}>
+                        <Link
+                          href={to.href}
+                          {...(to.english ? { hrefLang: "en-IN" } : {})}
+                          className="group flex h-full gap-4 rounded-[18px] border border-brand-line bg-white p-5 hover:border-brand-red/50 sm:flex-col"
+                        >
+                          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-blush text-brand-red">
+                            <ServiceIcon slug={item.icon} className="h-6 w-6" />
+                          </span>
+                          <span className="flex min-w-0 flex-1 flex-col">
+                            <span className={`${head} text-lg font-bold leading-snug text-brand-ink group-hover:text-brand-red`}>{item[lang].title}</span>
+                            <span className="mt-1.5 text-[15px] leading-relaxed text-brand-muted">{item[lang].body}</span>
+                            {to.english ? <span className="mt-auto pt-3 text-[13px] font-semibold text-brand-red">{IN_ENGLISH[lang]} →</span> : null}
+                          </span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </section>
+          ))
+        : null}
 
       {/* At a glance */}
       <section className="py-12">
@@ -246,9 +308,28 @@ export function LocalizedPage({ lang, path }: { lang: Lang; path: LocalizedPath 
         </section>
       ) : null}
 
+      {/* Booking form (location page) */}
+      {path === "/location" ? (
+        <section id="book" className="scroll-mt-20 bg-brand-warm py-14 md:py-20">
+          <div className={`${container} flex flex-wrap items-start gap-10 md:gap-14`}>
+            <div className="min-w-0 flex-[1_1_320px]">
+              <h2 className={`${head} text-[clamp(1.6rem,3vw,2.2rem)] font-bold leading-snug text-brand-ink`}>{BOOKING_TEXT[lang].heading}</h2>
+              <p className="mt-3 text-[17px] leading-relaxed text-brand-muted">{BOOKING_TEXT[lang].lead}</p>
+              <a href={`tel:${business.telephone}`} className={`${btn.outline} mt-6`}>
+                <Icon name="phone" size={18} />
+                {ui.call} {business.telephoneShort}
+              </a>
+            </div>
+            <div className="min-w-0 flex-[1_1_480px]">
+              <BookingForm text={BOOKING_TEXT[lang]} />
+            </div>
+          </div>
+        </section>
+      ) : null}
+
       {/* Sections */}
       {page.sections?.length ? (
-        <div className={`${narrow} flex flex-col gap-12 pb-12`}>
+        <div className={`${narrow} flex flex-col gap-12 pb-12 ${path === "/location" ? "pt-12" : ""}`}>
           {page.sections.map((s) => (
             <section key={s.heading}>
               <h2 className={`${head} text-2xl font-bold leading-snug text-brand-ink`}>{s.heading}</h2>
@@ -278,6 +359,14 @@ export function LocalizedPage({ lang, path }: { lang: Lang; path: LocalizedPath 
               ) : null}
               {s.table ? <PlanTable table={s.table} headingFont={head} className="mt-5" /> : null}
               {s.note ? <p className="mt-4 text-[15px] text-brand-muted">{s.note}</p> : null}
+              {s.source ? (
+                <p className="mt-4 text-sm text-brand-muted">
+                  {lang === "pa" ? "ਸਰੋਤ" : "स्रोत"}:{" "}
+                  <a href={s.source.url} target="_blank" rel="noopener noreferrer" lang="en" className="font-semibold text-brand-red underline underline-offset-4">
+                    {s.source.title}, {s.source.publisher}
+                  </a>
+                </p>
+              ) : null}
             </section>
           ))}
         </div>
@@ -288,15 +377,20 @@ export function LocalizedPage({ lang, path }: { lang: Lang; path: LocalizedPath 
         <section className="pb-12">
           <div className={container}>
             <h2 className={`${head} text-2xl font-bold text-brand-ink`}>{ui.otherPages}</h2>
-            <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {page.cards.map((c) => (
                 <li key={c.path}>
                   <Link
                     href={localizedPath(lang, c.path)}
-                    className="group flex h-full flex-col gap-1.5 rounded-2xl border border-brand-line bg-white p-5 hover:border-brand-red/50"
+                    className="group flex h-full gap-4 rounded-2xl border border-brand-line bg-white p-5 hover:border-brand-red/50 sm:flex-col"
                   >
-                    <span className={`${head} text-lg font-bold text-brand-ink group-hover:text-brand-red`}>{c.title}</span>
-                    <span className="text-[15px] leading-snug text-brand-muted">{c.body}</span>
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-blush text-brand-red">
+                      {PAGE_ICON[c.path] ? <Icon name={PAGE_ICON[c.path]!} size={22} /> : <ServiceIcon slug={c.path.split("/").pop() ?? ""} className="h-6 w-6" />}
+                    </span>
+                    <span className="min-w-0">
+                      <span className={`${head} block text-lg font-bold leading-snug text-brand-ink group-hover:text-brand-red`}>{c.title}</span>
+                      <span className="mt-1.5 block text-[15px] leading-snug text-brand-muted">{c.body}</span>
+                    </span>
                   </Link>
                 </li>
               ))}
@@ -330,15 +424,18 @@ export function LocalizedPage({ lang, path }: { lang: Lang; path: LocalizedPath 
         </nav>
       ) : null}
 
-      {/* Dr. Sahu's message in his own Punjabi words (Punjabi home only) */}
-      {lang === "pa" && path === "/" ? (
+      {/* Dr. Sahu's own message, written in Punjabi: shortened on the home page, in full on About */}
+      {lang === "pa" && (path === "/" || path === "/about") ? (
         <section className="bg-brand-warm py-12">
           <blockquote className={narrow}>
             <p className="text-[clamp(1.3rem,2.4vw,1.6rem)] font-semibold leading-[1.75]">“{doctor.punjabi.quote}”</p>
-            {doctor.punjabi.paragraphs.slice(0, 2).map((para) => (
+            {doctor.punjabi.paragraphs.slice(0, path === "/" ? 2 : undefined).map((para) => (
               <p key={para} className="mt-3 text-[17px] leading-[1.9] text-brand-muted">{para}</p>
             ))}
-            <footer className="mt-4 font-body text-sm font-semibold text-brand-ink">— {doctor.name}</footer>
+            <footer className="mt-4 font-body text-sm font-semibold text-brand-ink">
+              {doctor.name}, {doctor.credentials}
+              {doctor.registration ? `, ${doctor.registration}` : ""}
+            </footer>
           </blockquote>
         </section>
       ) : null}
@@ -366,7 +463,7 @@ export function LocalizedPage({ lang, path }: { lang: Lang; path: LocalizedPath 
         </div>
       </section>
 
-      {/* Doctor, disclaimer, English version */}
+      {/* Doctor and English version. The disclaimer is in the footer. */}
       <section className="py-12">
         <div className={narrow}>
           <p className="font-body text-lg font-bold text-brand-ink">{doctor.name}</p>
@@ -374,7 +471,6 @@ export function LocalizedPage({ lang, path }: { lang: Lang; path: LocalizedPath 
             {doctor.credentials} · {ui.doctorRole}
             {regNo ? ` · ${ui.registrationLabel} ${regNo}` : ""}
           </p>
-          <p className="mt-6 text-sm leading-relaxed text-brand-muted">{ui.disclaimer}</p>
           <p className="mt-4 font-body text-sm">
             <Link href={localizedPath("en", path)} hrefLang="en-IN" lang="en" className="font-semibold text-brand-red underline underline-offset-2">
               {ui.readInEnglish}

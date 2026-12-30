@@ -5,6 +5,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { Icon } from "@/components/Icon";
 import { JsonLd } from "@/components/JsonLd";
+import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { areas } from "@/lib/areas";
 import { business } from "@/lib/business";
 import { AREAS_UI, areaAlternates, localArea, townName } from "@/lib/i18n-areas";
@@ -57,14 +58,10 @@ export default function LocalAreasHub({ params }: { params: { lang: string } }) 
           ]}
         />
         <div className={`${container} mt-6 md:mt-10`}>
-          <p className="text-sm font-bold text-brand-red">{t.areas}</p>
-          <h1 className={`mt-3 max-w-3xl ${font} text-[clamp(2rem,4vw,3rem)] font-bold leading-[1.25] text-brand-ink`}>{t.hubH1}</h1>
+          <LanguageSwitch look="page" />
+          <p className="mt-6 text-sm font-bold text-brand-red md:mt-0">{t.areas}</p>
+          <h1 className={`mt-3 max-w-3xl text-balance ${font} text-[clamp(2rem,4vw,3rem)] font-bold leading-[1.25] text-brand-ink`}>{t.hubH1}</h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-brand-muted">{t.hubLead}</p>
-          <p className="mt-4 font-body text-sm">
-            <Link href="/areas" hrefLang="en-IN" lang="en" className="font-semibold text-brand-red underline underline-offset-2">
-              {t.readInEnglish}
-            </Link>
-          </p>
           <ul className="mt-10 grid gap-3 sm:grid-cols-2">
             {areas.map((a) => {
               const p = localArea(lang, a.slug);

@@ -3,10 +3,12 @@ import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Icon } from "@/components/Icon";
 import { JsonLd } from "@/components/JsonLd";
+import { LanguageLinks } from "@/components/LanguageLinks";
 import { Reveal } from "@/components/Reveal";
 import { ConcernGrid, PhotoReviewCta } from "@/components/Sections";
 import { ServiceIcon } from "@/components/ServiceIcon";
 import { business, whatsappLink } from "@/lib/business";
+import { languageAlternates } from "@/lib/i18n";
 import { buildDentistSchema } from "@/lib/schema";
 import { ogCard, pageTitle } from "@/lib/seo";
 import { getServiceBySlug, moreServices } from "@/lib/services";
@@ -20,7 +22,7 @@ const description = `Dental treatments in ${business.addressLocality} at RedCity
 export const metadata: Metadata = {
   title: pageTitle(title),
   description,
-  alternates: { canonical: `${business.siteUrl}/services` },
+  alternates: { canonical: `${business.siteUrl}/services`, languages: languageAlternates("/services") },
   openGraph: {
     title,
     description,
@@ -77,6 +79,7 @@ export default function ServicesIndexPage() {
             Each one is planned by {business.doctorName}, {business.doctorCredentials}. Start with what&apos;s bothering
             you, or browse by treatment.
           </p>
+          <LanguageLinks path="/services" className="mt-4" />
           <div className="mt-12">
             <ConcernGrid />
           </div>

@@ -115,9 +115,9 @@ export default function Home() {
       <section className="overflow-hidden bg-brand-warm pb-16 pt-8 sm:pt-[60px] md:pb-24">
         <div className={`${container} grid items-center gap-14 lg:grid-cols-[1.35fr_1fr]`}>
           <div>
-            <p className="hero-in hero-in-1 inline-flex items-center gap-2.5 rounded-full border border-brand-line bg-white px-4 py-2 text-sm font-semibold text-brand-muted">
-              <span className="h-2 w-2 rounded-full bg-brand-red" aria-hidden />
-              Prosthodontist-led clinic in South Model Gram
+            <p className="hero-in hero-in-1 inline-flex items-center gap-2.5 rounded-full border border-brand-line bg-white px-4 py-2 text-[13px] font-semibold text-brand-muted sm:text-sm">
+              <span className="h-2 w-2 shrink-0 rounded-full bg-brand-red" aria-hidden />
+              Prosthodontist-led · South Model Gram
             </p>
             <h1 className="hero-in hero-in-2 mt-6 font-headline text-[clamp(2.3rem,4.6vw,3.5rem)] font-extrabold leading-[1.06] tracking-[-0.02em]">
               Specialist dental care in {business.addressLocality},{" "}
@@ -163,7 +163,7 @@ export default function Home() {
                 </span>
                 <span className="leading-snug">
                   <strong className="block text-[15px]">
-                    English · <Link href="/pa" hrefLang="pa-IN" lang="pa" className="font-gurmukhi underline-offset-2 hover:text-brand-red hover:underline">ਪੰਜਾਬੀ</Link> ·{" "}
+                    English · <Link href="/pa" hrefLang="pa-IN" lang="pa" className="font-body underline-offset-2 hover:text-brand-red hover:underline">ਪੰਜਾਬੀ</Link> ·{" "}
                     <Link href="/hi" hrefLang="hi-IN" lang="hi" className="underline-offset-2 hover:text-brand-red hover:underline">हिंदी</Link>
                   </strong>
                   <span className="text-sm text-brand-muted">Talk to us in your language</span>

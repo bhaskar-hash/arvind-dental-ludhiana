@@ -163,7 +163,7 @@ export default function AreaPage({ params }: { params: { slug: string } }) {
           <div>
             <p className={`hero-in hero-in-1 ${eyebrow}`}>
               {area.local ? "Ludhiana" : `For patients from ${area.name}`} ·{" "}
-              <span className="font-gurmukhi normal-case tracking-normal">{area.punjabi}</span> · {area.hindi}
+              <span lang="pa" className="normal-case tracking-normal">{area.punjabi}</span> · <span lang="hi">{area.hindi}</span>
             </p>
             <h1 className="hero-in hero-in-2 font-headline text-[clamp(2.2rem,4.4vw,3.4rem)] font-extrabold leading-[1.07] tracking-[-0.02em] text-brand-ink">
               {area.local ? "A dentist in Ludhiana who shows the price first" : `Dental treatment for ${area.name} patients, with the price shown first`}
@@ -177,8 +177,8 @@ export default function AreaPage({ params }: { params: { slug: string } }) {
               ]}
             />
             <p className="hero-in hero-in-3 mt-5 max-w-2xl font-body text-lg text-brand-muted">{area.intro}</p>
-            <p className="mt-3">
-              <Link href={`/pa/areas/${area.slug}`} hrefLang="pa-IN" lang="pa-IN" className="font-gurmukhi text-sm font-semibold text-brand-red underline underline-offset-2">
+            <p className="mt-3 md:hidden">
+              <Link href={`/pa/areas/${area.slug}`} hrefLang="pa-IN" lang="pa-IN" className="font-body text-sm font-semibold text-brand-red underline underline-offset-2">
                 ਪੰਜਾਬੀ ਵਿੱਚ ਪੜ੍ਹੋ
               </Link>
               <span className="mx-2 text-brand-line">|</span>

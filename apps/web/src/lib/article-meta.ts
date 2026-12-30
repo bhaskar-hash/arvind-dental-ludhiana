@@ -130,8 +130,19 @@ export function readingMinutes(post: BlogPost) {
   return Math.max(1, Math.round(words / 200));
 }
 
-/** What to read next where the topic has few articles of its own. */
+/** What to read next, picked by hand. Articles not listed here fall back to the same treatment, then the same topic. */
 const readNext: Record<string, string[]> = {
+  "dental-implants-vs-bridges": ["dental-implant-cost-factors", "dental-implants-with-bone-loss", "all-on-4-vs-all-on-6-implants"],
+  "dental-implant-cost-factors": ["dental-implants-vs-bridges", "dental-implants-with-bone-loss", "guided-dental-implant-surgery"],
+  "nri-dental-implants-cost-punjab": ["fast-track-same-day-teeth-nri", "dental-implant-cost-factors", "how-to-choose-a-dentist-in-ludhiana"],
+  "all-on-4-vs-all-on-6-implants": ["snap-on-dentures-overdentures", "dental-implants-with-bone-loss", "fast-track-same-day-teeth-nri"],
+  "fast-track-same-day-teeth-nri": ["nri-dental-implants-cost-punjab", "all-on-4-vs-all-on-6-implants", "guided-dental-implant-surgery"],
+  "guided-dental-implant-surgery": ["dental-implants-with-bone-loss", "dental-implant-cost-factors", "dental-implants-vs-bridges"],
+  "dental-implants-with-bone-loss": ["guided-dental-implant-surgery", "dental-implants-vs-bridges", "all-on-4-vs-all-on-6-implants"],
+  "bridal-pre-wedding-smile-makeover-timeline": ["teeth-whitening-myths", "composite-bonding-vs-porcelain-veneers", "clear-aligners-vs-braces"],
+  "severe-toothache-relief-at-night": ["signs-you-might-need-a-root-canal", "wisdom-tooth-impaction-pain-swelling-ludhiana", "dental-emergency-first-aid"],
+  "dental-emergency-first-aid": ["severe-toothache-relief-at-night", "childs-first-dental-visit", "wisdom-tooth-impaction-pain-swelling-ludhiana"],
+  "snap-on-dentures-overdentures": ["denture-care-guide", "all-on-4-vs-all-on-6-implants", "dental-implants-vs-bridges"],
   "childs-first-dental-visit": ["dental-emergency-first-aid", "dental-fluorosis-treatment-punjab", "does-teeth-cleaning-damage-enamel"],
   "how-to-choose-a-dentist-in-ludhiana": ["dental-membership-vs-insurance", "dental-implant-cost-factors", "dental-implants-vs-bridges"],
   "dental-membership-vs-insurance": ["how-to-choose-a-dentist-in-ludhiana", "dental-implant-cost-factors", "zirconia-vs-pfm-crowns"],

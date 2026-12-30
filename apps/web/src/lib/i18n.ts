@@ -21,11 +21,13 @@ export const LANG_INFO: Record<Lang, { name: string; hreflang: string; ogLocale:
 /** English pages that have Punjabi and Hindi versions. "/" is the home page. */
 export const LOCALIZED_PATHS = [
   "/",
+  "/services",
   "/services/dental-implants",
   "/services/dentures-bridges",
   "/services/full-mouth-rehabilitation",
   "/services/root-canal-treatment",
   "/cost-and-payment",
+  "/about",
   "/location",
 ] as const;
 

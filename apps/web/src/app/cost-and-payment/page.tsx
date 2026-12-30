@@ -287,6 +287,12 @@ export default function CostAndPaymentPage() {
           <div className="mt-9">
             <MembershipPlans />
           </div>
+          <p className="mt-6 font-body text-[15px] text-brand-muted">
+            A membership is not insurance.{" "}
+            <Link href="/blog/dental-membership-vs-insurance" className="font-semibold text-brand-red underline underline-offset-4">
+              See how the two compare
+            </Link>
+          </p>
         </div>
       </section>
 
@@ -298,7 +304,7 @@ export default function CostAndPaymentPage() {
             <h2 className={h2}>Will a membership save you money?</h2>
             <p className={lead}>
               Tell us who&apos;s covered and the care you expect. We compare every option with paying as you go, and
-              we&apos;ll tell you honestly if a membership isn&apos;t worth it.
+              we&apos;ll tell you if a membership isn&apos;t worth it.
             </p>
           </Reveal>
           <div className="mt-9">

@@ -25,6 +25,66 @@ const TOPICS = [
 ];
 const TIMES = ["Morning", "Afternoon", "Evening"];
 
+/**
+ * Every word of the booking form. English is the default; the Punjabi and
+ * Hindi pages hand in their own (lib/i18n-forms.ts), so other visitors don't
+ * download them.
+ */
+export interface BookingText {
+  greeting: string;
+  button: string;
+  name: string;
+  phone: string;
+  day: string;
+  time: string;
+  times: string[];
+  note: string;
+  optional: string;
+  consent: string;
+  privacy: string;
+  after: string;
+  errors: { name: string; phone: string; consent: string };
+  /** Labels in the WhatsApp message. */
+  message: { name: string; phone: string; day: string; anyDay: string; time: string; note: string };
+  /** Sunday to Saturday and January to December: many browsers can't write dates in Punjabi. */
+  days?: string[];
+  months?: string[];
+}
+
+/**
+ * The chosen day in words. A date field gives midnight UTC, so it is read back
+ * in UTC: in local time, a visitor in Canada would ask for the day before.
+ */
+function dayInWords(day: string, t: BookingText) {
+  const d = new Date(day);
+  return t.days && t.months
+    ? `${t.days[d.getUTCDay()]}, ${d.getUTCDate()} ${t.months[d.getUTCMonth()]}`
+    : d.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+}
+
+const ERRORS: BookingText["errors"] = {
+  name: "Please add your name.",
+  phone: "Please add a 10-digit mobile number, for example 98765 43210.",
+  consent: "Please tick this box so we can contact you.",
+};
+
+const BOOKING_EN: BookingText = {
+  greeting: "Hi, I'd like to book a consultation at RedCity Dental Care.",
+  button: "Request this appointment",
+  name: "Your name",
+  phone: "Mobile number",
+  day: "Preferred day",
+  time: "Preferred time",
+  times: TIMES,
+  note: "What's bothering you?",
+  optional: "Optional",
+  consent: "I agree to RedCity Dental contacting me about this request by phone or WhatsApp. My details are used only for this. See our",
+  privacy: "privacy policy",
+  after: "This opens WhatsApp with your request ready to send, and we confirm the time with you. Nothing is stored on this website.",
+  errors: ERRORS,
+  message: { name: "Name", phone: "Mobile", day: "Preferred day", anyDay: "any", time: "Preferred time", note: "About" },
+};
+
 function Field({
   label,
   hint,
@@ -66,7 +126,7 @@ function indianMobile(raw: string): string | null {
   return /^[6-9]\d{9}$/.test(d) ? d : null;
 }
 
-function useRequest(kind: keyof typeof REQUEST_EVENTS) {
+function useRequest(kind: keyof typeof REQUEST_EVENTS, messages = ERRORS) {
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   function submit(e: FormEvent<HTMLFormElement>, build: (data: FormData) => string[]) {
@@ -74,10 +134,10 @@ function useRequest(kind: keyof typeof REQUEST_EVENTS) {
     const form = e.currentTarget;
     const data = new FormData(form);
     const next: Record<string, string> = {};
-    if (String(data.get("name") ?? "").trim().length < 2) next.name = "Please add your name.";
+    if (String(data.get("name") ?? "").trim().length < 2) next.name = messages.name;
     const mobile = indianMobile(String(data.get("phone") ?? ""));
-    if (!mobile) next.phone = "Please add a 10-digit mobile number, for example 98765 43210.";
-    if (!data.get("consent")) next.consent = "Please tick this box so we can contact you.";
+    if (!mobile) next.phone = messages.phone;
+    if (!data.get("consent")) next.consent = messages.consent;
     setErrors(next);
     const firstBad = (["name", "phone", "consent"] as const).find((k) => next[k]);
     if (firstBad) {
@@ -101,7 +161,7 @@ function useRequest(kind: keyof typeof REQUEST_EVENTS) {
   return { errors, submit };
 }
 
-function Consent({ id, error }: { id: string; error?: string }) {
+function Consent({ id, error, text = BOOKING_EN }: { id: string; error?: string; text?: Pick<BookingText, "consent" | "privacy"> }) {
   return (
     <div className="sm:col-span-2">
       <label htmlFor={id} className="flex items-start gap-3 font-body text-sm text-brand-muted">
@@ -115,10 +175,9 @@ function Consent({ id, error }: { id: string; error?: string }) {
           className="mt-0.5 h-[22px] w-[22px] shrink-0 accent-brand-red"
         />
         <span>
-          I agree to RedCity Dental contacting me about this request by phone or WhatsApp. My
-          details are used only for this. See our{" "}
+          {text.consent}{" "}
           <Link href="/privacy" className="font-semibold text-brand-red underline">
-            privacy policy
+            {text.privacy}
           </Link>
           .
         </span>
@@ -188,12 +247,9 @@ export function CallbackForm() {
   );
 }
 
-export function BookingForm({
-  greeting = "Hi, I'd like to book a consultation at RedCity Dental Care.",
-  button = "Request this appointment",
-}: { greeting?: string; button?: string } = {}) {
+export function BookingForm({ text: t = BOOKING_EN }: { text?: BookingText } = {}) {
   const id = useId();
-  const { errors, submit } = useRequest("booking");
+  const { errors, submit } = useRequest("booking", t.errors);
   // Set after mount: today's date differs between the server and the browser.
   const [today, setToday] = useState<string | undefined>();
   useEffect(() => {
@@ -208,45 +264,43 @@ export function BookingForm({
         submit(e, (d) => {
           const day = String(d.get("day") ?? "");
           const note = String(d.get("note") ?? "").trim();
+          const m = t.message;
           return [
-            greeting,
-            `Name: ${d.get("name")}`,
-            `Mobile: ${d.get("phone")}`,
-            day ? `Preferred day: ${new Date(day).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}` : "Preferred day: any",
-            `Preferred time: ${d.get("time")}`,
-            ...(note ? [`About: ${note}`] : []),
+            t.greeting,
+            `${m.name}: ${d.get("name")}`,
+            `${m.phone}: ${d.get("phone")}`,
+            `${m.day}: ${day ? dayInWords(day, t) : m.anyDay}`,
+            `${m.time}: ${d.get("time")}`,
+            ...(note ? [`${m.note}: ${note}`] : []),
           ];
         })
       }
       className={formShell}
     >
-      <Field label="Your name" id={`${id}-name`} error={errors.name}>
+      <Field label={t.name} id={`${id}-name`} error={errors.name}>
         <input id={`${id}-name`} name="name" type="text" autoComplete="name" required maxLength={80} aria-invalid={!!errors.name} aria-describedby={errors.name ? `${id}-name-error` : undefined} className={field} />
       </Field>
-      <Field label="Mobile number" id={`${id}-phone`} error={errors.phone}>
+      <Field label={t.phone} id={`${id}-phone`} error={errors.phone}>
         <input id={`${id}-phone`} name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="98765 43210" required maxLength={17} aria-invalid={!!errors.phone} aria-describedby={errors.phone ? `${id}-phone-error` : undefined} className={field} />
       </Field>
-      <Field label="Preferred day" id={`${id}-day`}>
+      <Field label={t.day} id={`${id}-day`}>
         <input id={`${id}-day`} name="day" type="date" min={today} className={field} />
       </Field>
-      <Field label="Preferred time" id={`${id}-time`}>
+      <Field label={t.time} id={`${id}-time`}>
         <select id={`${id}-time`} name="time" className={field}>
-          {TIMES.map((t) => (
-            <option key={t}>{t}</option>
+          {t.times.map((time) => (
+            <option key={time}>{time}</option>
           ))}
         </select>
       </Field>
-      <Field label="What's bothering you?" hint="Optional" id={`${id}-note`} wide>
+      <Field label={t.note} hint={t.optional} id={`${id}-note`} wide>
         <textarea id={`${id}-note`} name="note" rows={3} className={`${field} py-3`} />
       </Field>
-      <Consent id={`${id}-consent`} error={errors.consent} />
+      <Consent id={`${id}-consent`} error={errors.consent} text={t} />
       <button type="submit" className={submitBtn}>
-        {button}
+        {t.button}
       </button>
-      <p className="font-body text-xs text-brand-muted sm:col-span-2">
-        This opens WhatsApp with your request ready to send, and we confirm the time with you.
-        Nothing is stored on this website.
-      </p>
+      <p className="font-body text-xs text-brand-muted sm:col-span-2">{t.after}</p>
     </form>
   );
 }

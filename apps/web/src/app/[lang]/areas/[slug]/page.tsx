@@ -7,6 +7,7 @@ import { FaqAccordion } from "@/components/FaqAccordion";
 import { HoursTable } from "@/components/HoursTable";
 import { Icon } from "@/components/Icon";
 import { JsonLd } from "@/components/JsonLd";
+import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { OpenStatus } from "@/components/OpenStatus";
 import { areas, directionsUrl } from "@/lib/areas";
 import { business, whatsappLink } from "@/lib/business";
@@ -90,10 +91,11 @@ export default function LocalAreaPage({ params }: { params: { lang: string; slug
         />
         <div className={`${container} mt-6 grid gap-10 md:mt-10 md:grid-cols-[1.25fr_1fr] md:items-start md:gap-14`}>
           <div>
-            <p className={`hero-in hero-in-1 ${font} text-sm font-bold text-brand-red`}>
+            <LanguageSwitch look="page" />
+            <p className={`hero-in hero-in-1 mt-6 ${font} text-sm font-bold text-brand-red md:mt-0`}>
               {p.eyebrow} · {p.district}
             </p>
-            <h1 className={`hero-in hero-in-2 mt-3 ${font} text-[clamp(2rem,4vw,3rem)] font-bold leading-[1.25] text-brand-ink`}>
+            <h1 className={`hero-in hero-in-2 mt-3 text-balance ${font} text-[clamp(2rem,4vw,3rem)] font-bold leading-[1.25] text-brand-ink`}>
               {p.h1}
             </h1>
             <PriceTiles tiles={t.tiles} className="hero-in hero-in-3 mt-6 max-w-2xl" />
@@ -108,11 +110,6 @@ export default function LocalAreaPage({ params }: { params: { lang: string; slug
                 {p.directions}
               </a>
             </div>
-            <p className="mt-5 font-body text-sm">
-              <Link href={`/areas/${area.slug}`} hrefLang="en-IN" lang="en" className="font-semibold text-brand-red underline underline-offset-2">
-                {t.readInEnglish}
-              </Link>
-            </p>
           </div>
 
           <aside className="hero-in hero-in-5 rounded-[24px] border border-brand-line bg-white p-6 shadow-[0_20px_50px_-30px_rgba(43,10,15,0.35)] sm:p-7">
@@ -200,6 +197,9 @@ export default function LocalAreaPage({ params }: { params: { lang: string; slug
               </Link>
             ))}
           </div>
+          <Link href={`/${lang}/services`} className="mt-7 inline-flex items-center gap-1.5 font-semibold text-brand-red">
+            {t.allTreatments} <Icon name="arrow" size={16} />
+          </Link>
         </div>
       </section>
 
@@ -239,7 +239,6 @@ export default function LocalAreaPage({ params }: { params: { lang: string; slug
               </li>
             ))}
           </ul>
-          <p className="mt-8 max-w-3xl text-sm leading-relaxed text-brand-muted">{t.disclaimer}</p>
         </div>
       </section>
     </main>

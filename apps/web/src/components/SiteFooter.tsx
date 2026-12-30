@@ -4,6 +4,7 @@ import { business } from "@/lib/business";
 import { doctor } from "@/lib/doctor";
 import { pricingApproved } from "@/lib/pricing";
 import { policiesApproved } from "@/lib/policies";
+import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { Logo } from "@/components/Logo";
 import { areas } from "@/lib/areas";
 
@@ -28,7 +29,7 @@ export function SiteFooter() {
               <Logo tone="dark" />
             </span>
             <p className="font-body text-[15px] text-[#E9DAD7]">
-              Honest, specialist dental care for every family in Ludhiana, planned around you.
+              Specialist dental care for every family in Ludhiana, planned around you.
             </p>
             <div className="flex flex-col gap-1.5 font-body text-sm">
               <span>
@@ -40,6 +41,7 @@ export function SiteFooter() {
               </a>
               {business.openingHours.length ? <span>{business.openingHours.join(" · ")}</span> : null}
             </div>
+            <LanguageSwitch look="footer" />
           </div>
 
           <nav aria-label="Treatments" className="flex flex-col gap-2.5">
